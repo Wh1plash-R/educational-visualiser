@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber &amp; OS Visual Atlas — Interactive Security Explorer</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- React 18 & ReactDOM 18 Production UMD -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Babel Standalone for In-Browser JSX Compilation (Works on GitHub Pages & Local Files) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* Hide scrollbar on horizontal zone navigation bar while keeping scroll functionality */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    /* ============================================================================
+       SELF-CONTAINED INLINE SVG ICON LIBRARY (Zero External Icon Dependencies)
+       ============================================================================ */
+    const IconBase = ({ children, className = 'w-4 h-4' }) => (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+      >
+        {children}
+      </svg>
+    );
+
+    const Icons = {
+      Shield: ({ className }) => (
+        <IconBase className={className}>
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </IconBase>
+      ),
+      Lock: ({ className }) => (
+        <IconBase className={className}>
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </IconBase>
+      ),
+      Unlock: ({ className }) => (
+        <IconBase className={className}>
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+        </IconBase>
+      ),
+      Key: ({ className }) => (
+        <IconBase className={className}>
+          <circle cx="7.5" cy="15.5" r="5.5" />
+          <path d="m21 2-9.6 9.6" />
+          <path d="m15.5 7.5 3 3L22 7l-3-3" />
+        </IconBase>
+      ),
+      Eye: ({ className }) => (
+        <IconBase className={className}>
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+          <circle cx="12" cy="12" r="3" />
+        </IconBase>
+      ),
+      EyeOff: ({ className }) => (
+        <IconBase className={className}>
+          <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+          <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+          <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+          <line x1="2" y1="2" x2="22" y2="22" />
+        </IconBase>
+      ),
+      CheckCircle2: ({ className }) => (
+        <IconBase className={className}>
+          <circle cx="12" cy="12" r="10" />
+          <path d="m9 12 2 2 4-4" />
+        </IconBase>
+      ),
+      XCircle: ({ className }) => (
+        <IconBase className={className}>
+          <circle cx="12" cy="12" r="10" />
+          <path d="m15 9-6 6" />
+          <path d="m9 9 6 6" />
+        </IconBase>
+      ),
+      AlertTriangle: ({ className }) => (
+        <IconBase className={className}>
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </IconBase>
+      ),
+      Flame: ({ className }) => (
+        <IconBase className={className}>
+          <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+        </IconBase>
+      ),
+      Cpu: ({ className }) => (
+        <IconBase className={className}>
+          <rect x="4" y="4" width="16" height="16" rx="2" />
+          <rect x="9" y="9" width="6" height="6" />
+          <path d="M15 2v2" /><path d="M15 20v2" /><path d="M2 15h2" /><path d="M2 9h2" />
+          <path d="M20 15h2" /><path d="M20 9h2" /><path d="M9 2v2" /><path d="M9 20v2" />
+        </IconBase>
+      ),
+      HardDrive: ({ className }) => (
+        <IconBase className={className}>
+          <line x1="22" y1="12" x2="2" y2="12" />
+          <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+          <line x1="6" y1="16" x2="6.01" y2="16" />
+          <line x1="10" y1="16" x2="10.01" y2="16" />
+        </IconBase>
+      ),
+      Usb: ({ className }) => (
+        <IconBase className={className}>
+          <circle cx="10" cy="7" r="1" />
+          <circle cx="4" cy="20" r="1" />
+          <path d="M4.7 19.3 19 5" />
+          <path d="m21 3-3 1 2 2Z" />
+          <path d="M9.26 7.68 5 12l2 5" />
+          <path d="m10 14 5 2 3.5-3.5" />
+          <path d="m18 12 1-1 1 1-1 1Z" />
+        </IconBase>
+      ),
+      Wifi: ({ className }) => (
+        <IconBase className={className}>
+          <path d="M5 13a10 10 0 0 1 14 0" />
+          <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+          <path d="M2 8.82a15 15 0 0 1 20 0" />
+          <line x1="12" y1="20" x2="12.01" y2="20" />
+        </IconBase>
+      ),
+      Disc: ({ className }) => (
+        <IconBase className={className}>
+          <circle cx="12" cy="12" r="10" />
+          <circle cx="12" cy="12" r="2" />
+        </IconBase>
+      ),
+      Fingerprint: ({ className }) => (
+        <IconBase className={className}>
+          <path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4" />
+          <path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2" />
+          <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
+          <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
+          <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+          <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
+          <path d="M2 16h.01" />
+          <path d="M21.8 16c.2-2 .131-5.354 0-6" />
+          <path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2" />
+        </IconBase>
+      ),
+      Smartphone: ({ className }) => (
+        <IconBase className={className}>
+          <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+          <line x1="12" y1="18" x2="12.01" y2="18" />
+        </IconBase>
+      ),
+      Brain: ({ className }) => (
+        <IconBase className={className}>
+          <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z" />
+          <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z" />
+        </IconBase>
+      ),
+      Layers: ({ className }) => (
+        <IconBase className={className}>
+          <polygon points="12 2 2 7 12 12 22 7 12 2" />
+          <polyline points="2 17 12 22 22 17" />
+          <polyline points="2 12 12 17 22 12" />
+        </IconBase>
+      ),
+      Building2: ({ className }) => (
+        <IconBase className={className}>
+          <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+          <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+          <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+          <path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" />
+        </IconBase>
+      ),
+      BadgeCheck: ({ className }) => (
+        <IconBase className={className}>
+          <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" />
+          <path d="m9 12 2 2 4-4" />
+        </IconBase>
+      ),
+      Sun: ({ className }) => (
+        <IconBase className={className}>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+        </IconBase>
+      ),
+      Moon: ({ className }) => (
+        <IconBase className={className}>
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </IconBase>
+      ),
+      Terminal: ({ className }) => (
+        <IconBase className={className}>
+          <polyline points="4 17 10 11 4 5" />
+          <line x1="12" y1="19" x2="20" y2="19" />
+        </IconBase>
+      ),
+      Clock: ({ className }) => (
+        <IconBase className={className}>
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </IconBase>
+      ),
+      Hash: ({ className }) => (
+        <IconBase className={className}>
+          <line x1="4" y1="9" x2="20" y2="9" />
+          <line x1="4" y1="15" x2="20" y2="15" />
+          <line x1="10" y1="3" x2="8" y2="21" />
+          <line x1="16" y1="3" x2="14" y2="21" />
+        </IconBase>
+      ),
+      FileSignature: ({ className }) => (
+        <IconBase className={className}>
+          <path d="M20 19.5v.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8.5L18 5.5" />
+          <path d="M8 18h1" />
+          <path d="M18.42 9.61a2.1 2.1 0 1 1 2.97 2.97L16.95 17 13 18l.99-3.95 4.43-4.44Z" />
+        </IconBase>
+      ),
+      Zap: ({ className }) => (
+        <IconBase className={className}>
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </IconBase>
+      ),
+      Bug: ({ className }) => (
+        <IconBase className={className}>
+          <path d="m8 2 1.88 1.88" /><path d="M14.12 3.88 16 2" />
+          <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
+          <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" />
+          <path d="M12 20v-9" /><path d="M6.53 9C4.6 8.8 3 7.1 3 5" />
+          <path d="M6 13H2" /><path d="M3 21c0-2.1 1.7-3.9 3.8-4" />
+          <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4" /><path d="M22 13h-4" />
+          <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4" />
+        </IconBase>
+      ),
+      Crosshair: ({ className }) => (
+        <IconBase className={className}>
+          <circle cx="12" cy="12" r="10" />
+          <line x1="22" y1="12" x2="18" y2="12" />
+          <line x1="6" y1="12" x2="2" y2="12" />
+          <line x1="12" y1="6" x2="12" y2="2" />
+          <line x1="12" y1="22" x2="12" y2="18" />
+        </IconBase>
+      ),
+      Wrench: ({ className }) => (
+        <IconBase className={className}>
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+        </IconBase>
+      ),
+      Scale: ({ className }) => (
+        <IconBase className={className}>
+          <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+          <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+          <path d="M7 21h10" /><path d="M12 3v18" />
+          <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
+        </IconBase>
+      ),
+      ArrowRight: ({ className }) => (
+        <IconBase className={className}>
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </IconBase>
+      )
+    };
+
+    /* ============================================================================
+       MAIN APPLICATION COMPONENT
+       ============================================================================ */
+    function App() {
+      const [activeZone, setActiveZone] = useState('all'); // 'all' | 'foundations' | 'identity' | 'crypto' | 'system'
+      const [darkMode, setDarkMode] = useState(true);
+
+      const zones = [
+        {
+          id: 'all',
+          label: 'Full Visual Atlas',
+          analogy: 'All 4 Real-World Worlds',
+          icon: Icons.Layers
+        },
+        {
+          id: 'foundations',
+          label: '1. Fortress & Risk',
+          analogy: 'Protecting a Royal Vault',
+          icon: Icons.Building2
+        },
+        {
+          id: 'identity',
+          label: '2. VIP Checkpoints',
+          analogy: 'Airport & Executive Tower',
+          icon: Icons.BadgeCheck
+        },
+        {
+          id: 'crypto',
+          label: '3. Secret Couriers',
+          analogy: 'Padlocks, Keys & Blenders',
+          icon: Icons.Key
+        },
+        {
+          id: 'system',
+          label: '4. Engine & Room Keys',
+          analogy: 'Waking a Factory & Master Keys',
+          icon: Icons.Cpu
+        }
+      ];
+
+      const theme = {
+        bg: darkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900',
+        header: darkMode
+          ? 'bg-slate-900/90 border-slate-800 backdrop-blur-md'
+          : 'bg-white/90 border-slate-200 backdrop-blur-md',
+        card: darkMode
+          ? 'bg-slate-900/90 border-slate-800 shadow-xl shadow-black/20'
+          : 'bg-white border-slate-200 shadow-lg shadow-slate-200/60',
+        subCard: darkMode
+          ? 'bg-slate-950/70 border-slate-800/90'
+          : 'bg-slate-100/80 border-slate-200',
+        muted: darkMode ? 'text-slate-400' : 'text-slate-600',
+        heading: darkMode ? 'text-white' : 'text-slate-900'
+      };
+
+      return (
+        <div className={`min-h-screen transition-colors duration-300 ${theme.bg} font-sans selection:bg-indigo-500 selection:text-white`}>
+          {/* Sticky Navigation & Analogy Map Header */}
+          <header className={`sticky top-0 z-40 border-b ${theme.header}`}>
+            <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4">
+              <div className="flex items-center justify-between gap-2 sm:gap-4">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  <div className="p-2 sm:p-2.5 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/25 shrink-0">
+                    <Icons.Shield className="w-5 h-5 sm:w-6 sm:h-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <h1 className={`text-base sm:text-xl font-bold tracking-tight truncate ${theme.heading}`}>
+                      Cyber &amp; OS Visual Atlas
+                    </h1>
+                    <p className={`text-[11px] sm:text-sm truncate ${theme.muted}`}>
+                      Interactive examples — tap &amp; test every concept
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setDarkMode(!darkMode)}
+                  aria-label="Toggle color theme"
+                  className={`p-2.5 rounded-xl border transition-all flex items-center gap-2 text-xs font-semibold shrink-0 ${
+                    darkMode
+                      ? 'bg-slate-800 border-slate-700 text-amber-300 hover:bg-slate-700'
+                      : 'bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  {darkMode ? <Icons.Sun className="w-4 h-4" /> : <Icons.Moon className="w-4 h-4" />}
+                  <span className="hidden sm:inline">{darkMode ? 'Daylight Mode' : 'Night Lab Mode'}</span>
+                </button>
+              </div>
+
+              {/* Zone Selector Pills */}
+              <nav className="mt-3 sm:mt-4 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+                {zones.map((zone) => {
+                  const Icon = zone.icon;
+                  const isActive = activeZone === zone.id;
+                  return (
+                    <button
+                      key={zone.id}
+                      onClick={() => setActiveZone(zone.id)}
+                      className={`flex items-center gap-2 sm:gap-2.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl border text-left transition-all shrink-0 ${
+                        isActive
+                          ? 'bg-indigo-600 border-indigo-500 text-white shadow-md shadow-indigo-600/25'
+                          : darkMode
+                          ? 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-800/70'
+                          : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200/70'
+                      }`}
+                    >
+                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-indigo-400'}`} />
+                      <div>
+                        <div className="text-xs sm:text-sm font-bold leading-tight">{zone.label}</div>
+                        <div
+                          className={`text-[10px] sm:text-[11px] leading-tight ${
+                            isActive ? 'text-indigo-100' : theme.muted
+                          }`}
+                        >
+                          {zone.analogy}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+          </header>
+
+          {/* Main Visual Content */}
+          <main className="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8 space-y-10 sm:space-y-12">
+            {(activeZone === 'all' || activeZone === 'foundations') && (
+              <Zone1Foundations theme={theme} darkMode={darkMode} />
+            )}
+
+            {(activeZone === 'all' || activeZone === 'identity') && (
+              <Zone2Identity theme={theme} darkMode={darkMode} />
+            )}
+
+            {(activeZone === 'all' || activeZone === 'crypto') && (
+              <Zone3Cryptography theme={theme} darkMode={darkMode} />
+            )}
+
+            {(activeZone === 'all' || activeZone === 'system') && (
+              <Zone4BootAndPermissions theme={theme} darkMode={darkMode} />
+            )}
+          </main>
+        </div>
+      );
+    }
+
+    /* ============================================================================
+       ZONE 1: FORTRESS & RISK (Security Controls, CIA Triad, Vulnerability+Threat=Risk)
+       ============================================================================ */
+    function Zone1Foundations({ theme, darkMode }) {
+      return (
+        <section className="space-y-6">
+          <SectionBanner
+            number="01"
+            title="The Fortress Blueprint"
+            analogy="Analogy: Protecting a High-Security Bank Vault"
+            color="emerald"
+            darkMode={darkMode}
+          />
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <SecurityControlsLab theme={theme} />
+            <CIATriadLab theme={theme} />
+          </div>
+
+          <RiskFormulaLab theme={theme} />
+        </section>
+      );
+    }
+
+    function SecurityControlsLab({ theme }) {
+      const [selectedControl, setSelectedControl] = useState('physical');
+
+      const controls = {
+        physical: {
+          title: 'Physical Controls',
+          badge: 'Brick, Steel & Locks',
+          analogy: 'Fences, vault doors, badge turnstiles, and deadbolts in the physical world.',
+          examples: ['Fences & Gates', 'Vault Doors & Locks', 'Security Cameras']
+        },
+        procedural: {
+          title: 'Procedural Controls',
+          badge: 'People & Playbooks',
+          analogy: 'Guard patrol rules, fire drills, background checks, and staff training.',
+          examples: ['Security Awareness Training', 'Incident Response Playbooks', 'Management Oversight']
+        },
+        logical: {
+          title: 'Logical (Technical) Controls',
+          badge: 'Code, Firewalls & Scanners',
+          analogy: 'Laser grids, digital firewalls, antivirus, and password gates inside software.',
+          examples: ['Firewalls (Traffic Filters)', 'User Authentication', 'Antivirus & Encryption']
+        }
+      };
+
+      const active = controls[selectedControl];
+
+      return (
+        <div className={`rounded-2xl border p-5 sm:p-6 flex flex-col justify-between ${theme.card}`}>
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                3 Layers of Safeguards
+              </span>
+              <span className={`text-xs px-2.5 py-0.5 rounded-full border ${theme.subCard} ${theme.muted}`}>
+                Hardening = Strengthening Rings
+              </span>
+            </div>
+            <h3 className={`text-lg font-bold ${theme.heading}`}>Security Controls: Concentric Defense</h3>
+            <p className={`text-xs mt-1 ${theme.muted}`}>
+              Tap each ring of the vault to see how physical, human, and digital barriers work together.
+            </p>
+
+            {/* Interactive Concentric Rings */}
+            <div className="my-5 flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
+              <div className="relative w-48 h-48 sm:w-52 sm:h-52 shrink-0 flex items-center justify-center">
+                {/* Outer Ring: Physical */}
+                <button
+                  onClick={() => setSelectedControl('physical')}
+                  aria-label="Physical Controls"
+                  className={`absolute inset-0 rounded-full border-4 transition-all flex items-start justify-center pt-2 ${
+                    selectedControl === 'physical'
+                      ? 'border-amber-400 bg-amber-500/20 scale-105 shadow-lg shadow-amber-500/20'
+                      : 'border-amber-500/40 bg-amber-500/5 hover:border-amber-400/70'
+                  }`}
+                >
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">
+                    Physical
+                  </span>
+                </button>
+
+                {/* Middle Ring: Procedural */}
+                <button
+                  onClick={() => setSelectedControl('procedural')}
+                  aria-label="Procedural Controls"
+                  className={`absolute inset-7 rounded-full border-4 transition-all flex items-start justify-center pt-2 ${
+                    selectedControl === 'procedural'
+                      ? 'border-cyan-400 bg-cyan-500/25 scale-105 shadow-lg shadow-cyan-500/20'
+                      : 'border-cyan-500/40 bg-cyan-500/5 hover:border-cyan-400/70'
+                  }`}
+                >
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-cyan-400">
+                    Procedural
+                  </span>
+                </button>
+
+                {/* Inner Ring: Logical */}
+                <button
+                  onClick={() => setSelectedControl('logical')}
+                  aria-label="Logical Controls"
+                  className={`absolute inset-14 rounded-full border-4 transition-all flex flex-col items-center justify-center ${
+                    selectedControl === 'logical'
+                      ? 'border-emerald-400 bg-emerald-500/30 scale-105 shadow-lg shadow-emerald-500/25'
+                      : 'border-emerald-500/40 bg-emerald-500/10 hover:border-emerald-400/70'
+                  }`}
+                >
+                  <Icons.Shield className="w-5 h-5 text-emerald-400 mb-0.5" />
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+                    Logical
+                  </span>
+                </button>
+              </div>
+
+              {/* Detail Panel */}
+              <div className={`flex-1 w-full rounded-xl border p-4 ${theme.subCard}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span className="font-bold text-sm text-indigo-400">{active.title}</span>
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300">
+                    {active.badge}
+                  </span>
+                </div>
+                <p className={`text-xs leading-relaxed mb-3 ${theme.muted}`}>{active.analogy}</p>
+                <div className="space-y-1.5">
+                  {active.examples.map((ex, i) => (
+                    <div key={i} className="flex items-center gap-2 text-xs font-medium">
+                      <Icons.CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span>{ex}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            {['physical', 'procedural', 'logical'].map((key) => (
+              <button
+                key={key}
+                onClick={() => setSelectedControl(key)}
+                className={`py-2.5 px-2 rounded-lg text-xs font-bold capitalize border transition-all ${
+                  selectedControl === key
+                    ? 'bg-indigo-600 border-indigo-500 text-white'
+                    : `${theme.subCard} ${theme.muted} hover:border-indigo-500/50`
+                }`}
+              >
+                {key}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function CIATriadLab({ theme }) {
+      const [pillars, setPillars] = useState({ c: true, i: true, a: true });
+
+      const togglePillar = (key) => {
+        setPillars((prev) => ({ ...prev, [key]: !prev[key] }));
+      };
+
+      const allIntact = pillars.c && pillars.i && pillars.a;
+
+      return (
+        <div className={`rounded-2xl border p-5 sm:p-6 flex flex-col justify-between ${theme.card}`}>
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+                The 3 Core Goals
+              </span>
+              <span
+                className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                  allIntact
+                    ? 'bg-emerald-500/15 text-emerald-400'
+                    : 'bg-rose-500/15 text-rose-400'
+                }`}
+              >
+                {allIntact ? 'Data Core Protected' : 'Breach Simulation Active!'}
+              </span>
+            </div>
+            <h3 className={`text-lg font-bold ${theme.heading}`}>The CIA Triad: 3 Pillars of Trust</h3>
+            <p className={`text-xs mt-1 ${theme.muted}`}>
+              Tap any pillar below to break it and watch what happens to the central Data Core.
+            </p>
+
+            <div className={`my-4 p-3.5 sm:p-4 rounded-xl border ${theme.subCard}`}>
+              <div className="flex flex-col items-center">
+                <div
+                  className={`w-full rounded-xl p-3.5 border-2 transition-all text-center ${
+                    allIntact
+                      ? 'border-emerald-500/60 bg-emerald-500/10'
+                      : 'border-rose-500/60 bg-rose-500/10'
+                  }`}
+                >
+                  <div className="flex items-center justify-center gap-2 font-bold text-xs sm:text-sm">
+                    {pillars.a ? (
+                      pillars.c ? (
+                        <Icons.Lock className="w-4 h-4 text-emerald-400 shrink-0" />
+                      ) : (
+                        <Icons.Eye className="w-4 h-4 text-rose-400 animate-pulse shrink-0" />
+                      )
+                    ) : (
+                      <Icons.XCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                    )}
+                    <span>
+                      {!pillars.a
+                        ? '404 OFFLINE — Users Locked Out!'
+                        : !pillars.c && !pillars.i
+                        ? 'LEAKED & TAMPERED DATA!'
+                        : !pillars.c
+                        ? 'SECRET EXPOSED: "Salary = $95,000"'
+                        : !pillars.i
+                        ? 'CORRUPTED: "Salary = $0.01 (Altered!)"'
+                        : 'SEALED & READY: [██████████]'}
+                    </span>
+                  </div>
+                  <div className={`text-[11px] mt-1 ${theme.muted}`}>
+                    {!pillars.a
+                      ? 'Bridge collapsed: legitimate users cannot reach their files.'
+                      : !pillars.c
+                      ? 'Curtain ripped open: unauthorized eyes are reading private info.'
+                      : !pillars.i
+                      ? 'Wax seal broken: attacker silently changed the numbers.'
+                      : 'Private (C), Unaltered (I), and Online 24/7 (A).'}
+                  </div>
+                </div>
+
+                {/* 3 Interactive Pillars (Stacks cleanly on narrow phones) */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full mt-4">
+                  <button
+                    onClick={() => togglePillar('c')}
+                    className={`p-3 rounded-xl border text-left transition-all ${
+                      pillars.c
+                        ? 'border-emerald-500/50 bg-emerald-500/10 hover:bg-emerald-500/15'
+                        : 'border-rose-500 bg-rose-500/20'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-base font-black text-emerald-400">C</span>
+                      {pillars.c ? (
+                        <Icons.EyeOff className="w-4 h-4 text-emerald-400" />
+                      ) : (
+                        <Icons.Eye className="w-4 h-4 text-rose-400" />
+                      )}
+                    </div>
+                    <div className="text-xs font-bold">Confidentiality</div>
+                    <div className={`text-[11px] sm:text-[10px] mt-0.5 ${theme.muted}`}>
+                      Blackout curtains: VIP eyes only.
+                    </div>
+                  </button>
+
+                  <button
+                    onClick={() => togglePillar('i')}
+                    className={`p-3 rounded-xl border text-left transition-all ${
+                      pillars.i
+                        ? 'border-cyan-500/50 bg-cyan-500/10 hover:bg-cyan-500/15'
+                        : 'border-rose-500 bg-rose-500/20'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-base font-black text-cyan-400">I</span>
+                      <Icons.BadgeCheck
+                        className={`w-4 h-4 ${pillars.i ? 'text-cyan-400' : 'text-rose-400'}`}
+                      />
+                    </div>
+                    <div className="text-xs font-bold">Integrity</div>
+                    <div className={`text-[11px] sm:text-[10px] mt-0.5 ${theme.muted}`}>
+                      Tamper-proof seal: 100% accurate.
+                    </div>
+                  </button>
+
+                  <button
+                    onClick={() => togglePillar('a')}
+                    className={`p-3 rounded-xl border text-left transition-all ${
+                      pillars.a
+                        ? 'border-indigo-500/50 bg-indigo-500/10 hover:bg-indigo-500/15'
+                        : 'border-rose-500 bg-rose-500/20'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-base font-black text-indigo-400">A</span>
+                      <Icons.Zap
+                        className={`w-4 h-4 ${pillars.a ? 'text-indigo-400' : 'text-rose-400'}`}
+                      />
+                    </div>
+                    <div className="text-xs font-bold">Availability</div>
+                    <div className={`text-[11px] sm:text-[10px] mt-0.5 ${theme.muted}`}>
+                      Open highway: ready when needed.
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className={`text-[11px] flex items-center justify-between ${theme.muted}`}>
+            <span>Tip: Tap each pillar to simulate an attack</span>
+            {!allIntact && (
+              <button
+                onClick={() => setPillars({ c: true, i: true, a: true })}
+                className="text-indigo-400 font-bold hover:underline"
+              >
+                Restore All Pillars
+              </button>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function RiskFormulaLab({ theme }) {
+      const [vulnLevel, setVulnLevel] = useState(2);
+      const [threatLevel, setThreatLevel] = useState(2);
+      const [activeScenario, setActiveScenario] = useState('custom');
+
+      const scenarios = [
+        {
+          id: 'vulnOnly',
+          title: 'Weakness Only',
+          v: 3,
+          t: 1,
+          explanation:
+            'A huge Vulnerability exists (unlocked window), but there is almost zero Threat nearby to exploit it. Result: Low Risk.'
+        },
+        {
+          id: 'threatOnly',
+          title: 'Threat Only',
+          v: 1,
+          t: 3,
+          explanation:
+            'A dangerous Threat Actor is actively attacking, but the fortress has been hardened with no open Vulnerability. Result: Low Risk.'
+        },
+        {
+          id: 'overlap',
+          title: 'Both Overlap!',
+          v: 3,
+          t: 3,
+          explanation:
+            'A Threat Actor uses an Attack Vector (ladder) to exploit a Vulnerability (unlocked window) on a high-value asset. Result: Critical Risk!'
+        },
+        {
+          id: 'accidental',
+          title: 'Accidental Threat',
+          v: 2,
+          t: 2,
+          explanation:
+            'Threats are NOT always malicious hackers! An unintentional event (power surge or human mistake) hitting an unbacked-up drive creates real Risk.'
+        }
+      ];
+
+      const applyScenario = (sc) => {
+        setActiveScenario(sc.id);
+        setVulnLevel(sc.v);
+        setThreatLevel(sc.t);
+      };
+
+      const riskScore = vulnLevel * threatLevel;
+      const riskStatus =
+        riskScore >= 6
+          ? {
+              label: 'CRITICAL RISK',
+              color: 'text-rose-400',
+              badge: 'bg-rose-500/20 border-rose-500/50 text-rose-300',
+              bar: 'bg-rose-500',
+              pct: '92%'
+            }
+          : riskScore >= 3
+          ? {
+              label: 'MODERATE RISK',
+              color: 'text-amber-400',
+              badge: 'bg-amber-500/20 border-amber-500/50 text-amber-300',
+              bar: 'bg-amber-500',
+              pct: '55%'
+            }
+          : {
+              label: 'LOW RISK',
+              color: 'text-emerald-400',
+              badge: 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300',
+              bar: 'bg-emerald-500',
+              pct: '20%'
+            };
+
+      const currentScenarioObj = scenarios.find((s) => s.id === activeScenario);
+
+      return (
+        <div className={`rounded-2xl border p-5 sm:p-6 space-y-6 ${theme.card}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                Spot the Difference • Security Assessment
+              </span>
+              <h3 className={`text-lg sm:text-xl font-bold ${theme.heading}`}>
+                Vulnerability vs. Threat vs. Risk
+              </h3>
+              <p className={`text-xs mt-1 ${theme.muted}`}>
+                They sound similar, but each plays a completely different role in a security breach.
+              </p>
+            </div>
+            <div className={`text-[11px] sm:text-xs px-3 py-1.5 rounded-xl border font-semibold ${theme.subCard} ${theme.muted}`}>
+              <span className="text-amber-400">Vulnerability</span> + <span className="text-rose-400">Threat</span> ={' '}
+              <span className="text-cyan-400">Risk (Impact × Likelihood)</span>
+            </div>
+          </div>
+
+          {/* 3-Column Visual Difference Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className={`rounded-xl border p-4 flex flex-col justify-between ${theme.subCard}`}>
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                    1. Vulnerability
+                  </span>
+                  <Icons.Bug className="w-5 h-5 text-amber-400" />
+                </div>
+                <div className="text-sm font-extrabold text-amber-300 mb-1">
+                  "The Crack in Your Wall"
+                </div>
+                <p className={`text-xs leading-relaxed mb-3 ${theme.muted}`}>
+                  A <strong>weakness or flaw</strong> inside your system that could be accidentally triggered or intentionally exploited.
+                </p>
+              </div>
+              <div className="space-y-1.5 pt-2.5 border-t border-slate-700/50 text-[11px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className={theme.muted}>Key Factors:</span>
+                  <span className="font-semibold text-right">Asset Value &amp; Ease of Exploit</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={theme.muted}>Examples:</span>
+                  <span className="font-semibold text-right">Unpatched bug, weak password</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={theme.muted}>Defender Action:</span>
+                  <span className="text-emerald-400 font-bold flex items-center gap-1">
+                    <Icons.Wrench className="w-3 h-3" /> Patch &amp; Fix Directly
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className={`rounded-xl border p-4 flex flex-col justify-between ${theme.subCard}`}>
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                    2. Threat
+                  </span>
+                  <Icons.Crosshair className="w-5 h-5 text-rose-400" />
+                </div>
+                <div className="text-sm font-extrabold text-rose-300 mb-1">
+                  "The Burglar or Storm Outside"
+                </div>
+                <p className={`text-xs leading-relaxed mb-3 ${theme.muted}`}>
+                  Anything with the <strong>potential to exploit</strong> a vulnerability. Driven by a <strong>Threat Actor</strong> using an <strong>Attack Vector</strong> (path/tool).
+                </p>
+              </div>
+              <div className="space-y-1.5 pt-2.5 border-t border-slate-700/50 text-[11px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className={theme.muted}>Origin &amp; Intent:</span>
+                  <span className="font-semibold text-right">Internal/External • Malicious/Accidental</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={theme.muted}>Examples:</span>
+                  <span className="font-semibold text-right">Hacker + Phishing, or Power Outage</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={theme.muted}>Defender Action:</span>
+                  <span className="text-amber-400 font-bold text-right">Cannot delete; must block/detect</span>
+                </div>
+              </div>
+            </div>
+
+            <div className={`rounded-xl border p-4 flex flex-col justify-between ${theme.subCard}`}>
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                    3. Risk
+                  </span>
+                  <Icons.Scale className="w-5 h-5 text-cyan-400" />
+                </div>
+                <div className="text-sm font-extrabold text-cyan-300 mb-1">
+                  "The Danger Where Both Collide"
+                </div>
+                <p className={`text-xs leading-relaxed mb-3 ${theme.muted}`}>
+                  The <strong>likelihood and impact</strong> (consequence) of a threat actor successfully exploiting a vulnerability.
+                </p>
+              </div>
+              <div className="space-y-1.5 pt-2.5 border-t border-slate-700/50 text-[11px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className={theme.muted}>Measured By:</span>
+                  <span className="font-semibold text-right">Impact × Likelihood</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={theme.muted}>Examples:</span>
+                  <span className="font-semibold text-right">Data breach, stolen funds, downtime</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={theme.muted}>Defender Action:</span>
+                  <span className="text-cyan-400 font-bold text-right">Reduce by shrinking the overlap</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Venn Intersection + Edge-Case Scenario Tester */}
+          <div className={`rounded-xl border p-4 sm:p-5 space-y-4 ${theme.subCard}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-indigo-400">
+                Interactive Overlap Simulator — Tap a Scenario
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {scenarios.map((sc) => (
+                  <button
+                    key={sc.id}
+                    onClick={() => applyScenario(sc)}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${
+                      activeScenario === sc.id
+                        ? 'bg-indigo-600 border-indigo-400 text-white shadow-sm'
+                        : 'border-slate-700/70 hover:border-indigo-500/60'
+                    }`}
+                  >
+                    {sc.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+              {/* Venn / Collision Graphic */}
+              <div className="lg:col-span-5 flex flex-col items-center justify-center py-2 overflow-hidden">
+                <div className="relative w-full max-w-[260px] h-32 sm:h-36 flex items-center justify-center">
+                  <div
+                    style={{
+                      transform: `translateX(${vulnLevel === 1 ? '-14px' : vulnLevel === 2 ? '-6px' : '4px'}) scale(${
+                        0.85 + vulnLevel * 0.06
+                      })`
+                    }}
+                    className="w-28 h-28 sm:w-32 sm:h-32 rounded-full border-2 border-amber-400 bg-amber-500/20 flex flex-col items-start justify-center pl-3.5 transition-all duration-300"
+                  >
+                    <span className="text-[10px] font-black uppercase text-amber-300">Weakness</span>
+                    <span className="text-[11px] font-bold text-amber-200">Lvl {vulnLevel}/3</span>
+                  </div>
+
+                  <div
+                    style={{
+                      transform: `translateX(${threatLevel === 1 ? '14px' : threatLevel === 2 ? '6px' : '-4px'}) scale(${
+                        0.85 + threatLevel * 0.06
+                      })`
+                    }}
+                    className="-ml-9 w-28 h-28 sm:w-32 sm:h-32 rounded-full border-2 border-rose-400 bg-rose-500/20 flex flex-col items-end justify-center pr-3.5 transition-all duration-300"
+                  >
+                    <span className="text-[10px] font-black uppercase text-rose-300">Threat</span>
+                    <span className="text-[11px] font-bold text-rose-200">Lvl {threatLevel}/3</span>
+                  </div>
+
+                  <div
+                    className={`absolute px-3 py-1.5 rounded-xl border-2 backdrop-blur-md text-center shadow-lg transition-all duration-300 ${riskStatus.badge}`}
+                  >
+                    <div className="text-[9px] font-extrabold uppercase tracking-wider opacity-80">
+                      Overlap = Risk
+                    </div>
+                    <div className="text-xs font-black">{riskStatus.label.replace(' RISK', '')}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Interactive Controls */}
+              <div className="lg:col-span-7 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5">
+                    <div className="flex items-center justify-between text-xs font-bold text-amber-300 mb-2">
+                      <span className="flex items-center gap-1.5">
+                        <Icons.AlertTriangle className="w-3.5 h-3.5" /> Vulnerability Size
+                      </span>
+                      <span>{vulnLevel}/3</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1">
+                      {[
+                        { v: 1, label: 'Tiny Crack' },
+                        { v: 2, label: 'Open Window' },
+                        { v: 3, label: 'No Wall' }
+                      ].map((opt) => (
+                        <button
+                          key={opt.v}
+                          onClick={() => {
+                            setActiveScenario('custom');
+                            setVulnLevel(opt.v);
+                          }}
+                          className={`py-2 px-1 rounded text-[10px] font-bold border transition-all ${
+                            vulnLevel === opt.v
+                              ? 'bg-amber-500 text-slate-950 border-amber-400'
+                              : 'border-slate-700/60 hover:border-amber-500/50'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/5">
+                    <div className="flex items-center justify-between text-xs font-bold text-rose-300 mb-2">
+                      <span className="flex items-center gap-1.5">
+                        <Icons.Flame className="w-3.5 h-3.5" /> Threat Activity
+                      </span>
+                      <span>{threatLevel}/3</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1">
+                      {[
+                        { v: 1, label: 'Dormant' },
+                        { v: 2, label: 'Probing' },
+                        { v: 3, label: 'Active Attack' }
+                      ].map((opt) => (
+                        <button
+                          key={opt.v}
+                          onClick={() => {
+                            setActiveScenario('custom');
+                            setThreatLevel(opt.v);
+                          }}
+                          className={`py-2 px-1 rounded text-[10px] font-bold border transition-all ${
+                            threatLevel === opt.v
+                              ? 'bg-rose-500 text-white border-rose-400'
+                              : 'border-slate-700/60 hover:border-rose-500/50'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl border border-slate-700/60 bg-slate-900/40 space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold">
+                      Resulting Risk Gauge: <span className={riskStatus.color}>{riskStatus.label}</span>
+                    </span>
+                    <span className={`text-[11px] ${theme.muted}`}>Score: {riskScore}/9</span>
+                  </div>
+                  <div className="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${riskStatus.bar}`}
+                      style={{ width: riskStatus.pct }}
+                    />
+                  </div>
+                  <p className={`text-xs leading-relaxed ${theme.muted}`}>
+                    {currentScenarioObj
+                      ? currentScenarioObj.explanation
+                      : riskScore >= 6
+                      ? 'High Risk: A severe weakness is exposed to an active threat actor—high likelihood and major impact!'
+                      : riskScore >= 3
+                      ? 'Moderate Risk: Either a minor flaw faces active probing, or a noticeable flaw sits in a quiet environment.'
+                      : 'Low Risk: Either the wall is solid or no threat is present to exploit the flaw.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ============================================================================
+       ZONE 2: VIP CHECKPOINTS (IAM, Zero Trust, MFA/2FA, Windows Auth & SSO)
+       ============================================================================ */
+    function Zone2Identity({ theme, darkMode }) {
+      return (
+        <section className="space-y-6">
+          <SectionBanner
+            number="02"
+            title="VIP Checkpoints & Identity"
+            analogy="Analogy: Airport Security & An Executive Skyscraper"
+            color="cyan"
+            darkMode={darkMode}
+          />
+
+          <IAMPipelineLab theme={theme} />
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <MFACombinerLab theme={theme} />
+            <ZeroTrustAndWindowsLab theme={theme} />
+          </div>
+        </section>
+      );
+    }
+
+    function IAMPipelineLab({ theme }) {
+      const [step, setStep] = useState(0);
+
+      const stages = [
+        {
+          name: '1. Identification',
+          question: '"Who are you?"',
+          analogy: 'You walk up to the lobby desk and state your name or show a printed name badge.',
+          tech: 'Entering a username (alex@company.com) or device ID so the system knows which profile to look up.',
+          badge: 'Claiming Identity'
+        },
+        {
+          name: '2. Authentication',
+          question: '"Prove you are really Alex!"',
+          analogy: 'The guard compares your face to your passport photo and checks your secret PIN.',
+          tech: 'Supplying valid credentials: Password, Fingerprint, Smart Card, or 2FA code.',
+          badge: 'Verifying Identity'
+        },
+        {
+          name: '3. Authorization',
+          question: '"Which floors are you allowed on?"',
+          analogy: 'Your VIP wristband grants access to Floors 1–5, but blocks the Executive Roof.',
+          tech: 'System checks your Role, Responsibilities, and Permissions after login succeeds.',
+          badge: 'Determining Rights'
+        },
+        {
+          name: '4. Access Control & ACL',
+          question: '"Door Lock Enforces the Rules"',
+          analogy: 'Each office door has a guest clipboard (ACL). Your name on that list (ACE) says: Read Only.',
+          tech: 'Access Control List (ACL) attached to a resource holds Access Control Entries (ACEs) enforcing Read/Write rules.',
+          badge: 'Enforcing Policy'
+        }
+      ];
+
+      return (
+        <div className={`rounded-2xl border p-5 sm:p-6 ${theme.card}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+                Identity &amp; Access Management (IAM)
+              </span>
+              <h3 className={`text-lg font-bold ${theme.heading}`}>
+                The 4-Gate Entry Pipeline (From Lobby to Vault Room)
+              </h3>
+            </div>
+            <button
+              onClick={() => setStep((prev) => (prev + 1) % stages.length)}
+              className="px-3.5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all"
+            >
+              <span>Advance Visitor</span>
+              <Icons.ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+            {stages.map((s, idx) => {
+              const active = idx === step;
+              const passed = idx < step;
+              return (
+                <button
+                  key={s.name}
+                  onClick={() => setStep(idx)}
+                  className={`p-3.5 rounded-xl border text-left transition-all ${
+                    active
+                      ? 'border-cyan-400 bg-cyan-500/15 ring-2 ring-cyan-500/30'
+                      : passed
+                      ? 'border-emerald-500/40 bg-emerald-500/5'
+                      : `${theme.subCard} opacity-80 hover:opacity-100`
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-xs font-bold mb-1">
+                    <span className={active ? 'text-cyan-300' : passed ? 'text-emerald-400' : theme.muted}>
+                      {s.name}
+                    </span>
+                    {passed && <Icons.CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+                  </div>
+                  <div className="text-xs font-semibold mb-1">{s.question}</div>
+                  <div className={`text-[11px] ${theme.muted}`}>{s.badge}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className={`rounded-xl border p-4 grid grid-cols-1 md:grid-cols-2 gap-4 ${theme.subCard}`}>
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1">
+                In the Physical World
+              </div>
+              <p className="text-sm font-medium leading-relaxed">{stages[step].analogy}</p>
+            </div>
+            <div className="md:border-l md:border-slate-700/60 md:pl-4">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-1">
+                In the Digital System
+              </div>
+              <p className={`text-xs leading-relaxed ${theme.muted}`}>{stages[step].tech}</p>
+              {step === 3 && (
+                <div className="mt-2.5 flex flex-wrap gap-2 text-[11px] font-mono">
+                  <span className="px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    ACL: Finance_Report.xlsx
+                  </span>
+                  <span className="px-2 py-1 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                    ACE [Alex]: Read ✅ | Edit ❌
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function MFACombinerLab({ theme }) {
+      const [selectedCreds, setSelectedCreds] = useState(['password', 'fingerprint']);
+      const [otpMode, setOtpMode] = useState('totp');
+      const [hotpCounter, setHotpCounter] = useState(1);
+      const [secondsLeft, setSecondsLeft] = useState(30);
+
+      useEffect(() => {
+        const timer = setInterval(() => {
+          setSecondsLeft((prev) => (prev <= 1 ? 30 : prev - 1));
+        }, 1000);
+        return () => clearInterval(timer);
+      }, []);
+
+      const credentials = [
+        { id: 'password', label: 'Password', factor: 'knowledge', icon: Icons.Brain, tag: 'Something You Know' },
+        { id: 'pin', label: 'Secret PIN', factor: 'knowledge', icon: Icons.Brain, tag: 'Something You Know' },
+        { id: 'phone', label: 'Phone App / USB Key', factor: 'possession', icon: Icons.Smartphone, tag: 'Something You Have' },
+        { id: 'fingerprint', label: 'Fingerprint / 3D Face', factor: 'inherence', icon: Icons.Fingerprint, tag: 'Something You Are' }
+      ];
+
+      const toggleCredential = (id) => {
+        setSelectedCreds((prev) => {
+          if (prev.includes(id)) return prev.filter((item) => item !== id);
+          if (prev.length >= 2) return [prev[1], id];
+          return [...prev, id];
+        });
+      };
+
+      const chosenObjects = credentials.filter((c) => selectedCreds.includes(c.id));
+      const uniqueFactors = new Set(chosenObjects.map((c) => c.factor));
+      const isValidMFA = chosenObjects.length >= 2 && uniqueFactors.size >= 2;
+
+      return (
+        <div className={`rounded-2xl border p-5 sm:p-6 flex flex-col justify-between ${theme.card}`}>
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-400">
+              Multi-Factor Authentication (MFA)
+            </span>
+            <h3 className={`text-lg font-bold ${theme.heading}`}>
+              Mix 2 Different Factor Types to Unlock
+            </h3>
+            <p className={`text-xs mt-1 mb-4 ${theme.muted}`}>
+              Pick any 2 credentials below. Notice why Password + PIN fails the MFA rule!
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+              {credentials.map((cred) => {
+                const Icon = cred.icon;
+                const active = selectedCreds.includes(cred.id);
+                return (
+                  <button
+                    key={cred.id}
+                    onClick={() => toggleCredential(cred.id)}
+                    className={`p-3 rounded-xl border text-left transition-all ${
+                      active
+                        ? 'border-indigo-400 bg-indigo-500/20'
+                        : `${theme.subCard} hover:border-slate-600`
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <Icon className={`w-4 h-4 ${active ? 'text-indigo-300' : 'text-slate-400'}`} />
+                      <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                        {cred.factor}
+                      </span>
+                    </div>
+                    <div className="text-xs font-bold">{cred.label}</div>
+                    <div className={`text-[10px] ${theme.muted}`}>{cred.tag}</div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              className={`p-3.5 rounded-xl border mb-5 flex items-center gap-3 ${
+                isValidMFA
+                  ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300'
+                  : 'border-rose-500/60 bg-rose-500/15 text-rose-300'
+              }`}
+            >
+              {isValidMFA ? (
+                <Icons.CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-400" />
+              ) : (
+                <Icons.XCircle className="w-5 h-5 shrink-0 text-rose-400" />
+              )}
+              <div className="text-xs">
+                {chosenObjects.length < 2 ? (
+                  <strong>Select 2 credentials to test MFA.</strong>
+                ) : isValidMFA ? (
+                  <>
+                    <strong>VALID MFA!</strong> Combined 2 distinct factors ({[...uniqueFactors].join(' + ')}).
+                  </>
+                ) : (
+                  <>
+                    <strong>NOT TRUE MFA!</strong> Both are <em>Knowledge</em> factors. If a thief steals what you know, both fall.
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className={`rounded-xl border p-3.5 ${theme.subCard}`}>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+                How 2FA Soft/Hard Tokens Work
+              </span>
+              <div className="flex flex-wrap gap-1">
+                {[
+                  { id: 'totp', label: 'TOTP' },
+                  { id: 'hotp', label: 'HOTP' },
+                  { id: 'challenge', label: 'Challenge' },
+                  { id: 'hard', label: 'Hard Token' }
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => setOtpMode(t.id)}
+                    className={`px-2.5 py-1.5 rounded text-[11px] font-bold transition-all ${
+                      otpMode === t.id
+                        ? 'bg-cyan-600 text-white'
+                        : 'bg-slate-800/70 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {otpMode === 'totp' && (
+              <div className="flex items-center justify-between gap-3">
+                <div className="text-xs">
+                  <div className="font-bold">Time-Based OTP (Authenticator App)</div>
+                  <div className={`text-[11px] ${theme.muted}`}>
+                    Self-destructs every 30s. Paired once via QR encryption keys.
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="font-mono text-base font-black text-emerald-400">
+                    {secondsLeft > 15 ? '482 910' : '739 104'}
+                  </div>
+                  <div className="text-[10px] text-amber-400 flex items-center justify-end gap-1">
+                    <Icons.Clock className="w-3 h-3" /> {secondsLeft}s left
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {otpMode === 'hotp' && (
+              <div className="flex items-center justify-between gap-3">
+                <div className="text-xs">
+                  <div className="font-bold">HMAC Counter-Based OTP</div>
+                  <div className={`text-[11px] ${theme.muted}`}>
+                    Each button press advances a synchronized counter (#{hotpCounter}).
+                  </div>
+                </div>
+                <button
+                  onClick={() => setHotpCounter((c) => c + 1)}
+                  className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-mono font-bold shrink-0"
+                >
+                  #{hotpCounter} → {(hotpCounter * 381947) % 899999 + 100000}
+                </button>
+              </div>
+            )}
+
+            {otpMode === 'challenge' && (
+              <div className="text-xs flex items-center justify-between gap-2">
+                <div>
+                  <div className="font-bold">Challenge-Response</div>
+                  <div className={`text-[11px] ${theme.muted}`}>
+                    Server sends random number <span className="font-mono text-amber-400">9402</span> → Token hashes it → returns <span className="font-mono text-emerald-400">6183</span>.
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {otpMode === 'hard' && (
+              <div className="text-xs flex items-center gap-2.5">
+                <Icons.Usb className="w-5 h-5 text-amber-400 shrink-0" />
+                <div>
+                  <div className="font-bold">Hardware Token (USB Key / Smart Card)</div>
+                  <div className={`text-[11px] ${theme.muted}`}>
+                    Physical chip unlocked by touch/PIN; transmits cryptographic proof directly.
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function ZeroTrustAndWindowsLab({ theme }) {
+      const [zeroTrust, setZeroTrust] = useState(true);
+      const [loginScene, setLoginScene] = useState('sso');
+
+      return (
+        <div className={`rounded-2xl border p-5 sm:p-6 flex flex-col justify-between space-y-5 ${theme.card}`}>
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-rose-400">
+                Zero Trust Architecture
+              </span>
+              <button
+                onClick={() => setZeroTrust(!zeroTrust)}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
+                  zeroTrust
+                    ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
+                    : 'bg-amber-500/20 border-amber-500 text-amber-300'
+                }`}
+              >
+                {zeroTrust ? 'Zero Trust: ON' : 'Legacy Castle: ON'}
+              </button>
+            </div>
+
+            <div className={`p-3.5 rounded-xl border ${theme.subCard}`}>
+              <div className="flex items-center justify-between text-xs font-bold mb-2">
+                <span>
+                  {zeroTrust
+                    ? '"Never Trust, Always Verify" (Airport Gates)'
+                    : '"Hard Shell, Soft Inside" (Medieval Castle)'}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-[11px]">
+                <div className="p-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30">
+                  <div className="font-bold text-emerald-300">Front Lobby</div>
+                  <div className="text-[10px] mt-0.5">ID Checked ✅</div>
+                </div>
+                <div
+                  className={`p-2 rounded-lg border ${
+                    zeroTrust
+                      ? 'bg-emerald-500/15 border-emerald-500/30'
+                      : 'bg-rose-500/15 border-rose-500/40'
+                  }`}
+                >
+                  <div className="font-bold">HR Floor</div>
+                  <div className="text-[10px] mt-0.5">
+                    {zeroTrust ? 'Re-Verified ✅' : 'No Check ⚠️'}
+                  </div>
+                </div>
+                <div
+                  className={`p-2 rounded-lg border ${
+                    zeroTrust
+                      ? 'bg-emerald-500/15 border-emerald-500/30'
+                      : 'bg-rose-500/15 border-rose-500/40'
+                  }`}
+                >
+                  <div className="font-bold">Server Vault</div>
+                  <div className="text-[10px] mt-0.5">
+                    {zeroTrust ? 'Continuous Auth ✅' : 'Free Roaming ⚠️'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+              OS Authentication &amp; Single Sign-On
+            </span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 my-2.5">
+              {[
+                { id: 'local', label: 'Local (SAM)' },
+                { id: 'network', label: 'Domain (Kerberos)' },
+                { id: 'hello', label: 'Windows Hello' },
+                { id: 'sso', label: 'SSO Wristband' }
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setLoginScene(tab.id)}
+                  className={`py-2 px-2 rounded-lg text-[11px] font-bold border transition-all ${
+                    loginScene === tab.id
+                      ? 'bg-indigo-600 border-indigo-500 text-white'
+                      : `${theme.subCard} ${theme.muted}`
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className={`p-3.5 rounded-xl border text-xs ${theme.subCard}`}>
+              {loginScene === 'local' && (
+                <div className="space-y-1">
+                  <div className="font-bold text-indigo-300">Local Sign-In (Interactive Logon)</div>
+                  <p className={theme.muted}>
+                    The local guard (<strong>LSA</strong>) checks your password against the locked ledger inside the PC’s own Registry (<strong>SAM database</strong>). Cached cloud accounts still verify locally here!
+                  </p>
+                </div>
+              )}
+              {loginScene === 'network' && (
+                <div className="space-y-1">
+                  <div className="font-bold text-cyan-300">Network (Kerberos) &amp; Remote (VPN)</div>
+                  <p className={theme.muted}>
+                    On a company domain, LSA hands credentials to a central ticket booth (<strong>Kerberos</strong>). Working from home? You first build an encrypted tunnel via <strong>VPN</strong>.
+                  </p>
+                </div>
+              )}
+              {loginScene === 'hello' && (
+                <div className="space-y-1">
+                  <div className="font-bold text-emerald-300">Windows Hello (Hardware-Bound TPM)</div>
+                  <p className={theme.muted}>
+                    Your PIN never leaves the device—it is locked inside the CPU’s <strong>TPM chip</strong>. Webcam login uses <strong>3D Infrared (IR)</strong> depth so a printed photo cannot fool it!
+                  </p>
+                </div>
+              )}
+              {loginScene === 'sso' && (
+                <div className="space-y-1">
+                  <div className="font-bold text-amber-300">Single Sign-On (Theme Park Wristband)</div>
+                  <p className={theme.muted}>
+                    Log in <strong>once</strong> at the main gate and automatically ride Email, File Servers, and Databases without typing separate passwords at every door.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ============================================================================
+       ZONE 3: SECRET COURIERS (Symmetric, Asymmetric, Hash, Digital Signatures, Key Exchange)
+       ============================================================================ */
+    function Zone3Cryptography({ theme, darkMode }) {
+      return (
+        <section className="space-y-6">
+          <SectionBanner
+            number="03"
+            title="Secret Couriers & Tamper-Proof Seals"
+            analogy="Analogy: Shared Twin Keys, Public Padlocks & Digital Blenders"
+            color="amber"
+            darkMode={darkMode}
+          />
+
+          <SymmetricVsAsymmetricLab theme={theme} />
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <HashBlenderLab theme={theme} />
+            <SignatureAndKeyExchangeLab theme={theme} />
+          </div>
+        </section>
+      );
+    }
+
+    function SymmetricVsAsymmetricLab({ theme }) {
+      const [symLocked, setSymLocked] = useState(true);
+      const [asymTab, setAsymTab] = useState('mailbox'); // 'mailbox' | 'howmath' | 'stamp'
+      const [asymStep, setAsymStep] = useState('locked');
+
+      return (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* SYMMETRIC ENCRYPTION */}
+          <div className={`rounded-2xl border p-5 sm:p-6 flex flex-col justify-between ${theme.card}`}>
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                  1 Key Does Both Jobs
+                </span>
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
+                  Blazing Fast (e.g., AES)
+                </span>
+              </div>
+              <h3 className={`text-lg font-bold ${theme.heading}`}>
+                Symmetric Encryption: The Twin Gold Key
+              </h3>
+              <p className={`text-xs mt-1 mb-4 ${theme.muted}`}>
+                Both sender and receiver hold the <strong>exact same secret key</strong> to lock and unlock the cargo.
+              </p>
+
+              <div className={`p-4 rounded-xl border text-center space-y-3 ${theme.subCard}`}>
+                <div className="flex flex-col sm:flex-row items-center justify-around gap-3">
+                  <div className="text-center shrink-0">
+                    <div className="w-10 h-10 mx-auto rounded-full bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-300">
+                      <Icons.Key className="w-5 h-5" />
+                    </div>
+                    <div className="text-[11px] font-bold mt-1">Sender’s Key</div>
+                  </div>
+
+                  <div className="w-full sm:flex-1 px-1 sm:px-3">
+                    <div
+                      className={`p-3 rounded-xl border-2 transition-all ${
+                        symLocked
+                          ? 'border-amber-500 bg-amber-500/10'
+                          : 'border-emerald-500 bg-emerald-500/10'
+                      }`}
+                    >
+                      <div className="flex items-center justify-center gap-1.5 font-mono text-xs font-bold break-all">
+                        {symLocked ? (
+                          <>
+                            <Icons.Lock className="w-4 h-4 text-amber-400 shrink-0" />
+                            <span>9F8A-7C2E-LOCKED</span>
+                          </>
+                        ) : (
+                          <>
+                            <Icons.Unlock className="w-4 h-4 text-emerald-400 shrink-0" />
+                            <span>"Transfer $5,000"</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="text-center shrink-0">
+                    <div className="w-10 h-10 mx-auto rounded-full bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-300">
+                      <Icons.Key className="w-5 h-5" />
+                    </div>
+                    <div className="text-[11px] font-bold mt-1">Receiver’s Copy</div>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setSymLocked(!symLocked)}
+                  className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition-all"
+                >
+                  {symLocked ? 'Use Twin Key to Unlock' : 'Use Twin Key to Lock'}
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-300 flex items-start gap-2">
+              <Icons.AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>
+                <strong>The Catch (Key Distribution):</strong> How do you safely mail that gold key across the Internet without a spy copying it? That’s why we need Asymmetric Encryption!
+              </span>
+            </div>
+          </div>
+
+          {/* ASYMMETRIC ENCRYPTION (DEEP VISUAL BREAKDOWN) */}
+          <div className={`rounded-2xl border p-5 sm:p-6 flex flex-col justify-between ${theme.card}`}>
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-indigo-400">
+                  Mathematically Linked Key Pair
+                </span>
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300">
+                  Public Key + Private Key
+                </span>
+              </div>
+              <h3 className={`text-lg font-bold ${theme.heading}`}>
+                How Asymmetric Encryption Actually Works
+              </h3>
+              <p className={`text-xs mt-1 mb-3 ${theme.muted}`}>
+                Instead of 1 shared key, you generate <strong>two mathematically linked keys</strong>. Neither key can ever undo <em>its own</em> lock—only its partner can!
+              </p>
+
+              {/* 3 Interactive Learning Tabs */}
+              <div className="grid grid-cols-3 gap-1.5 mb-3">
+                {[
+                  { id: 'mailbox', label: '1. Secret Box' },
+                  { id: 'howmath', label: '2. Why One-Way' },
+                  { id: 'stamp', label: '3. Reverse Mode' }
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => setAsymTab(t.id)}
+                    className={`py-2 px-1.5 rounded-lg text-[11px] font-bold border transition-all ${
+                      asymTab === t.id
+                        ? 'bg-indigo-600 border-indigo-400 text-white shadow-sm'
+                        : `${theme.subCard} ${theme.muted} hover:border-indigo-500/50`
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* TAB 1: SECRET MAILBOX */}
+              {asymTab === 'mailbox' && (
+                <div className={`p-3.5 sm:p-4 rounded-xl border space-y-3 ${theme.subCard}`}>
+                  <div className="text-[11px] font-semibold text-indigo-300">
+                    Analogy: Handing out open snap-padlocks (Public Key) while keeping the sole keyhole key in your pocket (Private Key).
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button
+                      onClick={() => setAsymStep('open')}
+                      className={`p-2.5 rounded-xl border text-center transition-all ${
+                        asymStep === 'open'
+                          ? 'border-emerald-400 bg-emerald-500/20'
+                          : 'border-slate-700/60'
+                      }`}
+                    >
+                      <Icons.Unlock className="w-4 h-4 mx-auto text-emerald-400 mb-1" />
+                      <div className="text-[11px] font-bold">1. Plaintext</div>
+                      <div className="text-[10px] text-slate-400">Ready to send</div>
+                    </button>
+
+                    <button
+                      onClick={() => setAsymStep('locked')}
+                      className={`p-2.5 rounded-xl border text-center transition-all ${
+                        asymStep === 'locked'
+                          ? 'border-amber-400 bg-amber-500/20'
+                          : 'border-slate-700/60'
+                      }`}
+                    >
+                      <Icons.Lock className="w-4 h-4 mx-auto text-amber-400 mb-1" />
+                      <div className="text-[11px] font-bold">2. Public Key Locks</div>
+                      <div className="text-[10px] text-slate-400">Sender cannot reopen!</div>
+                    </button>
+
+                    <button
+                      onClick={() => setAsymStep('unlocked')}
+                      className={`p-2.5 rounded-xl border text-center transition-all ${
+                        asymStep === 'unlocked'
+                          ? 'border-rose-400 bg-rose-500/20'
+                          : 'border-slate-700/60'
+                      }`}
+                    >
+                      <Icons.Key className="w-4 h-4 mx-auto text-rose-400 mb-1" />
+                      <div className="text-[11px] font-bold">3. Private Key Opens</div>
+                      <div className="text-[10px] text-slate-400">Owner reads safely</div>
+                    </button>
+                  </div>
+
+                  <div className="p-3 rounded-lg bg-slate-900/80 border border-slate-800 text-center text-xs text-slate-200">
+                    {asymStep === 'open' && (
+                      <span>
+                        Sender writes <strong>"Meet at Pier 9"</strong> and grabs Receiver’s free <strong>Public Key</strong>.
+                      </span>
+                    )}
+                    {asymStep === 'locked' && (
+                      <span className="text-amber-300">
+                        <strong>Snapped shut!</strong> Even the Sender cannot unlock it with the Public Key anymore. Hackers intercepting it see only scrambled noise.
+                      </span>
+                    )}
+                    {asymStep === 'unlocked' && (
+                      <span className="text-emerald-300">
+                        Receiver uses their secret <strong>Private Key</strong> → reads <strong>"Meet at Pier 9"</strong>!
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: WHY ONE-WAY */}
+              {asymTab === 'howmath' && (
+                <div className={`p-3.5 sm:p-4 rounded-xl border space-y-2.5 text-xs ${theme.subCard}`}>
+                  <div className="font-bold text-cyan-300">
+                    Trapdoor Math: Easy One Way, Impossible Backward
+                  </div>
+                  <p className={`leading-relaxed ${theme.muted}`}>
+                    Why can you safely publish your <strong>Public Key</strong> to the entire world without anyone deriving your <strong>Private Key</strong>?
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                      <div className="font-bold text-emerald-300 text-[11px] mb-1">
+                        Forward (Creating Public Key) → Milliseconds
+                      </div>
+                      <div className="text-[11px] text-slate-300">
+                        Like mixing Yellow + Blue paint to get Green, or multiplying two 300-digit prime numbers together. Computers do it instantly.
+                      </div>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30">
+                      <div className="font-bold text-rose-300 text-[11px] mb-1">
+                        Backward (Stealing Private Key) → Billions of Years
+                      </div>
+                      <div className="text-[11px] text-slate-300">
+                        Like un-mixing Green paint back into exact original drops, or factoring a 600-digit number. Even supercomputers stall!
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: REVERSE DIRECTION */}
+              {asymTab === 'stamp' && (
+                <div className={`p-3.5 sm:p-4 rounded-xl border space-y-2.5 text-xs ${theme.subCard}`}>
+                  <div className="font-bold text-amber-300">
+                    Flipping the Key Pair: Proving Identity Instead of Hiding
+                  </div>
+                  <p className={`leading-relaxed ${theme.muted}`}>
+                    A key pair works in <strong>both directions</strong>—the only rule is that a key can never reverse its own action:
+                  </p>
+                  <div className="space-y-1.5 text-[11px]">
+                    <div className="p-2 rounded-lg bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-2">
+                      <span><strong>Confidentiality:</strong> Public Locks → Private Unlocks</span>
+                      <span className="text-emerald-400 font-bold shrink-0">For Your Eyes Only</span>
+                    </div>
+                    <div className="p-2 rounded-lg bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-2">
+                      <span><strong>Authenticity:</strong> Private Locks → Public Unlocks</span>
+                      <span className="text-amber-400 font-bold shrink-0">Digital Signatures</span>
+                    </div>
+                  </div>
+                  <p className={`text-[11px] ${theme.muted}`}>
+                    If someone’s <strong>Public Key</strong> successfully unlocks a message, it 100% proves their secret <strong>Private Key</strong> locked it!
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-4 p-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/30 text-[11px] text-indigo-300">
+              <strong>Golden Rule:</strong> Public Key = Share with everyone • Private Key = Never share with anyone.
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function HashBlenderLab({ theme }) {
+      const [inputText, setInputText] = useState('A');
+      const [showWhyBox, setShowWhyBox] = useState(true);
+
+      // Deterministic 64-hex-character (256-bit) SHA-256 style visual generator
+      const computeVisualHash = (str) => {
+        let h1 = 0xdeadbeef;
+        let h2 = 0x41c6ce57;
+        let h3 = 0x9e3779b9;
+        let h4 = 0x85ebca6b;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+          h3 = Math.imul(h3 ^ (ch + i), 2246822507);
+          h4 = Math.imul(h4 ^ (ch * 31), 3266489909);
+        }
+        const mix = (a, b) =>
+          ((Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909)) >>> 0)
+            .toString(16)
+            .padStart(8, '0');
+        return (
+          mix(h1, h2) +
+          mix(h2, h3) +
+          mix(h3, h4) +
+          mix(h4, h1) +
+          mix(h1 ^ h3, h2 ^ h4) +
+          mix(h2 + h4, h1 + h3) +
+          mix(h3 ^ h1, h4 + h2) +
+          mix(h4 ^ h2, h1 + h3)
+        ).toUpperCase();
+      };
+
+      const hashOutput = computeVisualHash(inputText);
+
+      return (
+        <div className={`rounded-2xl border p-5 sm:p-6 flex flex-col justify-between ${theme.card}`}>
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                Cryptographic Hash (SHA-256 / SHA-3)
+              </span>
+              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300">
+                One-Way Smoothie Blender
+              </span>
+            </div>
+            <h3 className={`text-lg font-bold ${theme.heading}`}>
+              Hashing
+            </h3>
+
+            <div className="flex flex-wrap gap-1.5 mb-3">
+              {[
+                { label: '1 Letter "A"', val: 'A' },
+                { label: '1 Letter "B"', val: 'B' },
+                { label: 'Password', val: 'MySecretPassword!' },
+                { label: 'Entire Encyclopedia', val: 'Volume 1 to 24: Complete History of the World and Science...' }
+              ].map((preset) => (
+                <button
+                  key={preset.label}
+                  onClick={() => setInputText(preset.val)}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-all ${
+                    inputText === preset.val
+                      ? 'bg-emerald-600 border-emerald-500 text-white'
+                      : `${theme.subCard} ${theme.muted}`
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            <div className={`p-3.5 sm:p-4 rounded-xl border space-y-3 ${theme.subCard}`}>
+              <div>
+                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  <span>Variable Input ({inputText.length} {inputText.length === 1 ? 'char' : 'chars'})</span>
+                  <span className="text-amber-400">
+                    {inputText.length < 64 ? '+ Padded to 512-bit block' : 'Compressed in blocks'}
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+                  placeholder="Type anything to hash..."
+                  className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-emerald-400"
+                />
+              </div>
+
+              <div className="flex items-center justify-center gap-2 text-emerald-400 text-xs font-bold">
+                <Icons.Hash className="w-4 h-4 shrink-0" />
+                <span>↓ SHA-256 Mixer (Always Fixed 256-Bit Output) ↓</span>
+              </div>
+
+              <div className="p-3 rounded-lg bg-slate-950 border border-emerald-500/40 font-mono text-[11px] sm:text-xs text-emerald-300 break-all text-center leading-relaxed">
+                {hashOutput}
+                <div className="text-[10px] text-slate-400 font-sans mt-1">
+                  Output Length: <strong>{hashOutput.length} hex characters</strong> (256 bits) — every single time!
+                </div>
+              </div>
+            </div>
+
+            {/* Visual Explanation of WHY 1 letter outputs 64 characters */}
+            <div className="mt-3">
+              <button
+                onClick={() => setShowWhyBox(!showWhyBox)}
+                className="w-full flex items-center justify-between text-left text-xs font-bold text-indigo-400 hover:text-indigo-300 py-1"
+              >
+                <span>Why does "A" need 64 characters instead of 1? (3 Visual Reasons)</span>
+                <span className="text-[11px] underline">{showWhyBox ? 'Hide' : 'Show'}</span>
+              </button>
+
+              {showWhyBox && (
+                <div className={`mt-2 p-3 rounded-xl border space-y-2 text-[11px] ${theme.subCard}`}>
+                  <div className="flex items-start gap-2">
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold shrink-0">
+                      1. Padding
+                    </span>
+                    <span className={theme.muted}>
+                      <strong>Standard Shipping Box:</strong> Before mixing, SHA-256 pads even a single letter <code>"A"</code> with extra bits so it fills a fixed 512-bit block, then squeezes it into a uniform 256-bit (64-char) fingerprint.
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold shrink-0">
+                      2. Hides Size
+                    </span>
+                    <span className={theme.muted}>
+                      <strong>Zero Clues for Hackers:</strong> If <code>"A"</code> produced a 1-char hash, thieves would instantly know your password is only 1 letter long! Fixed length hides whether the secret is 1 character or 100 pages.
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold shrink-0">
+                      3. Avalanche
+                    </span>
+                    <span className={theme.muted}>
+                      <strong>Compare "A" vs "B" above:</strong> Changing 1 tiny letter scrambles over half of all 64 characters—so attackers can never guess a password "one letter closer" at a time.
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className={`mt-3 pt-2 border-t border-slate-800/60 text-[11px] flex flex-wrap items-center justify-between gap-1 ${theme.muted}`}>
+            <span>One-way only: impossible to un-blend</span>
+            <span className="text-emerald-400 font-semibold">Used to store passwords safely</span>
+          </div>
+        </div>
+      );
+    }
+
+    function SignatureAndKeyExchangeLab({ theme }) {
+      const [mode, setMode] = useState('signature');
+
+      return (
+        <div className={`rounded-2xl border p-5 sm:p-6 flex flex-col justify-between ${theme.card}`}>
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                Teamwork Protocols
+              </span>
+              <div className="flex gap-1.5">
+                <button
+                  onClick={() => setMode('signature')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    mode === 'signature'
+                      ? 'bg-amber-500 text-slate-950'
+                      : `${theme.subCard} ${theme.muted}`
+                  }`}
+                >
+                  Digital Signature
+                </button>
+                <button
+                  onClick={() => setMode('exchange')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    mode === 'exchange'
+                      ? 'bg-indigo-600 text-white'
+                      : `${theme.subCard} ${theme.muted}`
+                  }`}
+                >
+                  Key Exchange
+                </button>
+              </div>
+            </div>
+
+            {mode === 'signature' ? (
+              <>
+                <h3 className={`text-lg font-bold ${theme.heading}`}>
+                  Digital Signature: Personal Wax Seal
+                </h3>
+                <p className={`text-xs mt-1 mb-4 ${theme.muted}`}>
+                  Proves <strong>who sent it</strong> and that <strong>nobody altered a single word</strong>.
+                </p>
+
+                <div className={`p-4 rounded-xl border space-y-2.5 text-xs ${theme.subCard}`}>
+                  <div className="flex items-start gap-2.5">
+                    <span className="w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center shrink-0">
+                      1
+                    </span>
+                    <span>
+                      Sender blends message into a <strong>Hash</strong>, then locks that hash with their own <strong>Private Key</strong> (Signature).
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-300 font-bold flex items-center justify-center shrink-0">
+                      2
+                    </span>
+                    <span>
+                      Receiver unlocks the signature using <strong>Sender’s Public Key</strong> to reveal Sender’s original hash.
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 font-bold flex items-center justify-center shrink-0">
+                      3
+                    </span>
+                    <span>
+                      Receiver hashes the message themselves. <strong>Hashes Match?</strong> Authentic &amp; untampered!
+                    </span>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <h3 className={`text-lg font-bold ${theme.heading}`}>
+                  Key Exchange: Armored Delivery of a Speed Key
+                </h3>
+                <p className={`text-xs mt-1 mb-4 ${theme.muted}`}>
+                  Combines <strong>Asymmetric safety</strong> with <strong>Symmetric speed</strong>!
+                </p>
+
+                <div className={`p-4 rounded-xl border space-y-2.5 text-xs ${theme.subCard}`}>
+                  <div className="flex items-start gap-2.5">
+                    <span className="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-300 font-bold flex items-center justify-center shrink-0">
+                      1
+                    </span>
+                    <span>
+                      Asymmetric encryption is slow on big files, so Sender creates a tiny <strong>Symmetric Session Key</strong>.
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center shrink-0">
+                      2
+                    </span>
+                    <span>
+                      Sender locks that tiny session key inside <strong>Receiver’s Public Key</strong> and mails it safely.
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 font-bold flex items-center justify-center shrink-0">
+                      3
+                    </span>
+                    <span>
+                      Receiver unlocks it with their <strong>Private Key</strong>. Both now stream gigabytes fast using the shared session (ephemeral) key!
+                    </span>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+
+          <div className={`mt-4 text-[11px] flex items-center gap-2 ${theme.muted}`}>
+            <Icons.FileSignature className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>
+              {mode === 'signature'
+                ? 'Private Key signs → Public Key verifies'
+                : 'Public Key wraps Session Key → Private Key unwraps'}
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    /* ============================================================================
+       ZONE 4: ENGINE & ROOM KEYS (Boot Devices, Bootloader, Kernel, su/sudo, File Permissions)
+       ============================================================================ */
+    function Zone4BootAndPermissions({ theme, darkMode }) {
+      return (
+        <section className="space-y-6">
+          <SectionBanner
+            number="04"
+            title="Waking the Engine & Room Keys"
+            analogy="Analogy: Cold-Starting a Factory & Apartment Master Keys"
+            color="rose"
+            darkMode={darkMode}
+          />
+
+          <BootSequenceLab theme={theme} />
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <PrivilegeElevationVisual theme={theme} />
+            <FilePermissionsPadlockLab theme={theme} />
+          </div>
+        </section>
+      );
+    }
+
+    function BootSequenceLab({ theme }) {
+      const [bootDevice, setBootDevice] = useState('ssd');
+      const [selectedOS, setSelectedOS] = useState('linux');
+
+      const devices = [
+        {
+          id: 'ssd',
+          label: 'Internal SSD / HDD',
+          icon: Icons.HardDrive,
+          desc: 'Standard daily startup from the local drive partition (or OEM Recovery Partition).'
+        },
+        {
+          id: 'usb',
+          label: 'USB / External Drive',
+          icon: Icons.Usb,
+          desc: 'Portable flash or hot-swappable drive set as #1 priority in firmware for installers/live tools.'
+        },
+        {
+          id: 'optical',
+          label: 'Optical Media (DVD)',
+          icon: Icons.Disc,
+          desc: 'Legacy CD/DVD boot drive—slower and often needs extra driver updates.'
+        },
+        {
+          id: 'pxe',
+          label: 'Network / Internet (PXE)',
+          icon: Icons.Wifi,
+          desc: 'Diskless boot! Network card asks DHCP server for a remote installation server (plus DNS for Internet).'
+        }
+      ];
+
+      const activeDevice = devices.find((d) => d.id === bootDevice);
+
+      return (
+        <div className={`rounded-2xl border p-5 sm:p-6 ${theme.card}`}>
+          <div className="mb-4">
+            <span className="text-xs font-bold uppercase tracking-wider text-rose-400">
+              Power-On Relay Race
+            </span>
+            <h3 className={`text-lg font-bold ${theme.heading}`}>
+              From Power Button → Boot Devices → Bootloader → Kernel
+            </h3>
+            <p className={`text-xs mt-1 ${theme.muted}`}>
+              Choose a priority boot source and switch OS tracks in the Multiboot menu to trace how a computer wakes up.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+            {/* Step 1: Boot Device */}
+            <div className={`rounded-xl border p-4 flex flex-col justify-between ${theme.subCard}`}>
+              <div>
+                <div className="text-[11px] font-extrabold uppercase text-amber-400 mb-1">
+                  Step 1: Boot Device
+                </div>
+                <div className="text-xs font-bold mb-2">Where are the OS files?</div>
+                <div className="space-y-1.5">
+                  {devices.map((dev) => {
+                    const Icon = dev.icon;
+                    const active = bootDevice === dev.id;
+                    return (
+                      <button
+                        key={dev.id}
+                        onClick={() => setBootDevice(dev.id)}
+                        className={`w-full p-2.5 rounded-lg border text-left text-xs flex items-center gap-2 transition-all ${
+                          active
+                            ? 'bg-amber-500/20 border-amber-400 text-amber-200 font-bold'
+                            : 'border-slate-700/60 hover:border-slate-600'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">{dev.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <p className={`text-[11px] mt-3 pt-2 border-t border-slate-700/50 ${theme.muted}`}>
+                {activeDevice.desc}
+              </p>
+            </div>
+
+            {/* Step 2: Bootloader */}
+            <div className={`rounded-xl border p-4 flex flex-col justify-between ${theme.subCard}`}>
+              <div>
+                <div className="text-[11px] font-extrabold uppercase text-cyan-400 mb-1">
+                  Step 2: Bootloader
+                </div>
+                <div className="text-xs font-bold mb-1">The Train Track Switcher</div>
+                <p className={`text-[11px] mb-3 ${theme.muted}`}>
+                  Runs <em>before</em> the OS (e.g., <strong>GRUB</strong>, <strong>LILO</strong>, or <strong>Windows Boot Manager</strong>). In a <strong>Multiboot</strong> setup, it lets you pick which OS partition to launch:
+                </p>
+                <div className="p-2.5 rounded-lg bg-slate-950 border border-cyan-500/40 font-mono text-xs space-y-1.5">
+                  <div className="text-[10px] text-cyan-400">GRUB Boot Menu:</div>
+                  <button
+                    onClick={() => setSelectedOS('linux')}
+                    className={`w-full text-left px-2 py-1.5 rounded ${
+                      selectedOS === 'linux' ? 'bg-cyan-600 text-white font-bold' : 'text-slate-400'
+                    }`}
+                  >
+                    {selectedOS === 'linux' ? '▶ ' : '  '}Linux (Partition 1)
+                  </button>
+                  <button
+                    onClick={() => setSelectedOS('windows')}
+                    className={`w-full text-left px-2 py-1.5 rounded ${
+                      selectedOS === 'windows' ? 'bg-cyan-600 text-white font-bold' : 'text-slate-400'
+                    }`}
+                  >
+                    {selectedOS === 'windows' ? '▶ ' : '  '}Windows (Partition 2)
+                  </button>
+                </div>
+              </div>
+              <div className="text-[11px] text-cyan-300 mt-3 font-semibold">
+                Job: Load chosen Kernel into RAM
+              </div>
+            </div>
+
+            {/* Step 3: The Kernel */}
+            <div className={`rounded-xl border p-4 flex flex-col justify-between ${theme.subCard}`}>
+              <div>
+                <div className="text-[11px] font-extrabold uppercase text-rose-400 mb-1">
+                  Step 3: The Kernel
+                </div>
+                <div className="text-xs font-bold mb-1">The Core Engine &amp; Translator</div>
+                <p className={`text-[11px] mb-3 ${theme.muted}`}>
+                  Loaded into memory by the bootloader. The kernel sits right between your hardware and your apps:
+                </p>
+                <div className="space-y-1.5 text-center text-[11px]">
+                  <div className="p-2 rounded bg-indigo-500/20 border border-indigo-500/40 font-bold">
+                    Apps &amp; Desktop / Shell
+                  </div>
+                  <div className="text-rose-400 font-black">⇅</div>
+                  <div className="p-2.5 rounded bg-rose-500/25 border-2 border-rose-400 font-extrabold text-rose-200">
+                    {selectedOS === 'linux' ? 'LINUX KERNEL' : 'WINDOWS NT KERNEL'}
+                  </div>
+                  <div className="text-rose-400 font-black">⇅</div>
+                  <div className="p-2 rounded bg-slate-800 border border-slate-700 font-bold text-slate-200">
+                    CPU • RAM • Disk • Network
+                  </div>
+                </div>
+              </div>
+              <div className="text-[11px] text-rose-300 mt-3 font-semibold">
+                Manages all hardware resources
+              </div>
+            </div>
+
+            {/* Step 4: User Workspace */}
+            <div className={`rounded-xl border p-4 flex flex-col justify-between ${theme.subCard}`}>
+              <div>
+                <div className="text-[11px] font-extrabold uppercase text-emerald-400 mb-1">
+                  Step 4: User Workspace
+                </div>
+                <div className="text-xs font-bold mb-1">
+                  {selectedOS === 'linux' ? 'Linux Distro Environment' : 'Windows Desktop Environment'}
+                </div>
+                <p className={`text-[11px] mb-3 ${theme.muted}`}>
+                  {selectedOS === 'linux'
+                    ? 'Kernel + Package Manager + Shell (bash/zsh) + Desktop (GNOME/KDE) = Complete Distro.'
+                    : 'Kernel launches Windows Explorer GUI and user session services.'}
+                </p>
+                <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] space-y-1">
+                  <div className="font-bold text-emerald-300">System Ready!</div>
+                  <div className={theme.muted}>
+                    {selectedOS === 'linux'
+                      ? 'stdin (0) keyboard → Shell → stdout (1) screen / stderr (2) errors'
+                      : 'Hardware initialized and user workspace active.'}
+                  </div>
+                </div>
+              </div>
+              <div className="text-[11px] text-emerald-400 mt-3 font-semibold">
+                Boot sequence complete ✓
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function PrivilegeElevationVisual({ theme }) {
+      const [elevMode, setElevMode] = useState('sudo');
+
+      return (
+        <div className={`rounded-2xl border p-5 sm:p-6 flex flex-col justify-between ${theme.card}`}>
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+              Account Privileges (Least Privilege Principle)
+            </span>
+            <h3 className={`text-lg font-bold ${theme.heading}`}>
+              Root Superuser: <code className="text-amber-400">sudo</code> vs <code className="text-rose-400">su -</code>
+            </h3>
+            <p className={`text-xs mt-1 mb-4 ${theme.muted}`}>
+              Stay in a regular user account for daily safety; elevate power only when needed.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+              <button
+                onClick={() => setElevMode('sudo')}
+                className={`p-3 rounded-xl border text-left transition-all ${
+                  elevMode === 'sudo'
+                    ? 'border-amber-400 bg-amber-500/20'
+                    : `${theme.subCard} opacity-80`
+                }`}
+              >
+                <div className="font-mono text-sm font-black text-amber-400">sudo command</div>
+                <div className="text-xs font-bold mt-0.5">Single-Task VIP Pass</div>
+                <div className={`text-[10px] mt-0.5 ${theme.muted}`}>Recommended daily practice</div>
+              </button>
+
+              <button
+                onClick={() => setElevMode('su')}
+                className={`p-3 rounded-xl border text-left transition-all ${
+                  elevMode === 'su'
+                    ? 'border-rose-400 bg-rose-500/20'
+                    : `${theme.subCard} opacity-80`
+                }`}
+              >
+                <div className="font-mono text-sm font-black text-rose-400">su -</div>
+                <div className="text-xs font-bold mt-0.5">Full Uniform Swap</div>
+                <div className={`text-[10px] mt-0.5 ${theme.muted}`}>Switches whole session to root</div>
+              </button>
+            </div>
+
+            <div className={`p-4 rounded-xl border space-y-2 text-xs ${theme.subCard}`}>
+              {elevMode === 'sudo' ? (
+                <>
+                  <div className="font-bold text-amber-300 flex items-center gap-2">
+                    <Icons.BadgeCheck className="w-4 h-4 shrink-0" />
+                    <span>Analogy: Flashing a Hall Pass for ONE Job</span>
+                  </div>
+                  <p className={`leading-relaxed ${theme.muted}`}>
+                    You stay logged in as your normal self. If your name is on the approved roster (<strong><code>/etc/sudoers</code></strong>), you enter your own password to execute <em>just that single admin command</em>, then immediately return to safe regular mode.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="font-bold text-rose-300 flex items-center gap-2">
+                    <Icons.Terminal className="w-4 h-4 shrink-0" />
+                    <span>Analogy: Putting on the Master Admin Uniform</span>
+                  </div>
+                  <p className={`leading-relaxed ${theme.muted}`}>
+                    <strong><code>su</code> (Switch User)</strong> prompts for the <em>target account’s</em> password (root if omitted). Adding the hyphen (<strong><code>su -</code></strong>) loads root’s full environment and home directory. Every command runs with unlimited power until you exit!
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className={`mt-4 text-[11px] ${theme.muted}`}>
+            Why avoid staying <strong>root</strong>? One accidental delete command as root has zero safety rails.
+          </div>
+        </div>
+      );
+    }
+
+    function FilePermissionsPadlockLab({ theme }) {
+      const [perms, setPerms] = useState({
+        owner: { r: true, w: true, x: true },
+        group: { r: true, w: false, x: true },
+        others: { r: true, w: false, x: false }
+      });
+
+      const togglePerm = (role, bit) => {
+        setPerms((prev) => ({
+          ...prev,
+          [role]: { ...prev[role], [bit]: !prev[role][bit] }
+        }));
+      };
+
+      const calcOctal = (p) => (p.r ? 4 : 0) + (p.w ? 2 : 0) + (p.x ? 1 : 0);
+      const calcSymbolic = (p) => `${p.r ? 'r' : '-'}${p.w ? 'w' : '-'}${p.x ? 'x' : '-'}`;
+
+      const ownerOct = calcOctal(perms.owner);
+      const groupOct = calcOctal(perms.group);
+      const othersOct = calcOctal(perms.others);
+
+      const fullSymbolic = `-${calcSymbolic(perms.owner)}${calcSymbolic(perms.group)}${calcSymbolic(perms.others)}`;
+      const fullOctal = `0${ownerOct}${groupOct}${othersOct}`;
+
+      const roles = [
+        { id: 'owner', label: 'Owner (User)', badge: 'bobby', desc: 'File creator (uses chmod)' },
+        { id: 'group', label: 'Group (Team)', badge: 'admins', desc: 'Assigned team (chgrp)' },
+        { id: 'others', label: 'Others (World)', badge: 'everyone', desc: 'All other accounts' }
+      ];
+
+      return (
+        <div className={`rounded-2xl border p-5 sm:p-6 flex flex-col justify-between ${theme.card}`}>
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                Interactive File Lock (<code className="text-emerald-300">chmod</code>)
+              </span>
+              <span className="font-mono text-xs font-black px-2.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">
+                {fullSymbolic} ({fullOctal})
+              </span>
+            </div>
+            <h3 className={`text-lg font-bold ${theme.heading}`}>
+              Linux File Permissions: 4 (Read) + 2 (Write) + 1 (Execute)
+            </h3>
+            <p className={`text-xs mt-1 mb-3 ${theme.muted}`}>
+              Tap the <strong>R / W / X</strong> switches for each ring to watch the symbolic string and octal number update live!
+            </p>
+
+            <div className="space-y-2 mb-4">
+              {roles.map((role) => {
+                const p = perms[role.id];
+                const oct = calcOctal(p);
+                return (
+                  <div
+                    key={role.id}
+                    className={`p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${theme.subCard}`}
+                  >
+                    <div>
+                      <div className="text-xs font-bold flex items-center gap-1.5">
+                        <span>{role.label}</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                          {role.badge}
+                        </span>
+                      </div>
+                      <div className={`text-[10px] ${theme.muted}`}>{role.desc}</div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      {[
+                        { bit: 'r', label: 'R (4)', activeClass: 'bg-emerald-600 border-emerald-400 text-white' },
+                        { bit: 'w', label: 'W (2)', activeClass: 'bg-amber-500 border-amber-300 text-slate-950' },
+                        { bit: 'x', label: 'X (1)', activeClass: 'bg-rose-600 border-rose-400 text-white' }
+                      ].map((b) => (
+                        <button
+                          key={b.bit}
+                          onClick={() => togglePerm(role.id, b.bit)}
+                          className={`px-3 py-2 rounded-lg text-xs font-mono font-extrabold border transition-all ${
+                            p[b.bit]
+                              ? b.activeClass
+                              : 'border-slate-700 text-slate-500 hover:border-slate-500'
+                          }`}
+                        >
+                          {b.label}
+                        </button>
+                      ))}
+
+                      <div className="w-8 text-center font-mono text-sm font-black text-indigo-400">
+                        = {oct}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className={`p-3 rounded-xl border text-[11px] flex flex-wrap items-center justify-between gap-2 ${theme.subCard}`}>
+            <div className="font-mono">
+              <span className="text-emerald-400">$ chmod {fullOctal} scan.sh</span>
+              <span className={`ml-2 ${theme.muted}`}>→ {fullSymbolic}</span>
+            </div>
+            <div className={theme.muted}>
+              <strong>chown</strong> (root only) changes owner
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ============================================================================
+       SHARED SECTION BANNER COMPONENT
+       ============================================================================ */
+    function SectionBanner({ number, title, analogy, color, darkMode }) {
+      const colorMap = {
+        emerald: 'from-emerald-500/20 to-teal-500/5 border-emerald-500/30 text-emerald-400',
+        cyan: 'from-cyan-500/20 to-blue-500/5 border-cyan-500/30 text-cyan-400',
+        amber: 'from-amber-500/20 to-orange-500/5 border-amber-500/30 text-amber-400',
+        rose: 'from-rose-500/20 to-pink-500/5 border-rose-500/30 text-rose-400'
+      };
+
+      return (
+        <div className={`rounded-2xl border bg-gradient-to-r p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 ${colorMap[color]}`}>
+          <div className="flex items-center gap-3.5">
+            <span className="text-2xl sm:text-3xl font-black opacity-80 font-mono">{number}</span>
+            <div>
+              <h2 className={`text-xl sm:text-2xl font-extrabold tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>
+                {title}
+              </h2>
+              <p className="text-xs sm:text-sm font-semibold opacity-90">{analogy}</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
