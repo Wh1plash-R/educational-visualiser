@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multithreading & Concurrent Data Structures Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        code, pre {
+            font-family: 'Fira Code', monospace;
+        }
+        /* Custom animations for data flow */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 12px rgba(56, 189, 248, 0.3); }
+            50% { box-shadow: 0 0 24px rgba(56, 189, 248, 0.7); }
+        }
+        .glow-active {
+            animation: pulse-glow 1.5s infinite;
+        }
+        .item-enter {
+            animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-12px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
+
+    <!-- Header -->
+    <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-sky-400 to-indigo-300">
+                        Multithreading & Concurrency Lab
+                    </h1>
+                    <p class="text-xs text-slate-400">Interactive Visualizer</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+                <span class="px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
+                    Interactive Engine Ready
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+        <!-- Section 1: What is Multithreading? (Foundational Explainer) -->
+        <section class="bg-slate-800/50 border border-slate-700/80 rounded-2xl p-6 sm:p-8 shadow-xl">
+            <div class="flex flex-col lg:flex-row gap-8 items-center">
+                <div class="lg:w-3/5 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-semibold tracking-wide uppercase">
+                        Core Foundation
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white">What is Multithreading?</h2>
+                    <p class="text-slate-300 leading-relaxed text-sm sm:text-base">
+                        Imagine a <strong class="text-white">restaurant kitchen (a Process)</strong> with multiple <strong class="text-sky-400">chefs (Threads)</strong> working inside it. All chefs share the same ingredients, fridge, and counter space (<span class="text-indigo-300 font-medium">Shared Memory</span>). Each chef follows their own recipe steps independently to finish orders faster!
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-700/60">
+                            <h3 class="text-sm font-semibold text-amber-400 mb-1 flex items-center gap-2">
+                                <span>⚠️</span> Why Do We Need Rules?
+                            </h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                If two chefs grab the exact same bowl at the same time without rules, ingredients spill (<strong class="text-slate-200">Data Corruption & Race Conditions</strong>).
+                            </p>
+                        </div>
+                        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-700/60">
+                            <h3 class="text-sm font-semibold text-emerald-400 mb-1 flex items-center gap-2">
+                                <span>🛡️</span> How Thread-Safe Tools Help
+                            </h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Concurrent data structures act like <strong class="text-slate-200">organized pass-through counters and locks</strong> so threads never collide or lose data.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mini Interactive Concept Diagram: Single Core vs Multi-Core -->
+                <div class="lg:w-2/5 w-full bg-slate-900 rounded-xl p-5 border border-slate-700/80">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Shared Address Space (Process)</span>
+                        <div class="flex bg-slate-800 rounded-lg p-1 text-xs">
+                            <button id="btn-single-core" onclick="setCpuMode('single')" class="px-2.5 py-1 rounded-md bg-sky-600 text-white font-medium transition">1 Core (Interleaved)</button>
+                            <button id="btn-multi-core" onclick="setCpuMode('multi')" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">Multi-Core (Parallel)</button>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="p-3 rounded-lg bg-indigo-950/40 border border-indigo-500/30 text-center">
+                            <span class="text-xs font-mono text-indigo-300">Shared Heap Memory & Global Variables</span>
+                        </div>
+                        <div id="cpu-diagram-container" class="space-y-2 py-2">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Interactive Types of Multithreading / Concurrent Structures Lab -->
+        <section class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Multithreading Data Structures & Models</h2>
+                    <p class="text-sm text-slate-400 mt-1">Select a multithreading mechanism from the list to customize parameters, observe real-time thread behavior, and inspect the Java code.</p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="flex flex-wrap gap-2 pb-2 border-b border-slate-800" id="model-tabs">
+                <!-- Tabs injected via JS -->
+            </div>
+
+            <!-- Interactive Workspace Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Left Column: Visual Stage & Controls (7 Cols) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-6 shadow-xl flex flex-col justify-between min-h-[450px]">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-700/70">
+                            <div>
+                                <span id="vis-badge" class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300">Category</span>
+                                <h3 id="vis-title" class="text-xl font-bold text-white mt-1">Title</h3>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="btn-play-pause" onclick="toggleSimulation()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5">
+                                    <span id="play-icon">▶</span> <span id="play-text">Start Simulation</span>
+                                </button>
+                                <button id="btn-step" onclick="stepSimulation()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold shadow-lg shadow-sky-600/20 transition flex items-center gap-1" title="Advance one step at a time">
+                                    <span>⏭</span> Step
+                                </button>
+                                <button onclick="resetSimulation()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium transition" title="Reset Simulation">
+                                    ↻ Reset
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Beginner Real-Time Status Banner -->
+                        <div id="beginner-callout" class="mt-4 px-4 py-2.5 rounded-xl bg-indigo-950/60 border border-indigo-500/40 text-xs text-indigo-200 flex items-center gap-2.5">
+                            <span class="text-base">🎓</span>
+                            <span id="callout-text">Paused: Press <strong>Start Simulation</strong> to watch threads run automatically, or press <strong>Step</strong> to go one action at a time!</span>
+                        </div>
+
+                        <!-- Dynamic Canvas / DOM Stage -->
+                        <div id="visualizer-stage" class="my-4 flex-grow flex flex-col justify-center items-center relative bg-slate-900/90 rounded-xl border border-slate-700/80 p-5 overflow-hidden">
+                            <!-- Rendered dynamically per selected model -->
+                        </div>
+
+                        <!-- Live Execution Console Log -->
+                        <div class="bg-slate-950 rounded-xl p-3 border border-slate-800">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[11px] font-mono uppercase text-slate-500">Live Thread Execution Output</span>
+                                <button onclick="clearLogs()" class="text-[11px] text-slate-500 hover:text-slate-300">Clear</button>
+                            </div>
+                            <div id="console-logs" class="h-24 overflow-y-auto font-mono text-xs space-y-1 text-slate-300">
+                                <!-- Logs appear here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customization Controls Panel -->
+                    <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-6 shadow-lg">
+                        <h4 class="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-4 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                            Customize Simulation Parameters
+                        </h4>
+                        <div id="controls-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Custom sliders/buttons injected per model -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Simple Explainer & Handout Java Code (5 Cols) -->
+                <div class="lg:col-span-5 space-y-6">
+                    
+                    <!-- Simple Explainer Card -->
+                    <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-6 shadow-lg space-y-4">
+                        <h4 class="text-base font-bold text-white flex items-center gap-2">
+                            <span class="text-sky-400">💡</span> Beginner-Friendly Explainer
+                        </h4>
+                        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+                            <strong class="uppercase tracking-wider text-amber-400 block mb-1">🏠 Real-World Analogy</strong>
+                            <span id="explainer-analogy">Analogy goes here.</span>
+                        </div>
+                        <p id="explainer-summary" class="text-sm text-slate-300 leading-relaxed">
+                            Explanation goes here.
+                        </p>
+                        <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-700/70 space-y-2">
+                            <h5 class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Key Takeaways & Notes</h5>
+                            <ul id="explainer-bullets" class="text-xs text-slate-300 space-y-2 list-disc list-inside">
+                                <!-- Bullets injected here -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Corresponding Code Card -->
+                    <div class="bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+                        <div class="bg-slate-800 px-4 py-3 border-b border-slate-700 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <div class="flex gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                </div>
+                                <span id="code-filename" class="text-xs font-mono text-slate-300 ml-2">Example.java</span>
+                            </div>
+                            <button onclick="copyCode()" id="btn-copy" class="text-xs px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
+                                Copy Code
+                            </button>
+                        </div>
+                        <div class="p-4 overflow-x-auto max-h-[380px]">
+                            <pre><code id="code-display" class="text-xs leading-relaxed text-sky-100"></code></pre>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+        <p>Interactive Multithreading Visualizer • Built for IT2503 Parallel Algorithms and Multithreading</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. CPU FOUNDATIONAL DIAGRAM LOGIC
+        // ==========================================
+        let cpuMode = 'single';
+        function setCpuMode(mode) {
+            cpuMode = mode;
+            const btnSingle = document.getElementById('btn-single-core');
+            const btnMulti = document.getElementById('btn-multi-core');
+            const container = document.getElementById('cpu-diagram-container');
+
+            if (mode === 'single') {
+                btnSingle.className = "px-2.5 py-1 rounded-md bg-sky-600 text-white font-medium transition";
+                btnMulti.className = "px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition";
+                container.innerHTML = `
+                    <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                        <div class="text-xs text-slate-400 mb-2 font-medium">CPU Core 1 (Time-Slicing / Interleaving)</div>
+                        <div class="flex gap-1 h-7 rounded overflow-hidden font-mono text-[11px] font-bold">
+                            <div class="bg-sky-500 text-slate-950 flex-1 flex items-center justify-center animate-pulse">T1</div>
+                            <div class="bg-amber-400 text-slate-950 flex-1 flex items-center justify-center">T2</div>
+                            <div class="bg-emerald-400 text-slate-950 flex-1 flex items-center justify-center">T3</div>
+                            <div class="bg-sky-500 text-slate-950 flex-1 flex items-center justify-center">T1</div>
+                            <div class="bg-amber-400 text-slate-950 flex-1 flex items-center justify-center animate-pulse">T2</div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-2">Threads take rapid turns on a single core, creating the illusion of simultaneous execution.</p>
+                    </div>
+                `;
+            } else {
+                btnMulti.className = "px-2.5 py-1 rounded-md bg-sky-600 text-white font-medium transition";
+                btnSingle.className = "px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition";
+                container.innerHTML = `
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="bg-slate-800 p-2.5 rounded-lg border border-sky-500/40 text-center">
+                            <div class="text-[10px] text-slate-400 mb-1">Core 1</div>
+                            <div class="bg-sky-500 text-slate-950 font-mono text-xs font-bold py-1.5 rounded">Thread 1</div>
+                        </div>
+                        <div class="bg-slate-800 p-2.5 rounded-lg border border-amber-500/40 text-center">
+                            <div class="text-[10px] text-slate-400 mb-1">Core 2</div>
+                            <div class="bg-amber-400 text-slate-950 font-mono text-xs font-bold py-1.5 rounded">Thread 2</div>
+                        </div>
+                        <div class="bg-slate-800 p-2.5 rounded-lg border border-emerald-500/40 text-center">
+                            <div class="text-[10px] text-slate-400 mb-1">Core 3</div>
+                            <div class="bg-emerald-400 text-slate-950 font-mono text-xs font-bold py-1.5 rounded">Thread 3</div>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-2">Threads execute truly simultaneously across separate physical CPU cores while sharing memory.</p>
+                `;
+            }
+        }
+        setCpuMode('single');
+
+        // ==========================================
+        // 2. DATA MODELS FROM
+        // ==========================================
+        const modelsData = [
+            {
+                id: 'blocking-queue',
+                tabName: 'Blocking Queues',
+                badge: 'Bounded Producer-Consumer',
+                title: 'Blocking Queue (ArrayBlockingQueue)',
+                filename: 'BlockingQueueExample.java',
+                analogy: 'Think of a small kitchen pass-through counter that only holds 3 plates. If all 3 spots are full, the Chef (Producer) must wait until the Waiter (Consumer) picks up a plate. If the counter is empty, the Waiter waits until a plate arrives.',
+                summary: 'A queue with a fixed size limit that automatically pauses ("blocks") a Producer thread when full, and pauses a Consumer thread when empty.',
+                bullets: [
+                    'Prevents memory overload when tasks are created faster than they can be finished.',
+                    'Threads sleep efficiently while waiting instead of wasting CPU power.',
+                    'Try it: Press Step repeatedly until the slots fill up to see the Producer turn red (BLOCKED)!'
+                ],
+                code: `import java.util.concurrent.*;
+
+public class BlockingQueueExample {
+    public static void main(String[] args) {
+        // Fixed capacity of 3
+        BlockingQueue<String> queue = new ArrayBlockingQueue<>(3);
+
+        Thread producer = new Thread(() -> {
+            try {
+                for (int i = 1; i <= 5; i++) {
+                    String task = "Task-" + i;
+                    queue.put(task); // Waits if queue is full!
+                    System.out.println("[Producer] Added " + task);
+                    Thread.sleep(400);
+                }
+                queue.put("DONE");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+
+        Thread consumer = new Thread(() -> {
+            try {
+                while (true) {
+                    String task = queue.take(); // Waits if queue is empty!
+                    if (task.equals("DONE")) break;
+                    System.out.println("[Consumer] Processed " + task);
+                    Thread.sleep(700); // Slower processing
+                }
+                System.out.println("[Consumer] Finished.");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+
+        producer.start();
+        consumer.start();
+    }
+}`,
+                defaultConfig: { capacity: 3, prodSpeed: 500, consSpeed: 900 }
+            },
+            {
+                id: 'concurrent-queue',
+                tabName: 'Concurrent & Non-Blocking Queues',
+                badge: 'Lock-Free / Non-Blocking',
+                title: 'Non-Blocking Queue (ConcurrentLinkedQueue)',
+                filename: 'ThreadSafeCollectionDemo.java',
+                analogy: 'Imagine an endless conveyor belt where workers check for packages as they walk by. If no package is there, they do not freeze and wait—they simply see "empty" (null) and keep moving.',
+                summary: 'Allows multiple threads to add and remove items safely without freezing or locking. If the queue is empty, poll() immediately returns null.',
+                bullets: [
+                    'Uses fast atomic hardware operations instead of heavy locks.',
+                    'Consumers never get stuck waiting on an empty queue.',
+                    'Great for high-speed message passing where threads have other tasks to check.'
+                ],
+                code: `import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+public class ThreadSafeCollectionDemo {
+    public static void main(String[] args) throws InterruptedException {
+        Queue<String> sharedQueue = new ConcurrentLinkedQueue<>();
+
+        Thread producer = new Thread(() -> {
+            for (int i = 1; i <= 5; i++) {
+                sharedQueue.add("Task-" + i);
+                System.out.println("[Producer] Added Task-" + i);
+                try { Thread.sleep(200); } catch (InterruptedException ignored) {}
+            }
+        });
+
+        Thread consumer = new Thread(() -> {
+            while (true) {
+                // Non-blocking: returns null immediately if empty
+                String item = sharedQueue.poll(); 
+                if (item != null) {
+                    System.out.println("[Consumer] Processed " + item);
+                } else if (Thread.interrupted()) {
+                    break;
+                }
+                try { Thread.sleep(150); } catch (InterruptedException e) { break; }
+            }
+        });
+
+        producer.start();
+        consumer.start();
+        producer.join();
+        Thread.sleep(1000);
+        consumer.interrupt();
+    }
+}`,
+                defaultConfig: { producers: 2, consumers: 2, speed: 600 }
+            },
+            {
+                id: 'read-write-lock',
+                tabName: 'Read-Write Locks',
+                badge: 'Shared Read / Exclusive Write',
+                title: 'Read-Write Lock Synchronization',
+                filename: 'ReadWriteLockDemo.java',
+                analogy: 'Like a museum display glass: 100 visitors (Readers) can look at the painting at the exact same time without any issue. However, when the curator (Writer) needs to open the case and clean it, everyone must step back until cleaning is done.',
+                summary: 'Allows many Reader threads to view shared data at the exact same time, while giving a Writer thread private, exclusive access when updating data.',
+                bullets: [
+                    'Multiple Readers can read simultaneously (high speed, zero conflict).',
+                    'When a Writer clicks in, all Readers pause so nobody reads half-updated data.',
+                    'Try it: Press "Trigger Exclusive Writer" to watch all active readers pause!'
+                ],
+                code: `import java.util.concurrent.locks.*;
+
+public class ReadWriteLockDemo {
+    private final ReadWriteLock rwLock = new ReentrantReadWriteLock();
+    private int sharedConfigValue = 100;
+
+    public int readData(String readerName) {
+        rwLock.readLock().lock(); // Multiple threads allowed!
+        try {
+            System.out.println(readerName + " reading: " + sharedConfigValue);
+            return sharedConfigValue;
+        } finally {
+            rwLock.readLock().unlock();
+        }
+    }
+
+    public void writeData(String writerName, int newValue) {
+        rwLock.writeLock().lock(); // Exclusive access!
+        try {
+            System.out.println(writerName + " updating to: " + newValue);
+            sharedConfigValue = newValue;
+        } finally {
+            rwLock.writeLock().unlock();
+        }
+    }
+}`,
+                defaultConfig: { readerCount: 3, writeFrequency: 3500 }
+            },
+            {
+                id: 'priority-queue',
+                tabName: 'Priority Queues',
+                badge: 'Priority-Ordered Concurrency',
+                title: 'Thread-Safe Priority Queue',
+                filename: 'PriorityBlockingQueueDemo.java',
+                analogy: 'Like a hospital Emergency Room triage desk: patients are not treated in the order they walked in—critical emergencies (Priority 1) are always treated before minor checkups (Priority 5).',
+                summary: 'Automatically sorts tasks inside the queue by importance so urgent threads/tasks are always processed first.',
+                bullets: [
+                    'Ignores arrival order and always puts the highest-priority task (P1) at the front.',
+                    'Safely coordinates multiple threads adding and taking tasks at once.',
+                    'Try it: Inject a "+ P1 Critical" task and watch it jump straight to the front!'
+                ],
+                code: `import java.util.concurrent.PriorityBlockingQueue;
+
+class Job implements Comparable<Job> {
+    String name;
+    int priority; // 1 = Highest
+
+    Job(String name, int priority) {
+        this.name = name;
+        this.priority = priority;
+    }
+
+    @Override
+    public int compareTo(Job other) {
+        return Integer.compare(this.priority, other.priority);
+    }
+}
+
+public class PriorityBlockingQueueDemo {
+    public static void main(String[] args) throws InterruptedException {
+        PriorityBlockingQueue<Job> pq = new PriorityBlockingQueue<>();
+        pq.put(new Job("Background Backup", 5));
+        pq.put(new Job("Browser UI Event", 1));
+        pq.put(new Job("Email Sync", 3));
+
+        // Always retrieves highest priority (lowest number) first!
+        System.out.println("Next: " + pq.take().name); // Browser UI Event
+    }
+}`,
+                defaultConfig: { autoInject: true, processSpeed: 1100 }
+            },
+            {
+                id: 'immutable-atomic',
+                tabName: 'Lock-Free & Immutable',
+                badge: 'Zero-Lock Safety',
+                title: 'Atomic (Lock-Free) vs. Immutable Structures',
+                filename: 'AtomicAndImmutableDemo.java',
+                analogy: 'Immutable data is like a printed book—once published, nobody can scribble over the pages; to update it, you print a 2nd Edition. Atomic operations are like an instant single-click turnstile counter that never miscounts even when 4 people push through at once.',
+                summary: 'Avoids locks completely: Atomic variables update values in a single unbreakable CPU step, while Immutable objects never change after creation.',
+                bullets: [
+                    'AtomicInteger prevents lost counts when multiple threads add numbers simultaneously.',
+                    'Immutable versions prevent data corruption because old snapshots are read-only.',
+                    'Try it: Click the buttons below to test both lock-free techniques manually!'
+                ],
+                code: `import java.util.concurrent.atomic.AtomicInteger;
+
+public class AtomicAndImmutableDemo {
+    // Lock-free atomic counter
+    private static final AtomicInteger atomicCounter = new AtomicInteger(0);
+
+    // Immutable record/class
+    static final class ImmutableState {
+        final int version;
+        final String status;
+        ImmutableState(int version, String status) {
+            this.version = version;
+            this.status = status;
+        }
+        // Returns a NEW instance instead of mutating!
+        ImmutableState nextVersion(String newStatus) {
+            return new ImmutableState(this.version + 1, newStatus);
+        }
+    }
+}`,
+                defaultConfig: { threadCount: 4 }
+            }
+        ];
+
+        // ==========================================
+        // 3. SIMULATION ENGINE STATE
+        // ==========================================
+        let currentModelIndex = 0;
+        let isRunning = false;
+        let timers = [];
+        let simState = {};
+
+        function setCallout(htmlText) {
+            const el = document.getElementById('callout-text');
+            if (el) el.innerHTML = htmlText;
+        }
+
+        function clearAllTimers() {
+            timers.forEach(t => clearInterval(t));
+            timers = [];
+        }
+
+        function addLog(msg, colorClass = 'text-slate-300') {
+            const logBox = document.getElementById('console-logs');
+            if (!logBox) return;
+            const time = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const line = document.createElement('div');
+            line.className = colorClass;
+            line.innerHTML = `<span class="text-slate-600">[${time}]</span> ${msg}`;
+            logBox.appendChild(line);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function updatePlayButtonUI() {
+            const icon = document.getElementById('play-icon');
+            const text = document.getElementById('play-text');
+            const btn = document.getElementById('btn-play-pause');
+            if (isRunning) {
+                icon.textContent = '⏸';
+                text.textContent = 'Pause';
+                btn.className = "px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold shadow-lg shadow-amber-600/20 transition flex items-center gap-1.5";
+            } else {
+                icon.textContent = '▶';
+                text.textContent = 'Start Simulation';
+                btn.className = "px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5";
+            }
+        }
+
+        function toggleSimulation() {
+            isRunning = !isRunning;
+            updatePlayButtonUI();
+            if (isRunning) {
+                addLog('Simulation started.', 'text-emerald-400');
+                setCallout('<strong>Running:</strong> Watch how threads interact in real time. Press <strong>Pause</strong> anytime to inspect.');
+            } else {
+                addLog('Simulation paused.', 'text-amber-400');
+                setCallout('<strong>Paused:</strong> Press <strong>Start Simulation</strong> to resume or <strong>Step</strong> to advance one action.');
+            }
+        }
+
+        function stepSimulation() {
+            if (isRunning) {
+                isRunning = false;
+                updatePlayButtonUI();
+            }
+            const id = modelsData[currentModelIndex].id;
+            if (id === 'blocking-queue') {
+                simState.stepToggle = !simState.stepToggle;
+                if (simState.stepToggle || simState.queue.length === 0) {
+                    manualProduceBlocking();
+                } else {
+                    manualConsumeBlocking();
+                }
+            } else if (id === 'concurrent-queue') {
+                simState.stepToggle = !simState.stepToggle;
+                if (simState.stepToggle) {
+                    const t = `T-${simState.taskCounter++}`;
+                    simState.queue.push(t);
+                    addLog(`[Producer-1] Enqueued ${t} (non-blocking)`, 'text-emerald-400');
+                    setCallout(`<strong>Step:</strong> Producer added <strong>${t}</strong> to the queue without locking.`);
+                    renderConcurrentStage();
+                } else {
+                    const item = simState.queue.shift();
+                    if (item) {
+                        simState.processedCount++;
+                        addLog(`[Consumer-1] Polled & processed ${item}`, 'text-sky-400');
+                        setCallout(`<strong>Step:</strong> Consumer took <strong>${item}</strong> from the front of the queue.`);
+                    } else {
+                        addLog(`[Consumer-1] poll() returned null (continues without blocking)`, 'text-slate-400');
+                        setCallout(`<strong>Step:</strong> Queue was empty, so <code>poll()</code> returned <strong>null</strong> immediately without freezing!`);
+                    }
+                    renderConcurrentStage();
+                }
+            } else if (id === 'read-write-lock') {
+                if (simState.writerActive) {
+                    setCallout('<strong>Step:</strong> Writer is currently holding the exclusive lock—readers must wait.');
+                } else {
+                    addLog(`[Readers 1..${simState.readerCount}] Concurrently reading ConfigValue = ${simState.sharedVal}`, 'text-sky-400');
+                    setCallout(`<strong>Step:</strong> All <strong>${simState.readerCount} Readers</strong> read <code>ConfigValue = ${simState.sharedVal}</code> at the exact same time!`);
+                    renderRWStage();
+                }
+            } else if (id === 'priority-queue') {
+                if (simState.pq.length > 0) {
+                    const next = simState.pq.shift();
+                    addLog(`[Worker] Dequeued highest priority task: "${next.name}" (P${next.priority})`, 'text-sky-400');
+                    setCallout(`<strong>Step:</strong> Worker processed <strong>${next.name} (P${next.priority})</strong> because it had the highest priority!`);
+                    renderPQStage();
+                } else {
+                    addPriorityTask('Urgent Alert', 1);
+                }
+            } else if (id === 'immutable-atomic') {
+                burstAtomic();
+                createImmutableVersion();
+            }
+        }
+
+        function clearLogs() {
+            document.getElementById('console-logs').innerHTML = '';
+        }
+
+        function copyCode() {
+            const codeText = document.getElementById('code-display').textContent;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = codeText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            
+            const btn = document.getElementById('btn-copy');
+            btn.textContent = 'Copied!';
+            btn.classList.add('bg-emerald-600', 'text-white');
+            setTimeout(() => {
+                btn.textContent = 'Copy Code';
+                btn.classList.remove('bg-emerald-600', 'text-white');
+            }, 1500);
+        }
+
+        // ==========================================
+        // 4. RENDER TABS & LOAD MODEL
+        // ==========================================
+        function renderTabs() {
+            const tabsContainer = document.getElementById('model-tabs');
+            tabsContainer.innerHTML = modelsData.map((m, idx) => `
+                <button onclick="selectModel(${idx})" class="px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                    idx === currentModelIndex 
+                    ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/25' 
+                    : 'bg-slate-800/70 text-slate-400 hover:text-white hover:bg-slate-800'
+                }">
+                    ${m.tabName}
+                </button>
+            `).join('');
+        }
+
+        function selectModel(index) {
+            currentModelIndex = index;
+            isRunning = false;
+            updatePlayButtonUI();
+            renderTabs();
+            loadModelContent();
+            resetSimulation();
+        }
+
+        function loadModelContent() {
+            const model = modelsData[currentModelIndex];
+            document.getElementById('vis-badge').textContent = model.badge;
+            document.getElementById('vis-title').textContent = model.title;
+            document.getElementById('explainer-analogy').textContent = model.analogy;
+            document.getElementById('explainer-summary').textContent = model.summary;
+            document.getElementById('explainer-bullets').innerHTML = model.bullets.map(b => `<li>${b}</li>`).join('');
+            document.getElementById('code-filename').textContent = model.filename;
+            document.getElementById('code-display').textContent = model.code;
+        }
+
+        function resetSimulation() {
+            clearAllTimers();
+            clearLogs();
+            isRunning = false;
+            updatePlayButtonUI();
+            const model = modelsData[currentModelIndex];
+            simState = JSON.parse(JSON.stringify(model.defaultConfig));
+            simState.stepToggle = false;
+            setCallout('<strong>Ready (Paused):</strong> Press <strong>Start Simulation</strong> to watch automatically, or press <strong>Step</strong> to go one action at a time.');
+            renderControls(model.id);
+            setupVisualizer(model.id);
+        }
+
+        // ==========================================
+        // 5. CUSTOMIZATION CONTROLS PER MODEL
+        // ==========================================
+        function renderControls(id) {
+            const container = document.getElementById('controls-container');
+            if (id === 'blocking-queue') {
+                container.innerHTML = `
+                    <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-400">Queue Max Capacity</span>
+                            <span id="val-cap" class="font-mono text-sky-400 font-bold">${simState.capacity}</span>
+                        </div>
+                        <input type="range" min="1" max="6" value="${simState.capacity}" oninput="updateBlockingParam('capacity', this.value)" class="w-full accent-sky-500">
+                    </div>
+                    <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-400">Producer Speed (ms)</span>
+                            <span id="val-prod" class="font-mono text-emerald-400 font-bold">${simState.prodSpeed}ms</span>
+                        </div>
+                        <input type="range" min="250" max="1500" step="50" value="${simState.prodSpeed}" oninput="updateBlockingParam('prodSpeed', this.value)" class="w-full accent-emerald-500">
+                    </div>
+                    <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-400">Consumer Speed (ms)</span>
+                            <span id="val-cons" class="font-mono text-amber-400 font-bold">${simState.consSpeed}ms</span>
+                        </div>
+                        <input type="range" min="250" max="1800" step="50" value="${simState.consSpeed}" oninput="updateBlockingParam('consSpeed', this.value)" class="w-full accent-amber-500">
+                    </div>
+                    <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60 flex items-center justify-center gap-2">
+                        <button onclick="manualProduceBlocking()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-lg transition">+ Inject Task</button>
+                        <button onclick="manualConsumeBlocking()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold rounded-lg transition">- Take Task</button>
+                    </div>
+                `;
+            } else if (id === 'concurrent-queue') {
+                container.innerHTML = `
+                    <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-400">Active Producer Threads</span>
+                            <span id="val-pcount" class="font-mono text-emerald-400 font-bold">${simState.producers}</span>
+                        </div>
+                        <input type="range" min="1" max="4" value="${simState.producers}" oninput="updateConcurrentParam('producers', this.value)" class="w-full accent-emerald-500">
+                    </div>
+                    <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-400">Active Consumer Threads</span>
+                            <span id="val-ccount" class="font-mono text-sky-400 font-bold">${simState.consumers}</span>
+                        </div>
+                        <input type="range" min="1" max="4" value="${simState.consumers}" oninput="updateConcurrentParam('consumers', this.value)" class="w-full accent-sky-500">
+                    </div>
+                `;
+            } else if (id === 'read-write-lock') {
+                container.innerHTML = `
+                    <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-400">Concurrent Reader Threads</span>
+                            <span id="val-readers" class="font-mono text-sky-400 font-bold">${simState.readerCount}</span>
+                        </div>
+                        <input type="range" min="1" max="5" value="${simState.readerCount}" oninput="updateRWParam(this.value)" class="w-full accent-sky-500">
+                    </div>
+                    <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60 flex items-center justify-center">
+                        <button onclick="triggerWriter()" class="w-full py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold rounded-lg shadow-lg shadow-rose-600/20 transition">
+                            ✍️ Trigger Exclusive Writer Thread
+                        </button>
+                    </div>
+                `;
+            } else if (id === 'priority-queue') {
+                container.innerHTML = `
+                    <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60 flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
+                        <span class="text-xs text-slate-300 font-medium">Inject Custom Priority Task:</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="addPriorityTask('Critical Alert', 1)" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold rounded-lg transition">+ P1 Critical</button>
+                            <button onclick="addPriorityTask('User Request', 2)" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold rounded-lg transition">+ P2 Normal</button>
+                            <button onclick="addPriorityTask('Log Cleanup', 5)" class="px-3 py-1.5 bg-slate-600 hover:bg-slate-500 text-white text-xs font-semibold rounded-lg transition">+ P5 Low</button>
+                        </div>
+                    </div>
+                `;
+            } else if (id === 'immutable-atomic') {
+                container.innerHTML = `
+                    <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-semibold text-sky-400">Lock-Free Atomic CAS</div>
+                            <div class="text-[11px] text-slate-400">4 threads increment simultaneously</div>
+                        </div>
+                        <button onclick="burstAtomic()" class="px-3 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-lg transition">
+                            ⚡ Burst +4 Atomic
+                        </button>
+                    </div>
+                    <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-semibold text-emerald-400">Immutable Snapshot</div>
+                            <div class="text-[11px] text-slate-400">Creates new version without mutation</div>
+                        </div>
+                        <button onclick="createImmutableVersion()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition">
+                            🧬 Create New Version
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // ==========================================
+        // 6. VISUALIZER IMPLEMENTATIONS
+        // ==========================================
+        function setupVisualizer(id) {
+            const stage = document.getElementById('visualizer-stage');
+            
+            if (id === 'blocking-queue') {
+                simState.queue = [];
+                simState.taskCounter = 1;
+                simState.prodStatus = 'RUNNING';
+                simState.consStatus = 'WAITING (EMPTY)';
+                renderBlockingStage();
+                startBlockingLoops();
+            } else if (id === 'concurrent-queue') {
+                simState.queue = [];
+                simState.taskCounter = 1;
+                simState.processedCount = 0;
+                renderConcurrentStage();
+                startConcurrentLoops();
+            } else if (id === 'read-write-lock') {
+                simState.sharedVal = 100;
+                simState.writerActive = false;
+                simState.writerWaiting = false;
+                simState.activeReaders = 0;
+                renderRWStage();
+                startRWLoop();
+            } else if (id === 'priority-queue') {
+                simState.pq = [
+                    { name: 'Backup Job', priority: 5 },
+                    { name: 'Email Sync', priority: 3 },
+                    { name: 'System Update', priority: 4 }
+                ];
+                simState.pq.sort((a, b) => a.priority - b.priority);
+                renderPQStage();
+                startPQLoop();
+            } else if (id === 'immutable-atomic') {
+                simState.atomicCount = 0;
+                simState.versions = [{ v: 1, data: 'Init_Config', color: 'border-sky-500/50 bg-sky-950/30' }];
+                renderAtomicImmutableStage();
+            }
+        }
+
+        // --- A. BLOCKING QUEUE VISUALIZER ---
+        function renderBlockingStage() {
+            const stage = document.getElementById('visualizer-stage');
+            const slots = [];
+            for (let i = 0; i < simState.capacity; i++) {
+                const item = simState.queue[i];
+                if (item) {
+                    slots.push(`<div class="w-16 h-16 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex flex-col items-center justify-center text-white font-mono text-xs font-bold shadow-md item-enter"><span>${item}</span><span class="text-[9px] opacity-75">Slot ${i+1}</span></div>`);
+                } else {
+                    slots.push(`<div class="w-16 h-16 rounded-xl border-2 border-dashed border-slate-700 flex items-center justify-center text-slate-600 text-[10px] font-mono">Empty</div>`);
+                }
+            }
+
+            const prodBlocked = simState.prodStatus.includes('BLOCKED');
+            const consBlocked = simState.consStatus.includes('WAITING');
+
+            stage.innerHTML = `
+                <div class="w-full flex flex-col md:flex-row items-center justify-between gap-6">
+                    <!-- Producer -->
+                    <div class="flex flex-col items-center p-4 rounded-xl border ${prodBlocked ? 'bg-rose-950/40 border-rose-500 text-rose-300' : 'bg-emerald-950/30 border-emerald-500/50 text-emerald-300'} w-40 text-center transition-all">
+                        <span class="text-2xl mb-1">🏭</span>
+                        <span class="text-xs font-bold">Producer Thread</span>
+                        <span class="mt-2 px-2 py-0.5 rounded text-[10px] font-mono font-bold ${prodBlocked ? 'bg-rose-600 text-white animate-pulse' : 'bg-emerald-600/30 text-emerald-300'}">${simState.prodStatus}</span>
+                    </div>
+
+                    <!-- Bounded Buffer -->
+                    <div class="flex flex-col items-center">
+                        <span class="text-[11px] font-mono text-slate-400 mb-2">ArrayBlockingQueue (Capacity: ${simState.capacity})</span>
+                        <div class="flex flex-wrap justify-center gap-2 p-3 bg-slate-950 rounded-2xl border border-slate-700 shadow-inner">
+                            ${slots.join('')}
+                        </div>
+                    </div>
+
+                    <!-- Consumer -->
+                    <div class="flex flex-col items-center p-4 rounded-xl border ${consBlocked ? 'bg-amber-950/40 border-amber-500 text-amber-300' : 'bg-sky-950/30 border-sky-500/50 text-sky-300'} w-40 text-center transition-all">
+                        <span class="text-2xl mb-1">⚙️</span>
+                        <span class="text-xs font-bold">Consumer Thread</span>
+                        <span class="mt-2 px-2 py-0.5 rounded text-[10px] font-mono font-bold ${consBlocked ? 'bg-amber-600 text-white animate-pulse' : 'bg-sky-600/30 text-sky-300'}">${simState.consStatus}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function manualProduceBlocking() {
+            if (simState.queue.length >= simState.capacity) {
+                simState.prodStatus = 'BLOCKED (FULL)';
+                addLog(`[Producer] Queue FULL (${simState.capacity}/${simState.capacity}) -> Thread BLOCKED waiting for space!`, 'text-rose-400');
+                setCallout(`<strong>Blocked!</strong> The queue is full (${simState.capacity}/${simState.capacity}). The Producer thread must wait until the Consumer removes an item.`);
+            } else {
+                const task = `Task-${simState.taskCounter++}`;
+                simState.queue.push(task);
+                simState.prodStatus = 'RUNNING';
+                addLog(`[Producer] Added ${task} (${simState.queue.length}/${simState.capacity})`, 'text-emerald-400');
+                setCallout(`<strong>Produced:</strong> Producer placed <strong>${task}</strong> into the queue (${simState.queue.length}/${simState.capacity} slots used).`);
+            }
+            renderBlockingStage();
+        }
+
+        function manualConsumeBlocking() {
+            if (simState.queue.length === 0) {
+                simState.consStatus = 'WAITING (EMPTY)';
+                addLog(`[Consumer] Queue EMPTY -> Thread BLOCKED waiting for items!`, 'text-amber-400');
+                setCallout(`<strong>Waiting!</strong> The queue is empty (0/${simState.capacity}). The Consumer thread pauses safely until a task arrives.`);
+            } else {
+                const task = simState.queue.shift();
+                simState.consStatus = 'PROCESSING';
+                if (simState.prodStatus.includes('BLOCKED')) {
+                    simState.prodStatus = 'UNBLOCKED';
+                }
+                addLog(`[Consumer] Processed ${task}`, 'text-sky-400');
+                setCallout(`<strong>Consumed:</strong> Consumer took <strong>${task}</strong> and freed up a slot in the queue.`);
+            }
+            renderBlockingStage();
+        }
+
+        function manualConsumeBlocking() {
+            if (simState.queue.length === 0) {
+                simState.consStatus = 'WAITING (EMPTY)';
+                addLog(`[Consumer] Queue EMPTY -> Thread BLOCKED waiting for items!`, 'text-amber-400');
+            } else {
+                const task = simState.queue.shift();
+                simState.consStatus = 'PROCESSING';
+                if (simState.prodStatus.includes('BLOCKED')) {
+                    simState.prodStatus = 'UNBLOCKED';
+                }
+                addLog(`[Consumer] Processed ${task}`, 'text-sky-400');
+            }
+            renderBlockingStage();
+        }
+
+        function startBlockingLoops() {
+            clearAllTimers();
+            timers.push(setInterval(() => {
+                if (!isRunning) return;
+                manualProduceBlocking();
+            }, simState.prodSpeed));
+
+            timers.push(setInterval(() => {
+                if (!isRunning) return;
+                manualConsumeBlocking();
+            }, simState.consSpeed));
+        }
+
+        function updateBlockingParam(key, val) {
+            simState[key] = parseInt(val);
+            if (key === 'capacity') {
+                document.getElementById('val-cap').textContent = val;
+                if (simState.queue.length > simState.capacity) {
+                    simState.queue = simState.queue.slice(0, simState.capacity);
+                }
+                renderBlockingStage();
+            } else if (key === 'prodSpeed') {
+                document.getElementById('val-prod').textContent = val + 'ms';
+                startBlockingLoops();
+            } else if (key === 'consSpeed') {
+                document.getElementById('val-cons').textContent = val + 'ms';
+                startBlockingLoops();
+            }
+        }
+
+        // --- B. CONCURRENT NON-BLOCKING QUEUE VISUALIZER ---
+        function renderConcurrentStage() {
+            const stage = document.getElementById('visualizer-stage');
+            const itemsHtml = simState.queue.slice(-6).map(item => `
+                <span class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-mono text-xs font-bold item-enter shadow">${item}</span>
+            `).join('');
+
+            stage.innerHTML = `
+                <div class="w-full space-y-5">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-mono">Producers: ${simState.producers} (Lock-Free CAS)</span>
+                        <span class="px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 font-mono">Processed Total: ${simState.processedCount}</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-700 min-h-[84px] flex flex-wrap items-center justify-center gap-2">
+                        ${itemsHtml || '<span class="text-xs font-mono text-slate-500">Queue empty — poll() returns null immediately (No Blocking!)</span>'}
+                    </div>
+                    <div class="text-center text-xs text-slate-400">
+                        Active Consumers: <strong class="text-sky-400">${simState.consumers}</strong> polling concurrently via atomic pointers
+                    </div>
+                </div>
+            `;
+        }
+
+        function startConcurrentLoops() {
+            clearAllTimers();
+            timers.push(setInterval(() => {
+                if (!isRunning) return;
+                for (let p = 1; p <= simState.producers; p++) {
+                    if (Math.random() > 0.35) {
+                        const t = `T-${simState.taskCounter++}`;
+                        simState.queue.push(t);
+                        addLog(`[Producer-${p}] Enqueued ${t} (non-blocking)`, 'text-emerald-400');
+                    }
+                }
+                renderConcurrentStage();
+            }, 700));
+
+            timers.push(setInterval(() => {
+                if (!isRunning) return;
+                for (let c = 1; c <= simState.consumers; c++) {
+                    const item = simState.queue.shift();
+                    if (item) {
+                        simState.processedCount++;
+                        addLog(`[Consumer-${c}] Polled & processed ${item}`, 'text-sky-400');
+                    } else {
+                        addLog(`[Consumer-${c}] poll() returned null (continues without blocking)`, 'text-slate-500');
+                    }
+                }
+                renderConcurrentStage();
+            }, 850));
+        }
+
+        function updateConcurrentParam(key, val) {
+            simState[key] = parseInt(val);
+            if (key === 'producers') document.getElementById('val-pcount').textContent = val;
+            if (key === 'consumers') document.getElementById('val-ccount').textContent = val;
+            renderConcurrentStage();
+        }
+
+        // --- C. READ-WRITE LOCK VISUALIZER ---
+        function renderRWStage() {
+            const stage = document.getElementById('visualizer-stage');
+            const readersHtml = Array.from({ length: simState.readerCount }, (_, i) => `
+                <div class="px-3 py-2 rounded-lg border text-xs font-mono flex items-center gap-2 ${
+                    simState.writerActive 
+                    ? 'bg-slate-900 border-slate-700 text-slate-500' 
+                    : 'bg-sky-950/50 border-sky-500 text-sky-300 shadow shadow-sky-500/10'
+                }">
+                    <span class="w-2 h-2 rounded-full ${simState.writerActive ? 'bg-slate-600' : 'bg-sky-400 animate-ping'}"></span>
+                    Reader-${i+1}: ${simState.writerActive ? 'WAITING' : 'READING (' + simState.sharedVal + ')'}
+                </div>
+            `).join('');
+
+            stage.innerHTML = `
+                <div class="w-full flex flex-col items-center gap-5">
+                    <!-- Shared Resource -->
+                    <div class="px-6 py-4 rounded-2xl border-2 transition-all text-center ${
+                        simState.writerActive 
+                        ? 'bg-rose-950/50 border-rose-500 shadow-lg shadow-rose-500/20' 
+                        : 'bg-sky-950/40 border-sky-500/60'
+                    }">
+                        <div class="text-[10px] uppercase tracking-wider font-bold ${simState.writerActive ? 'text-rose-400' : 'text-sky-400'}">
+                            ${simState.writerActive ? '🔒 EXCLUSIVE WRITE LOCK HELD' : '🔓 SHARED READ LOCK ACTIVE'}
+                        </div>
+                        <div class="text-2xl font-mono font-bold text-white mt-1">ConfigValue = ${simState.sharedVal}</div>
+                    </div>
+
+                    <!-- Readers Row -->
+                    <div class="flex flex-wrap justify-center gap-2">
+                        ${readersHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function startRWLoop() {
+            clearAllTimers();
+            timers.push(setInterval(() => {
+                if (!isRunning || simState.writerActive) return;
+                addLog(`[Readers 1..${simState.readerCount}] Concurrently reading ConfigValue = ${simState.sharedVal}`, 'text-sky-400');
+                renderRWStage();
+            }, 1400));
+        }
+
+        function updateRWParam(val) {
+            simState.readerCount = parseInt(val);
+            document.getElementById('val-readers').textContent = val;
+            renderRWStage();
+        }
+
+        function triggerWriter() {
+            if (simState.writerActive) return;
+            simState.writerActive = true;
+            addLog(`[Writer] Acquired EXCLUSIVE Write Lock! All readers paused.`, 'text-rose-400');
+            setCallout('<strong>Exclusive Write Lock:</strong> Writer is updating the value. All Readers are paused so they do not read incomplete data.');
+            renderRWStage();
+
+            setTimeout(() => {
+                simState.sharedVal += Math.floor(Math.random() * 50) + 10;
+                simState.writerActive = false;
+                addLog(`[Writer] Updated ConfigValue to ${simState.sharedVal} and released lock. Readers resumed!`, 'text-emerald-400');
+                setCallout(`<strong>Write Complete:</strong> Lock released! All ${simState.readerCount} Readers can now read the new value (${simState.sharedVal}) together.`);
+                renderRWStage();
+            }, 1600);
+        }
+
+        // --- D. PRIORITY QUEUE VISUALIZER ---
+        function renderPQStage() {
+            const stage = document.getElementById('visualizer-stage');
+            const badgeColor = (p) => {
+                if (p === 1) return 'bg-rose-600 text-white';
+                if (p <= 3) return 'bg-amber-500 text-slate-950';
+                return 'bg-slate-600 text-slate-200';
+            };
+
+            const listHtml = simState.pq.map((item, idx) => `
+                <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-800 border ${idx === 0 ? 'border-sky-400 glow-active' : 'border-slate-700'} item-enter">
+                    <div class="flex items-center gap-3">
+                        <span class="px-2 py-0.5 rounded text-xs font-mono font-bold ${badgeColor(item.priority)}">P${item.priority}</span>
+                        <span class="text-sm font-medium text-white">${item.name}</span>
+                    </div>
+                    ${idx === 0 ? '<span class="text-[10px] font-mono text-sky-400 uppercase font-bold">Next Out →</span>' : ''}
+                </div>
+            `).join('');
+
+            stage.innerHTML = `
+                <div class="w-full max-w-md space-y-2">
+                    <div class="flex justify-between text-xs text-slate-400 px-1">
+                        <span>Heap-Ordered Queue (1 = Highest Priority)</span>
+                        <span>Size: ${simState.pq.length}</span>
+                    </div>
+                    <div class="space-y-2 max-h-[210px] overflow-y-auto pr-1">
+                        ${listHtml || '<div class="text-center py-8 text-xs font-mono text-slate-500">PriorityQueue is empty. Inject a task below!</div>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function addPriorityTask(name, priority) {
+            simState.pq.push({ name, priority });
+            simState.pq.sort((a, b) => a.priority - b.priority);
+            addLog(`[Enqueue] Added "${name}" (Priority ${priority}) — Heap re-ordered automatically!`, 'text-amber-300');
+            setCallout(`<strong>Priority Sorted:</strong> Added <strong>${name} (P${priority})</strong>. Notice how lower numbers (higher priority) automatically move to the front!`);
+            renderPQStage();
+        }
+
+        function startPQLoop() {
+            clearAllTimers();
+            timers.push(setInterval(() => {
+                if (!isRunning) return;
+                if (simState.pq.length > 0) {
+                    const next = simState.pq.shift();
+                    addLog(`[Worker] Dequeued highest priority task: "${next.name}" (P${next.priority})`, 'text-sky-400');
+                    renderPQStage();
+                }
+            }, 1800));
+        }
+
+        // --- E. LOCK-FREE ATOMIC & IMMUTABLE VISUALIZER ---
+        function renderAtomicImmutableStage() {
+            const stage = document.getElementById('visualizer-stage');
+            const versionsHtml = simState.versions.slice(-3).map((ver, i, arr) => `
+                <div class="px-3 py-2 rounded-lg border ${ver.color} text-xs font-mono flex items-center justify-between ${i === arr.length - 1 ? 'ring-2 ring-emerald-400' : 'opacity-65'}">
+                    <span>v${ver.v}: "${ver.data}"</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Read-Only</span>
+                </div>
+            `).join('');
+
+            stage.innerHTML = `
+                <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Atomic CAS Side -->
+                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-700 flex flex-col justify-between text-center">
+                        <span class="text-xs font-semibold text-sky-400">AtomicInteger (Lock-Free CAS)</span>
+                        <div id="atomic-val-box" class="my-4 text-4xl font-mono font-bold text-white">${simState.atomicCount}</div>
+                        <span class="text-[11px] text-slate-400">Hardware atomic instructions prevent race conditions without mutex locks.</span>
+                    </div>
+
+                    <!-- Immutable Side -->
+                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-700 flex flex-col justify-between">
+                        <span class="text-xs font-semibold text-emerald-400 mb-2">Immutable Data Versions</span>
+                        <div class="space-y-2 my-auto">
+                            ${versionsHtml}
+                        </div>
+                        <span class="text-[11px] text-slate-400 mt-2">Old states are never modified; new copies ensure zero data corruption.</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function burstAtomic() {
+            for (let t = 1; t <= 4; t++) {
+                simState.atomicCount++;
+                addLog(`[Thread-${t}] Atomic compareAndSet -> Counter is now ${simState.atomicCount}`, 'text-sky-400');
+            }
+            setCallout(`<strong>Lock-Free Atomic Update:</strong> 4 threads incremented the counter simultaneously to <strong>${simState.atomicCount}</strong> without any lost counts or locks!`);
+            renderAtomicImmutableStage();
+        }
+
+        function createImmutableVersion() {
+            const nextV = simState.versions.length + 1;
+            const states = ['Active_Pool', 'Cache_Synced', 'Balanced_Load', 'Optimized_State'];
+            const label = states[nextV % states.length];
+            simState.versions.push({
+                v: nextV,
+                data: label,
+                color: 'border-emerald-500/60 bg-emerald-950/30'
+            });
+            addLog(`[Immutable] Created new snapshot v${nextV} ("${label}"). Previous versions untouched!`, 'text-emerald-400');
+            setCallout(`<strong>Immutable Snapshot:</strong> Created <strong>v${nextV}</strong> without changing v${nextV - 1}. Other threads reading v${nextV - 1} are completely safe!`);
+            renderAtomicImmutableStage();
+        }
+
+        function createImmutableVersion() {
+            const nextV = simState.versions.length + 1;
+            const states = ['Active_Pool', 'Cache_Synced', 'Balanced_Load', 'Optimized_State'];
+            const label = states[nextV % states.length];
+            simState.versions.push({
+                v: nextV,
+                data: label,
+                color: 'border-emerald-500/60 bg-emerald-950/30'
+            });
+            addLog(`[Immutable] Created new snapshot v${nextV} ("${label}"). Previous versions untouched!`, 'text-emerald-400');
+            renderAtomicImmutableStage();
+        }
+
+        // ==========================================
+        // INITIALIZE APP
+        // ==========================================
+        window.onload = function () {
+            renderTabs();
+            loadModelContent();
+            resetSimulation();
+        };
+    </script>
+</body>
+</html>

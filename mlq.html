@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPU Scheduling Visualizer: MLQ vs. MLFQ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        code, pre {
+            font-family: 'Fira Code', monospace;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .item-enter {
+            animation: slideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Header -->
+    <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-sky-300">
+                        CPU Scheduling Lab: MLQ vs. MLFQ
+                    </h1>
+                    <p class="text-xs text-slate-400">Interactive Visualizer </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+                <span class="px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
+                    <span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1.5"></span>
+                    Paused by Default • Press Start or Step
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- Section 1: Beginner Foundation Explainer -->
+        <section class="bg-slate-800/50 border border-slate-700/80 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
+            <div class="space-y-3">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-semibold tracking-wide uppercase">
+                    CPU Scheduling Concepts
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white">Multilevel Queue (MLQ) vs. Multilevel Feedback Queue (MLFQ)</h2>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-4xl">
+                    When multiple programs compete for the CPU, the Operating System organizes waiting tasks into <strong class="text-white">multiple priority queues</strong>. Both MLQ and MLFQ use multiple queues, but they differ in whether processes are allowed to <span class="text-indigo-300 font-semibold">switch queues</span> based on how they behave.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- MLQ Card -->
+                <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-sky-400">1. Multilevel Queue (MLQ)</h3>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/20">Permanent Lanes</span>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Processes are <strong>permanently assigned</strong> to a specific queue when they arrive (e.g., <em>Foreground Interactive</em> vs. <em>Background Batch</em>). Higher-priority queues always run before lower-priority ones.
+                    </p>
+                    <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200">
+                        <strong>✈️ Airport Analogy:</strong> First-Class passengers use Lane 1 and Economy uses Lane 2. You cannot switch lines, and Lane 1 is always served first.
+                    </div>
+                    <p class="text-xs text-rose-300">
+                        <strong>Trade-off:</strong> Rigid separation can cause <em>starvation</em> for background jobs if foreground tasks keep arriving.
+                    </p>
+                </div>
+
+                <!-- MLFQ Card -->
+                <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-emerald-400">2. Multilevel Feedback Queue (MLFQ)</h3>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">Adaptive & Dynamic</span>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Processes can <strong>move between queues</strong>! Every new task starts in the top-priority queue. Short tasks finish fast; long CPU-heavy tasks get <strong>demoted</strong> to lower queues. Waiting tasks can also be <strong>promoted (aged)</strong> up to prevent starvation.
+                    </p>
+                    <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200">
+                        <strong>🛒 Supermarket Analogy:</strong> Everyone enters the Express Lane first, but if you have a massive cart of groceries, you get moved to a regular lane so quick shoppers aren't blocked.
+                    </div>
+                    <p class="text-xs text-emerald-300">
+                        <strong>Advantage:</strong> Used in modern OSs (Linux, Windows, macOS) to keep UI responsive without knowing burst times in advance.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Interactive Simulator Workspace -->
+        <section class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Interactive Scheduler Playground</h2>
+                    <p class="text-sm text-slate-400">Pre-loaded with 5 processes (<code class="text-slate-300">P1</code> through <code class="text-slate-300">P5</code>). Switch algorithms to compare behavior.</p>
+                </div>
+
+                <!-- Algorithm Selector -->
+                <div class="flex bg-slate-800 p-1.5 rounded-xl border border-slate-700 self-start">
+                    <button id="tab-mlq" onclick="selectSchedAlgo('MLQ')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white shadow transition">
+                        Multilevel Queue (MLQ)
+                    </button>
+                    <button id="tab-mlfq" onclick="selectSchedAlgo('MLFQ')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition">
+                        Multilevel Feedback Queue (MLFQ)
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Left Column: Visual Stage & Gantt Chart (7 Cols) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-5">
+                        
+                        <!-- Stage Header & Playback Controls -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-700/70">
+                            <div>
+                                <span id="sched-badge" class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">Rigid Queues</span>
+                                <h3 id="sched-title" class="text-xl font-bold text-white mt-1">Multilevel Queue (MLQ)</h3>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="btn-sched-play" onclick="toggleSchedSim()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5">
+                                    <span id="sched-play-icon">▶</span> <span id="sched-play-text">Start</span>
+                                </button>
+                                <button onclick="stepSchedSim()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold shadow-lg shadow-sky-600/20 transition flex items-center gap-1" title="Advance 1 millisecond">
+                                    <span>⏭</span> Step (1ms)
+                                </button>
+                                <button onclick="resetSchedSim()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium transition" title="Reset Simulation">
+                                    ↻ Reset
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Step-by-Step Beginner Callout Banner -->
+                        <div class="px-4 py-3 rounded-xl bg-indigo-950/60 border border-indigo-500/40 text-xs text-indigo-200 flex items-start gap-2.5">
+                            <span class="text-base leading-none mt-0.5">🎓</span>
+                            <span id="sched-callout" class="leading-relaxed">Paused at <strong>t = 0ms</strong>: Press <strong>Start</strong> to run automatically or <strong>Step (1ms)</strong> to advance tick-by-tick.</span>
+                        </div>
+
+                        <!-- CPU Core & Clock Indicators -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3.5 text-center">
+                                <div class="text-[11px] uppercase text-slate-400 font-semibold">System Clock</div>
+                                <div id="sched-clock" class="text-2xl font-mono font-bold text-sky-400 mt-1">0 ms</div>
+                            </div>
+                            <div class="sm:col-span-2 bg-slate-900/90 border border-emerald-500/40 rounded-xl p-3.5 flex items-center justify-between">
+                                <div>
+                                    <div class="text-[11px] uppercase text-slate-400 font-semibold">Active CPU Execution</div>
+                                    <div id="sched-cpu-active" class="text-base font-mono font-bold text-emerald-400 mt-0.5">IDLE</div>
+                                </div>
+                                <div id="sched-quantum-pill" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-slate-300">
+                                    Slice: 0/3
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Priority Queue Lanes -->
+                        <div id="sched-queues-stage" class="space-y-3 bg-slate-900/90 p-4 rounded-xl border border-slate-700/80">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <!-- Process State Table -->
+                        <div class="overflow-x-auto bg-slate-950 rounded-xl border border-slate-800 p-3.5">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-[11px] font-mono uppercase text-slate-500">Process Table & Metrics</span>
+                                <span id="avg-metrics" class="text-[11px] font-mono text-indigo-400">Avg Wait: — | Avg Turnaround: —</span>
+                            </div>
+                            <table class="w-full text-left text-xs font-mono">
+                                <thead>
+                                    <tr class="text-slate-400 border-b border-slate-800">
+                                        <th class="pb-1.5">Process</th>
+                                        <th class="pb-1.5">Arrival</th>
+                                        <th class="pb-1.5">Burst</th>
+                                        <th class="pb-1.5">Left</th>
+                                        <th class="pb-1.5">Queue</th>
+                                        <th class="pb-1.5">Wait</th>
+                                        <th class="pb-1.5">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sched-process-tbody" class="divide-y divide-slate-800/60 text-slate-300">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Live Gantt Chart -->
+                        <div class="bg-slate-950 rounded-xl border border-slate-800 p-3.5">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-[11px] font-mono uppercase text-slate-500">Live CPU Gantt Chart Timeline</span>
+                                <span class="text-[11px] text-slate-500">1 block = 1 ms</span>
+                            </div>
+                            <div id="sched-gantt" class="flex items-center gap-1 overflow-x-auto pb-2 min-h-[46px]">
+                                <span class="text-xs font-mono text-slate-600">Timeline appears as CPU executes...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customization Controls -->
+                    <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-6 shadow-lg">
+                        <h4 class="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-4 flex items-center gap-2">
+                            <span>🎛️</span> Customize Parameters & Workload
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60">
+                                <div class="flex justify-between text-xs mb-1.5">
+                                    <span class="text-slate-400">Queue 0 Time Quantum</span>
+                                    <span id="val-sched-q" class="font-mono text-sky-400 font-bold">3 ms</span>
+                                </div>
+                                <input type="range" min="1" max="5" value="3" oninput="updateSchedQuantum(this.value)" class="w-full accent-sky-500">
+                                <p class="text-[11px] text-slate-500 mt-1">Default is q=3ms</p>
+                            </div>
+                            <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/60 flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-xs font-semibold text-amber-300">Inject New Task</div>
+                                    <div class="text-[11px] text-slate-400">Test preemption mid-run</div>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <button onclick="injectJob('Foreground', 2)" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold rounded-lg transition">
+                                        + Quick App (2ms)
+                                    </button>
+                                    <button onclick="injectJob('Background', 5)" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold rounded-lg transition">
+                                        + Heavy Job (5ms)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Detailed Walkthrough & Java Code (5 Cols) -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-6 shadow-lg space-y-4">
+                        <h4 class="text-base font-bold text-white flex items-center gap-2">
+                            <span class="text-indigo-400">📘</span>  Walkthrough
+                        </h4>
+                        <p id="sched-summary" class="text-sm text-slate-300 leading-relaxed">Summary</p>
+                        <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-700/70 space-y-2">
+                            <h5 class="text-xs font-semibold uppercase tracking-wider text-indigo-400">What to Watch For</h5>
+                            <ul id="sched-bullets" class="text-xs text-slate-300 space-y-2 list-disc list-inside"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Corresponding Java Code -->
+                    <div class="bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+                        <div class="bg-slate-800 px-4 py-3 border-b border-slate-700 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <div class="flex gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                </div>
+                                <span id="sched-code-filename" class="text-xs font-mono text-slate-300 ml-2">MLQScheduler.java</span>
+                            </div>
+                            <button onclick="copySchedCode()" id="btn-copy-sched" class="text-xs px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
+                                Copy Code
+                            </button>
+                        </div>
+                        <div class="p-4 overflow-x-auto max-h-[420px]">
+                            <pre><code id="sched-code-display" class="text-xs leading-relaxed text-indigo-100"></code></pre>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+        <p>CPU Scheduling Visualizer (MLQ vs. MLFQ) • Built for IT2503 Parallel Algorithms and Multithreading</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // DOCUMENTATION & JAVA CODE FOR MLQ & MLFQ
+        // ==========================================
+        const schedDocs = {
+            MLQ: {
+                badge: 'Rigid Queue Separation',
+                title: 'Multilevel Queue (MLQ)',
+                filename: 'MLQScheduler.java',
+                summary: 'Processes are permanently divided into Foreground (Queue 0, Round Robin) and Background (Queue 1, FCFS) upon arrival. Background processes can only run when Queue 0 is completely empty.',
+                bullets: [
+                    'P1 (System Update) starts at t=0ms in Queue 1 because no foreground jobs exist yet.',
+                    'At t=2ms, P3 (Browser) arrives in Queue 0 and immediately preempts P1 for fast user responsiveness.',
+                    'P5 (Email Alert) arrives at t=4ms in Queue 0 and also runs before P1, P2, or P4 can resume.'
+                ],
+                code: `import java.util.*;
+
+public class MLQScheduler {
+    static class Process {
+        String id;
+        int arrival, burst, remaining;
+        boolean isForeground;
+
+        Process(String id, int arrival, int burst, boolean isForeground) {
+            this.id = id;
+            this.arrival = arrival;
+            this.burst = this.remaining = burst;
+            this.isForeground = isForeground;
+        }
+    }
+
+    public static void main(String[] args) {
+        // Queue 0: Foreground Interactive (Round Robin, q = 3)
+        Queue<Process> foregroundQueue = new LinkedList<>();
+        // Queue 1: Background Batch (First-Come, First-Served)
+        Queue<Process> backgroundQueue = new LinkedList<>();
+
+        List<Process> scenario = Arrays.asList(
+            new Process("P1-Update", 0, 8, false),
+            new Process("P2-Antivirus", 1, 4, false),
+            new Process("P3-Browser", 2, 2, true),
+            new Process("P4-Backup", 3, 6, false),
+            new Process("P5-Email", 4, 3, true)
+        );
+
+        // Rigid policy: foregroundQueue always preempts backgroundQueue
+        for (Process p : scenario) {
+            if (p.isForeground) foregroundQueue.add(p);
+            else backgroundQueue.add(p);
+        }
+        System.out.println("Foreground count: " + foregroundQueue.size());
+        System.out.println("Background count: " + backgroundQueue.size());
+    }
+}`
+            },
+            MLFQ: {
+                badge: 'Adaptive Feedback Queues',
+                title: 'Multilevel Feedback Queue (MLFQ)',
+                filename: 'MLFQScheduler.java',
+                summary: 'Every process begins in Queue 0 (highest priority). Short tasks finish rapidly, while long CPU-heavy tasks that exceed their time slice are demoted to lower queues (Q0 → Q1 → Q2). Aging promotes starved jobs back up.',
+                bullets: [
+                    'P1 enters Q0 at t=0ms. When P3 (Browser, 2ms) arrives at t=2ms, P3 finishes quickly in Q0.',
+                    'Once P1 consumes a full 3ms quantum in Q0, the OS detects it is CPU-heavy and demotes it to Q1!',
+                    'If a demoted job waits too long in Q2 (8ms+), aging promotes it back to Q0 to prevent starvation.'
+                ],
+                code: `import java.util.*;
+
+public class MLFQScheduler {
+    static class Job {
+        String id;
+        int burst, remaining, queueLevel = 0, sliceUsed = 0;
+
+        Job(String id, int burst) {
+            this.id = id;
+            this.burst = this.remaining = burst;
+        }
+    }
+
+    public static void main(String[] args) {
+        // 3 Priority Queues with increasing time quantums
+        List<Queue<Job>> queues = Arrays.asList(
+            new LinkedList<>(), // Q0: q = 3ms (Highest Priority)
+            new LinkedList<>(), // Q1: q = 6ms (Medium Priority)
+            new LinkedList<>()  // Q2: FCFS    (Lowest Priority)
+        );
+        int[] quantums = {3, 6, Integer.MAX_VALUE};
+
+        // All new jobs start in Q0 regardless of type
+        queues.get(0).add(new Job("P1-Update", 8));
+        queues.get(0).add(new Job("P3-Browser", 2));
+
+        // During execution:
+        // If job.sliceUsed == quantums[job.queueLevel] && job.remaining > 0:
+        //     job.queueLevel = Math.min(2, job.queueLevel + 1); // Demote!
+        System.out.println("MLFQ adapts dynamically to job execution behavior.");
+    }
+}`
+            }
+        };
+
+        // ==========================================
+        // SIMULATION STATE & LOGIC
+        // ==========================================
+        let schedAlgo = 'MLQ';
+        let schedRunning = false;
+        let schedTimer = null;
+        let schedTime = 0;
+        let schedQuantum = 3;
+        let schedProcesses = [];
+        let schedQueues = [[], [], []];
+        let currentJob = null;
+        let ganttHistory = [];
+        let customJobCounter = 6;
+
+        const processColors = {
+            'P1': 'bg-sky-500 text-slate-950',
+            'P2': 'bg-purple-400 text-slate-950',
+            'P3': 'bg-emerald-400 text-slate-950',
+            'P4': 'bg-amber-400 text-slate-950',
+            'P5': 'bg-rose-400 text-slate-950'
+        };
+
+        function getProcColor(id) {
+            return processColors[id] || 'bg-indigo-400 text-slate-950';
+        }
+
+        function selectSchedAlgo(algo) {
+            schedAlgo = algo;
+            const tabMlq = document.getElementById('tab-mlq');
+            const tabMlfq = document.getElementById('tab-mlfq');
+            if (algo === 'MLQ') {
+                tabMlq.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white shadow transition";
+                tabMlfq.className = "px-4 py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition";
+            } else {
+                tabMlfq.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white shadow transition";
+                tabMlq.className = "px-4 py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition";
+            }
+
+            const doc = schedDocs[algo];
+            document.getElementById('sched-badge').textContent = doc.badge;
+            document.getElementById('sched-title').textContent = doc.title;
+            document.getElementById('sched-summary').textContent = doc.summary;
+            document.getElementById('sched-bullets').innerHTML = doc.bullets.map(b => `<li>${b}</li>`).join('');
+            document.getElementById('sched-code-filename').textContent = doc.filename;
+            document.getElementById('sched-code-display').textContent = doc.code;
+
+            resetSchedSim();
+        }
+
+        function updateSchedQuantum(val) {
+            schedQuantum = parseInt(val);
+            document.getElementById('val-sched-q').textContent = val + ' ms';
+            resetSchedSim();
+        }
+
+        function resetSchedSim() {
+            schedRunning = false;
+            if (schedTimer) clearInterval(schedTimer);
+            updateSchedPlayBtn();
+
+            schedTime = 0;
+            currentJob = null;
+            ganttHistory = [];
+            customJobCounter = 6;
+            schedQueues = [[], [], []];
+
+            // Handout Page 12 exact 5-process scenario
+            schedProcesses = [
+                { id: 'P1', name: 'System Update', arrival: 0, burst: 8, remaining: 8, type: 'Background', qLevel: schedAlgo === 'MLQ' ? 1 : 0, sliceUsed: 0, waitTime: 0, waitAge: 0, completionTime: null, status: 'Not Arrived' },
+                { id: 'P2', name: 'Antivirus Scan', arrival: 1, burst: 4, remaining: 4, type: 'Background', qLevel: schedAlgo === 'MLQ' ? 1 : 0, sliceUsed: 0, waitTime: 0, waitAge: 0, completionTime: null, status: 'Not Arrived' },
+                { id: 'P3', name: 'Browser (User)', arrival: 2, burst: 2, remaining: 2, type: 'Foreground', qLevel: 0, sliceUsed: 0, waitTime: 0, waitAge: 0, completionTime: null, status: 'Not Arrived' },
+                { id: 'P4', name: 'Backup Task', arrival: 3, burst: 6, remaining: 6, type: 'Background', qLevel: schedAlgo === 'MLQ' ? 1 : 0, sliceUsed: 0, waitTime: 0, waitAge: 0, completionTime: null, status: 'Not Arrived' },
+                { id: 'P5', name: 'Email Alert', arrival: 4, burst: 3, remaining: 3, type: 'Foreground', qLevel: 0, sliceUsed: 0, waitTime: 0, waitAge: 0, completionTime: null, status: 'Not Arrived' }
+            ];
+
+            document.getElementById('sched-callout').innerHTML = `Paused at <strong>t = 0ms</strong> (${schedAlgo}): Press <strong>Start</strong> to run automatically or <strong>Step (1ms)</strong> to advance one millisecond at a time.`;
+            renderSchedUI();
+        }
+
+        function updateSchedPlayBtn() {
+            const btn = document.getElementById('btn-sched-play');
+            const icon = document.getElementById('sched-play-icon');
+            const text = document.getElementById('sched-play-text');
+            if (schedRunning) {
+                icon.textContent = '⏸';
+                text.textContent = 'Pause';
+                btn.className = "px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold shadow-lg shadow-amber-600/20 transition flex items-center gap-1.5";
+            } else {
+                icon.textContent = '▶';
+                text.textContent = 'Start';
+                btn.className = "px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5";
+            }
+        }
+
+        function toggleSchedSim() {
+            schedRunning = !schedRunning;
+            updateSchedPlayBtn();
+            if (schedRunning) {
+                schedTimer = setInterval(() => {
+                    if (!schedRunning) return;
+                    stepSchedSim(true);
+                }, 850);
+            } else if (schedTimer) {
+                clearInterval(schedTimer);
+            }
+        }
+
+        function injectJob(type, burst) {
+            const id = `P${customJobCounter++}`;
+            const qLevel = (schedAlgo === 'MLQ' && type === 'Background') ? 1 : 0;
+            const newProc = {
+                id,
+                name: type === 'Foreground' ? 'User Click' : 'Batch Job',
+                arrival: schedTime,
+                burst,
+                remaining: burst,
+                type,
+                qLevel,
+                sliceUsed: 0,
+                waitTime: 0,
+                waitAge: 0,
+                completionTime: null,
+                status: `Ready (Q${qLevel})`
+            };
+            schedProcesses.push(newProc);
+            schedQueues[qLevel].push(newProc);
+            document.getElementById('sched-callout').innerHTML = `<strong>Injected at t = ${schedTime}ms:</strong> Added <strong>${id} (${newProc.name}, ${burst}ms)</strong> into <strong>Queue ${qLevel}</strong>!`;
+            renderSchedUI();
+        }
+
+        function stepSchedSim(fromAuto = false) {
+            if (!fromAuto && schedRunning) {
+                schedRunning = false;
+                if (schedTimer) clearInterval(schedTimer);
+                updateSchedPlayBtn();
+            }
+
+            // 1. Admit newly arrived processes at current schedTime
+            let events = [];
+            schedProcesses.forEach(p => {
+                if (p.arrival === schedTime && p.status === 'Not Arrived') {
+                    p.status = `Ready (Q${p.qLevel})`;
+                    schedQueues[p.qLevel].push(p);
+                    events.push(`${p.id} (${p.name}) arrived → Q${p.qLevel}`);
+                }
+            });
+
+            // 2. Check preemption if a higher-priority queue has a ready process
+            const highestReadyLevel = schedQueues.findIndex(q => q.length > 0);
+            if (currentJob && highestReadyLevel !== -1 && highestReadyLevel < currentJob.qLevel) {
+                events.push(`Preempted ${currentJob.id} (Q${currentJob.qLevel}) for higher-priority Q${highestReadyLevel}`);
+                currentJob.status = `Ready (Q${currentJob.qLevel})`;
+                currentJob.sliceUsed = 0;
+                schedQueues[currentJob.qLevel].unshift(currentJob);
+                currentJob = null;
+            }
+
+            // 3. Select next process if CPU is idle
+            if (!currentJob && highestReadyLevel !== -1) {
+                currentJob = schedQueues[highestReadyLevel].shift();
+                currentJob.status = 'Running';
+                currentJob.sliceUsed = 0;
+            }
+
+            // 4. Increment wait time for processes currently sitting in ready queues
+            schedQueues.forEach(q => q.forEach(p => p.waitTime++));
+
+            // 5. Execute 1ms on CPU
+            let stepDesc = events.length ? events.join(' • ') + '. ' : '';
+            if (currentJob) {
+                currentJob.remaining--;
+                currentJob.sliceUsed++;
+                ganttHistory.push({ time: schedTime, id: currentJob.id });
+
+                const maxSlice = schedAlgo === 'MLQ'
+                    ? (currentJob.qLevel === 0 ? schedQuantum : Infinity)
+                    : (currentJob.qLevel === 0 ? schedQuantum : (currentJob.qLevel === 1 ? schedQuantum * 2 : Infinity));
+
+                if (currentJob.remaining === 0) {
+                    currentJob.status = 'Completed';
+                    currentJob.completionTime = schedTime + 1;
+                    stepDesc += `<strong>${currentJob.id} (${currentJob.name})</strong> completed!`;
+                    currentJob = null;
+                } else if (currentJob.sliceUsed >= maxSlice) {
+                    if (schedAlgo === 'MLQ') {
+                        currentJob.sliceUsed = 0;
+                        currentJob.status = 'Ready (Q0)';
+                        schedQueues[0].push(currentJob);
+                        stepDesc += `Time slice (${schedQuantum}ms) expired for <strong>${currentJob.id}</strong> → moved to back of Q0.`;
+                        currentJob = null;
+                    } else {
+                        const nextLevel = Math.min(2, currentJob.qLevel + 1);
+                        currentJob.qLevel = nextLevel;
+                        currentJob.sliceUsed = 0;
+                        currentJob.status = `Demoted (Q${nextLevel})`;
+                        schedQueues[nextLevel].push(currentJob);
+                        stepDesc += `<strong>${currentJob.id}</strong> used its full slice → demoted to <strong>Queue ${nextLevel}</strong>!`;
+                        currentJob = null;
+                    }
+                } else {
+                    stepDesc += `CPU executing <strong>${currentJob.id}</strong> (${currentJob.remaining}ms remaining).`;
+                }
+            } else {
+                ganttHistory.push({ time: schedTime, id: 'IDLE' });
+                stepDesc += 'All queues empty — CPU is IDLE.';
+            }
+
+            // 6. Aging in MLFQ to prevent starvation in Queue 2
+            if (schedAlgo === 'MLFQ') {
+                for (let i = schedQueues[2].length - 1; i >= 0; i--) {
+                    const p = schedQueues[2][i];
+                    p.waitAge++;
+                    if (p.waitAge >= 8) {
+                        p.waitAge = 0;
+                        p.qLevel = 0;
+                        p.status = 'Aged → Q0';
+                        schedQueues[2].splice(i, 1);
+                        schedQueues[0].push(p);
+                        stepDesc += ` 🌟 Aging promoted <strong>${p.id}</strong> back to Q0!`;
+                    }
+                }
+            }
+
+            schedTime++;
+            document.getElementById('sched-callout').innerHTML = `<strong>t = ${schedTime}ms:</strong> ${stepDesc}`;
+            renderSchedUI();
+
+            if (schedProcesses.every(p => p.status === 'Completed')) {
+                schedRunning = false;
+                if (schedTimer) clearInterval(schedTimer);
+                updateSchedPlayBtn();
+                document.getElementById('sched-callout').innerHTML = `🎉 <strong>All processes finished at t = ${schedTime}ms!</strong> Review the Waiting/Turnaround metrics below or switch between MLQ and MLFQ.`;
+            }
+        }
+
+        function renderSchedUI() {
+            document.getElementById('sched-clock').textContent = `${schedTime} ms`;
+            const cpuEl = document.getElementById('sched-cpu-active');
+            const sliceEl = document.getElementById('sched-quantum-pill');
+
+            if (currentJob) {
+                cpuEl.textContent = `${currentJob.id}: ${currentJob.name} (Q${currentJob.qLevel})`;
+                cpuEl.className = "text-base font-mono font-bold text-emerald-400 mt-0.5";
+                const limit = schedAlgo === 'MLQ'
+                    ? (currentJob.qLevel === 0 ? schedQuantum : 'FCFS')
+                    : (currentJob.qLevel === 0 ? schedQuantum : (currentJob.qLevel === 1 ? schedQuantum * 2 : 'FCFS'));
+                sliceEl.textContent = `Slice: ${currentJob.sliceUsed}/${limit}`;
+            } else {
+                cpuEl.textContent = schedProcesses.every(p => p.status === 'Completed') ? 'ALL COMPLETED' : 'IDLE';
+                cpuEl.className = "text-base font-mono font-bold text-slate-400 mt-0.5";
+                sliceEl.textContent = 'Slice: 0/0';
+            }
+
+            // Render Queue Lanes
+            const qStage = document.getElementById('sched-queues-stage');
+            const laneConfigs = schedAlgo === 'MLQ'
+                ? [
+                    { level: 0, label: `Queue 0: Foreground / Interactive (Round Robin, q=${schedQuantum}ms)`, accent: 'border-emerald-500/40' },
+                    { level: 1, label: 'Queue 1: Background / Batch (FCFS — runs only when Q0 is empty)', accent: 'border-sky-500/40' }
+                ]
+                : [
+                    { level: 0, label: `Queue 0: Highest Priority (Round Robin, q=${schedQuantum}ms)`, accent: 'border-emerald-500/40' },
+                    { level: 1, label: `Queue 1: Medium Priority (Round Robin, q=${schedQuantum * 2}ms)`, accent: 'border-amber-500/40' },
+                    { level: 2, label: 'Queue 2: Lowest Priority (FCFS + Starvation Aging)', accent: 'border-rose-500/40' }
+                ];
+
+            qStage.innerHTML = laneConfigs.map(cfg => {
+                const items = schedQueues[cfg.level].map(p => `
+                    <span class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold shadow item-enter ${getProcColor(p.id)}">
+                        ${p.id} (${p.remaining}ms)
+                    </span>
+                `).join('');
+                return `
+                    <div class="p-3 rounded-xl bg-slate-950 border ${cfg.accent}">
+                        <div class="text-[11px] font-semibold text-slate-300 mb-2">${cfg.label}</div>
+                        <div class="flex flex-wrap gap-2 min-h-[28px] items-center">
+                            ${items || '<span class="text-[11px] font-mono text-slate-600">Empty</span>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Render Process Table & Average Metrics
+            const tbody = document.getElementById('sched-process-tbody');
+            tbody.innerHTML = schedProcesses.map(p => `
+                <tr>
+                    <td class="py-1.5 font-bold text-white">${p.id} <span class="text-slate-400 font-normal">(${p.name})</span></td>
+                    <td class="py-1.5">${p.arrival}ms</td>
+                    <td class="py-1.5">${p.burst}ms</td>
+                    <td class="py-1.5 text-sky-400 font-bold">${p.remaining}ms</td>
+                    <td class="py-1.5">Q${p.qLevel}</td>
+                    <td class="py-1.5 text-amber-300">${p.waitTime}ms</td>
+                    <td class="py-1.5">
+                        <span class="px-2 py-0.5 rounded text-[10px] ${
+                            p.status === 'Completed' ? 'bg-emerald-500/20 text-emerald-300' :
+                            p.status === 'Running' ? 'bg-sky-500/20 text-sky-300 font-bold' :
+                            'bg-slate-800 text-slate-400'
+                        }">${p.status}</span>
+                    </td>
+                </tr>
+            `).join('');
+
+            const completed = schedProcesses.filter(p => p.status === 'Completed');
+            if (completed.length > 0) {
+                const avgWait = (completed.reduce((acc, p) => acc + p.waitTime, 0) / completed.length).toFixed(1);
+                const avgTat = (completed.reduce((acc, p) => acc + (p.completionTime - p.arrival), 0) / completed.length).toFixed(1);
+                document.getElementById('avg-metrics').textContent = `Avg Wait: ${avgWait}ms | Avg Turnaround: ${avgTat}ms`;
+            } else {
+                document.getElementById('avg-metrics').textContent = 'Avg Wait: — | Avg Turnaround: —';
+            }
+
+            // Render Gantt Chart
+            const ganttEl = document.getElementById('sched-gantt');
+            if (ganttHistory.length > 0) {
+                ganttEl.innerHTML = ganttHistory.map(g => `
+                    <div class="flex flex-col items-center shrink-0 item-enter">
+                        <div class="w-8 h-7 rounded flex items-center justify-center font-mono text-[11px] font-bold ${g.id === 'IDLE' ? 'bg-slate-800 text-slate-500' : getProcColor(g.id)}">
+                            ${g.id}
+                        </div>
+                        <span class="text-[9px] font-mono text-slate-500 mt-0.5">${g.time}</span>
+                    </div>
+                `).join('');
+                ganttEl.scrollLeft = ganttEl.scrollWidth;
+            } else {
+                ganttEl.innerHTML = '<span class="text-xs font-mono text-slate-600">Timeline appears as CPU executes...</span>';
+            }
+        }
+
+        function copySchedCode() {
+            const codeText = document.getElementById('sched-code-display').textContent;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = codeText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const btn = document.getElementById('btn-copy-sched');
+            btn.textContent = 'Copied!';
+            btn.classList.add('bg-emerald-600', 'text-white');
+            setTimeout(() => {
+                btn.textContent = 'Copy Code';
+                btn.classList.remove('bg-emerald-600', 'text-white');
+            }, 1500);
+        }
+
+        window.onload = function () {
+            selectSchedAlgo('MLQ');
+        };
+    </script>
+</body>
+</html>
