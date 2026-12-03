@@ -293,14 +293,42 @@
           </div>
         </div>
 
+        <!-- Dynamic Timeline Controls & Live Timer Status -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-600 text-white font-mono text-xs font-bold shadow-sm">
+              <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+              <span id="gantt-timer-pill">t = 0</span>
+            </span>
+            <span id="turn-badge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> Turn-by-Turn Dynamic Mode
+            </span>
+            <span id="gantt-status-event" class="text-xs font-medium text-slate-600 hidden sm:inline">Turn: Ready</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="progress-percent" class="text-xs font-mono font-semibold text-slate-500">0% Complete</span>
+            <button onclick="toggleGanttMode()" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 transition shadow-sm">
+              <span id="mode-toggle-text">Show Full Overview</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Gantt Chart Container -->
-        <div class="space-y-2">
-          <div id="gantt-chart-bar" class="w-full flex h-14 bg-slate-100 rounded-xl overflow-hidden border border-slate-200 shadow-inner relative">
-            <!-- Dynamic Gantt blocks injected here -->
+        <div class="space-y-2 pt-3">
+          <div class="relative">
+            <!-- Playhead Needle -->
+            <div id="gantt-playhead" class="absolute -top-5 bottom-0 z-20 pointer-events-none transition-all duration-200 flex flex-col items-center -translate-x-1/2" style="left: 0%;">
+              <span id="playhead-time-label" class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold shadow-sm leading-none mb-0.5">t=0</span>
+              <div class="w-0.5 flex-1 bg-rose-600 shadow"></div>
+            </div>
+
+            <div id="gantt-chart-bar" class="w-full flex h-14 bg-slate-100 rounded-xl overflow-hidden border border-slate-200 shadow-inner relative">
+              <!-- Dynamic Gantt blocks injected here -->
+            </div>
           </div>
 
           <!-- Time Ticks Axis -->
-          <div id="gantt-time-axis" class="w-full flex justify-between text-[11px] font-mono font-semibold text-slate-400 px-1 relative">
+          <div id="gantt-time-axis" class="w-full h-6 text-[11px] font-mono font-semibold text-slate-400 relative">
             <!-- Dynamic markers -->
           </div>
         </div>
@@ -556,55 +584,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: ALGORITHM CODE IMPLEMENTATIONS -->
-    <section id="tab-content-code" class="tab-content hidden space-y-6">
-      <div class="bg-gradient-to-r from-slate-900 to-indigo-950 rounded-2xl p-6 text-white shadow-lg">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-white/10 text-sky-300 backdrop-blur-sm mb-3">
-          <i data-lucide="terminal" class="w-3.5 h-3.5"></i> Clean Implementations
-        </span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">How Operating Systems Code These Schedulers</h2>
-        <p class="mt-2 text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed">
-          Explore complete, readable code examples written in Python and C that match the handout's exact calculation logic.
-        </p>
-      </div>
-
-      <!-- Code Language & Algorithm Selector -->
-      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold uppercase text-slate-500">Algorithm:</span>
-            <select id="code-algo-select" onchange="renderCodeBlock()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-semibold bg-white text-slate-800">
-              <option value="fcfs">First-Come, First-Served (FCFS)</option>
-              <option value="sjf">Shortest Job First (SJF Non-Preemptive)</option>
-              <option value="npp">Non-Preemptive Priority (NPP)</option>
-              <option value="pp">Preemptive Priority (PP)</option>
-              <option value="srtf">Shortest Remaining Time First (SRTF)</option>
-              <option value="rr">Round Robin (RR, Quantum = 3)</option>
-            </select>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold uppercase text-slate-500">Language:</span>
-            <div class="inline-flex p-1 bg-slate-100 rounded-lg">
-              <button onclick="setCodeLang('python')" id="btn-lang-python" class="px-3 py-1 text-xs font-bold rounded-md bg-white text-sky-700 shadow-sm transition">Python</button>
-              <button onclick="setCodeLang('c')" id="btn-lang-c" class="px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">C / C++</button>
-            </div>
-            <button onclick="copyCurrentCode()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1 transition">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Code
-            </button>
-          </div>
-        </div>
-
-        <!-- Code Display Window -->
-        <div class="relative rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
-          <div class="px-4 py-2 bg-slate-900/80 border-b border-slate-800 text-xs font-mono text-slate-400 flex items-center justify-between">
-            <span id="code-filename">scheduler_fcfs.py</span>
-            <span class="text-slate-500">Runnable Script</span>
-          </div>
-          <pre class="p-4 text-xs sm:text-sm font-mono text-slate-200 overflow-x-auto leading-relaxed"><code id="code-content">// Code loading...</code></pre>
-        </div>
-      </div>
-    </section>
-
     <!-- TAB 3: PROCESS COORDINATION & DEADLOCK LAB -->
     <section id="tab-content-coordination" class="tab-content hidden space-y-6">
       <div class="bg-gradient-to-r from-rose-600 via-pink-600 to-red-600 rounded-2xl p-6 text-white shadow-lg">
@@ -817,6 +796,7 @@
         <i data-lucide="cpu" class="w-4 h-4 text-sky-600"></i>
         <span>Operating Systems Process Scheduling & Coordination Interactive Visualizer</span>
       </div>
+      <div>Designed for algorithms and operating system students.</div>
     </div>
   </footer>
 
@@ -1065,7 +1045,16 @@
       while (completedCount < totalJobs) {
         if (queue.length === 0) {
           if (arrivalIndex < sortedArrival.length) {
-            time = sortedArrival[arrivalIndex].arrival;
+            const nextArrival = sortedArrival[arrivalIndex].arrival;
+            for (let t = time; t < nextArrival; t++) {
+              timeline.push({
+                time: t,
+                job: null,
+                readyQueue: [],
+                narration: `At time ${t}: CPU is Idle waiting for next process arrival at time ${nextArrival}.`
+              });
+            }
+            time = nextArrival;
             while (arrivalIndex < sortedArrival.length && sortedArrival[arrivalIndex].arrival <= time) {
               queue.push(sortedArrival[arrivalIndex]);
               arrivalIndex++;
@@ -1081,7 +1070,7 @@
           remaining[current.id]--;
           const snapshotTime = time + step;
 
-          // Check if any jobs arrive DURING this tick (excluding jobs already queued)
+          // Check if any jobs arrive during or right at the end of this tick
           while (arrivalIndex < sortedArrival.length && sortedArrival[arrivalIndex].arrival <= snapshotTime + 1) {
             if (sortedArrival[arrivalIndex].id !== current.id && !queue.some(q => q.id === sortedArrival[arrivalIndex].id)) {
               queue.push(sortedArrival[arrivalIndex]);
@@ -1090,14 +1079,16 @@
           }
 
           const currentQueueNames = queue.map(q => q.id);
+          const willRequeue = (step === executeTime - 1) && (remaining[current.id] > 0);
+          const displayQueue = willRequeue ? [...currentQueueNames, current.id] : [...currentQueueNames];
 
           timeline.push({
             time: snapshotTime,
             job: current.id,
             jobObj: current,
             remainingBurst: remaining[current.id],
-            readyQueue: [...currentQueueNames],
-            narration: `At time ${snapshotTime}: ${current.id} executing on Time Slice (Quantum ${quantum}). Burst left: ${remaining[current.id]}. Ready Queue: [${currentQueueNames.join(', ') || 'Empty'}].`
+            readyQueue: displayQueue,
+            narration: `At time ${snapshotTime}: ${current.id} executing on Time Slice (Quantum ${quantum}). Burst left: ${remaining[current.id]}. Ready Queue: [${displayQueue.join(', ') || 'Empty'}].`
           });
         }
 
@@ -1201,8 +1192,11 @@
      * Master Simulation Runner: Executes chosen algorithm and refreshes all visual components
      */
     function runSimulation() {
+      if (isPlaying) togglePlay();
+      currentStepIndex = 0;
+
       const quantumInput = document.getElementById('quantum-input');
-      const quantum = quantumInput ? parseInt(quantumInput.value) || 3 : 3;
+      const quantum = quantumInput ? Math.max(1, parseInt(quantumInput.value) || 3) : 3;
 
       if (selectedAlgorithm === 'FCFS') {
         simulationTimeline = simulateFCFS(currentJobs);
@@ -1216,11 +1210,6 @@
         simulationTimeline = simulateSRTF(currentJobs);
       } else if (selectedAlgorithm === 'RR') {
         simulationTimeline = simulateRR(currentJobs, quantum);
-      }
-
-      // Keep step index safe and within valid bounds
-      if (currentStepIndex >= simulationTimeline.length) {
-        currentStepIndex = Math.max(0, simulationTimeline.length - 1);
       }
 
       // Compute and render analytical mathematical results
@@ -1289,9 +1278,9 @@
       const totalBadge = document.getElementById('total-time-badge');
       if (totalBadge) totalBadge.textContent = totalDuration;
 
-      // Current active time tick
+      // Current active time tick (1-indexed elapsed time after executing currentStepIndex)
       const currentTime = Math.min(currentStepIndex, totalDuration - 1);
-      const displayCurrentTime = Math.min(currentStepIndex, totalDuration);
+      const displayCurrentTime = Math.min(currentStepIndex + 1, totalDuration);
       
       if (timerPill) timerPill.textContent = `t = ${displayCurrentTime}`;
       if (playheadLabel) playheadLabel.textContent = `t=${displayCurrentTime}`;
@@ -1514,22 +1503,22 @@
       currentJobs.forEach((job, index) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td class="px-4 py-2">
-            <span class="w-4 h-4 rounded-full inline-block" style="background-color: ${job.color}"></span>
+          <td class="px-3 sm:px-4 py-2">
+            <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full inline-block" style="background-color: ${job.color}"></span>
           </td>
-          <td class="px-4 py-2 font-bold text-slate-800">${job.id}</td>
-          <td class="px-4 py-2">
-            <input type="number" min="0" max="99" value="${job.arrival}" onchange="updateJob(${index}, 'arrival', this.value)" class="w-16 px-2 py-1 bg-slate-50 border border-slate-300 rounded text-center text-xs font-mono">
+          <td class="px-3 sm:px-4 py-2 font-bold text-slate-800 text-xs sm:text-sm">${job.id}</td>
+          <td class="px-3 sm:px-4 py-2">
+            <input type="number" min="0" max="99" value="${job.arrival}" onchange="updateJob(${index}, 'arrival', this.value)" class="w-12 sm:w-16 px-1.5 sm:px-2 py-1 bg-slate-50 border border-slate-300 rounded text-center text-xs font-mono">
           </td>
-          <td class="px-4 py-2">
-            <input type="number" min="1" max="99" value="${job.burst}" onchange="updateJob(${index}, 'burst', this.value)" class="w-16 px-2 py-1 bg-slate-50 border border-slate-300 rounded text-center text-xs font-mono font-bold text-indigo-700">
+          <td class="px-3 sm:px-4 py-2">
+            <input type="number" min="1" max="99" value="${job.burst}" onchange="updateJob(${index}, 'burst', this.value)" class="w-12 sm:w-16 px-1.5 sm:px-2 py-1 bg-slate-50 border border-slate-300 rounded text-center text-xs font-mono font-bold text-indigo-700">
           </td>
-          <td class="px-4 py-2">
-            <input type="number" min="1" max="99" value="${job.priority}" onchange="updateJob(${index}, 'priority', this.value)" class="w-16 px-2 py-1 bg-slate-50 border border-slate-300 rounded text-center text-xs font-mono font-bold text-amber-700">
+          <td class="px-3 sm:px-4 py-2">
+            <input type="number" min="1" max="99" value="${job.priority}" onchange="updateJob(${index}, 'priority', this.value)" class="w-12 sm:w-16 px-1.5 sm:px-2 py-1 bg-slate-50 border border-slate-300 rounded text-center text-xs font-mono font-bold text-amber-700">
           </td>
-          <td class="px-4 py-2 text-center">
-            <button onclick="removeJobRow(${index})" class="p-1 text-slate-400 hover:text-rose-600 transition" title="Delete job">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <td class="px-3 sm:px-4 py-2 text-center">
+            <button onclick="removeJobRow(${index})" class="p-1.5 text-slate-400 hover:text-rose-600 transition" title="Delete job">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
             </button>
           </td>
         `;
@@ -1539,13 +1528,24 @@
     }
 
     function updateJob(index, field, value) {
-      currentJobs[index][field] = parseInt(value) || 0;
+      const parsed = parseInt(value, 10);
+      if (field === 'arrival') {
+        currentJobs[index][field] = isNaN(parsed) ? 0 : Math.max(0, parsed);
+      } else {
+        currentJobs[index][field] = isNaN(parsed) ? 1 : Math.max(1, parsed);
+      }
+      renderJobTable();
       runSimulation();
     }
 
     function addJobRow() {
-      const newId = `J${currentJobs.length + 1}`;
-      const color = JOB_PALETTE[currentJobs.length % JOB_PALETTE.length];
+      // Generate unique job ID even if intermediate rows were deleted
+      let nextNum = currentJobs.length + 1;
+      while (currentJobs.some(j => j.id === `J${nextNum}`)) {
+        nextNum++;
+      }
+      const newId = `J${nextNum}`;
+      const color = JOB_PALETTE[(nextNum - 1) % JOB_PALETTE.length];
       currentJobs.push({
         id: newId,
         arrival: currentJobs.length * 2,
@@ -1617,364 +1617,11 @@
     }
 
     /**
-     * Algorithm Code Snippets (Python & C)
-     */
-    const CODE_SNIPPETS = {
-      fcfs: {
-        python: `# First Come First Serve (FCFS) Scheduling
-# Non-preemptive: Executes strictly in arrival order
-
-def calculate_fcfs(processes):
-    # Sort processes by arrival time
-    processes.sort(key=lambda p: (p['arrival'], p['id']))
-    
-    current_time = 0
-    results = []
-    
-    for p in processes:
-        if current_time < p['arrival']:
-            current_time = p['arrival'] # CPU idle gap
-            
-        start_time = current_time
-        completion_time = start_time + p['burst']
-        turnaround_time = completion_time - p['arrival']
-        waiting_time = turnaround_time - p['burst']
-        
-        current_time = completion_time
-        results.append({
-            'id': p['id'],
-            'completion': completion_time,
-            'tt': turnaround_time,
-            'wt': waiting_time
-        })
-    return results`,
-        c: `// First Come First Serve (FCFS) in C
-#include <stdio.h>
-
-struct Process {
-    char id[5];
-    int arrival, burst, completion, tt, wt;
-};
-
-void solveFCFS(struct Process p[], int n) {
-    int currentTime = 0;
-    for (int i = 0; i < n; i++) {
-        if (currentTime < p[i].arrival) {
-            currentTime = p[i].arrival; // Idle gap
-        }
-        p[i].completion = currentTime + p[i].burst;
-        p[i].tt = p[i].completion - p[i].arrival;
-        p[i].wt = p[i].tt - p[i].burst;
-        currentTime = p[i].completion;
-    }
-}`
-      },
-      sjf: {
-        python: `# Shortest Job First (SJF) Non-Preemptive
-def calculate_sjf(processes):
-    n = len(processes)
-    completed = []
-    current_time = 0
-    results = []
-    
-    while len(completed) < n:
-        # Arrived candidates that haven't finished
-        ready = [p for p in processes if p['arrival'] <= current_time and p['id'] not in completed]
-        
-        if not ready:
-            current_time += 1
-            continue
-            
-        # Select shortest burst (tie-break by arrival)
-        ready.sort(key=lambda p: (p['burst'], p['arrival']))
-        selected = ready[0]
-        
-        start = current_time
-        completion = start + selected['burst']
-        tt = completion - selected['arrival']
-        wt = tt - selected['burst']
-        
-        current_time = completion
-        completed.append(selected['id'])
-        results.append({'id': selected['id'], 'completion': completion, 'tt': tt, 'wt': wt})
-    return results`,
-        c: `// Shortest Job First (SJF Non-Preemptive) in C
-#include <stdio.h>
-
-void solveSJF(struct Process p[], int n) {
-    int completed = 0, currentTime = 0;
-    int isDone[10] = {0};
-    
-    while (completed < n) {
-        int idx = -1, minBurst = 9999;
-        for (int i = 0; i < n; i++) {
-            if (p[i].arrival <= currentTime && !isDone[i]) {
-                if (p[i].burst < minBurst) {
-                    minBurst = p[i].burst;
-                    idx = i;
-                }
-            }
-        }
-        if (idx == -1) { currentTime++; continue; }
-        
-        currentTime += p[idx].burst;
-        p[idx].completion = currentTime;
-        p[idx].tt = p[idx].completion - p[idx].arrival;
-        p[idx].wt = p[idx].tt - p[idx].burst;
-        isDone[idx] = 1;
-        completed++;
-    }
-}`
-      },
-      npp: {
-        python: `# Non-Preemptive Priority Scheduling (1 = Highest)
-def calculate_npp(processes):
-    completed = []
-    current_time = 0
-    results = []
-    
-    while len(completed) < len(processes):
-        ready = [p for p in processes if p['arrival'] <= current_time and p['id'] not in completed]
-        if not ready:
-            current_time += 1
-            continue
-            
-        # Select highest priority (lowest number)
-        ready.sort(key=lambda p: (p['priority'], p['arrival']))
-        current = ready[0]
-        
-        current_time += current['burst']
-        tt = current_time - current['arrival']
-        wt = tt - current['burst']
-        
-        completed.append(current['id'])
-        results.append({'id': current['id'], 'completion': current_time, 'tt': tt, 'wt': wt})
-    return results`,
-        c: `// Non-Preemptive Priority (1 = Highest) in C
-void solveNPP(struct Process p[], int n) {
-    int completed = 0, time = 0, isDone[10] = {0};
-    while (completed < n) {
-        int idx = -1, highestPrio = 9999;
-        for (int i = 0; i < n; i++) {
-            if (p[i].arrival <= time && !isDone[i] && p[i].priority < highestPrio) {
-                highestPrio = p[i].priority;
-                idx = i;
-            }
-        }
-        if (idx == -1) { time++; continue; }
-        time += p[idx].burst;
-        p[idx].completion = time;
-        p[idx].tt = p[idx].completion - p[idx].arrival;
-        p[idx].wt = p[idx].tt - p[idx].burst;
-        isDone[idx] = 1;
-        completed++;
-    }
-}`
-      },
-      pp: {
-        python: `# Preemptive Priority Scheduling
-def calculate_pp(processes):
-    remaining = {p['id']: p['burst'] for p in processes}
-    completion = {}
-    time = 0
-    total = len(processes)
-    completed = 0
-    
-    while completed < total:
-        ready = [p for p in processes if p['arrival'] <= time and remaining[p['id']] > 0]
-        if not ready:
-            time += 1
-            continue
-            
-        # Highest priority process preempts!
-        ready.sort(key=lambda p: (p['priority'], p['arrival']))
-        curr = ready[0]
-        remaining[curr['id']] -= 1
-        
-        if remaining[curr['id']] == 0:
-            completed += 1
-            completion[curr['id']] = time + 1
-        time += 1
-    return completion`,
-        c: `// Preemptive Priority Scheduling in C
-void solvePP(struct Process p[], int n) {
-    int remaining[10], completed = 0, time = 0;
-    for (int i = 0; i < n; i++) remaining[i] = p[i].burst;
-    
-    while (completed < n) {
-        int idx = -1, highestPrio = 9999;
-        for (int i = 0; i < n; i++) {
-            if (p[i].arrival <= time && remaining[i] > 0 && p[i].priority < highestPrio) {
-                highestPrio = p[i].priority;
-                idx = i;
-            }
-        }
-        if (idx == -1) { time++; continue; }
-        remaining[idx]--;
-        if (remaining[idx] == 0) {
-            p[idx].completion = time + 1;
-            p[idx].tt = p[idx].completion - p[idx].arrival;
-            p[idx].wt = p[idx].tt - p[idx].burst;
-            completed++;
-        }
-        time++;
-    }
-}`
-      },
-      srtf: {
-        python: `# Shortest Remaining Time First (SRTF / Preemptive SJF)
-def calculate_srtf(processes):
-    remaining = {p['id']: p['burst'] for p in processes}
-    completion = {}
-    time = 0
-    completed = 0
-    
-    while completed < len(processes):
-        ready = [p for p in processes if p['arrival'] <= time and remaining[p['id']] > 0]
-        if not ready:
-            time += 1
-            continue
-            
-        # Shortest remaining burst gets CPU immediately
-        ready.sort(key=lambda p: (remaining[p['id']], p['arrival']))
-        curr = ready[0]
-        remaining[curr['id']] -= 1
-        
-        if remaining[curr['id']] == 0:
-            completed += 1
-            completion[curr['id']] = time + 1
-        time += 1
-    return completion`,
-        c: `// Shortest Remaining Time First (SRTF) in C
-void solveSRTF(struct Process p[], int n) {
-    int rem[10], completed = 0, time = 0;
-    for (int i = 0; i < n; i++) rem[i] = p[i].burst;
-    
-    while (completed < n) {
-        int idx = -1, minRem = 9999;
-        for (int i = 0; i < n; i++) {
-            if (p[i].arrival <= time && rem[i] > 0 && rem[i] < minRem) {
-                minRem = rem[i];
-                idx = i;
-            }
-        }
-        if (idx == -1) { time++; continue; }
-        rem[idx]--;
-        if (rem[idx] == 0) {
-            p[idx].completion = time + 1;
-            p[idx].tt = p[idx].completion - p[idx].arrival;
-            p[idx].wt = p[idx].tt - p[idx].burst;
-            completed++;
-        }
-        time++;
-    }
-}`
-      },
-      rr: {
-        python: `# Round Robin (RR) with Time Slice (Quantum = 3)
-from collections import deque
-
-def calculate_round_robin(processes, quantum=3):
-    queue = deque()
-    time = 0
-    remaining = {p['id']: p['burst'] for p in processes}
-    sorted_p = sorted(processes, key=lambda x: x['arrival'])
-    arr_idx = 0
-    
-    # Push initial arrivals
-    while arr_idx < len(sorted_p) and sorted_p[arr_idx]['arrival'] <= time:
-        queue.append(sorted_p[arr_idx])
-        arr_idx += 1
-        
-    while queue:
-        curr = queue.popleft()
-        slice_time = min(quantum, remaining[curr['id']])
-        
-        for _ in range(slice_time):
-            time += 1
-            remaining[curr['id']] -= 1
-            # Add newly arrived jobs during this slice
-            while arr_idx < len(sorted_p) and sorted_p[arr_idx]['arrival'] <= time:
-                queue.append(sorted_p[arr_idx])
-                arr_idx += 1
-                
-        if remaining[curr['id']] > 0:
-            queue.append(curr) # Return to tail of ready queue
-        else:
-            print(f"Process {curr['id']} completed at time {time}")`,
-        c: `// Round Robin (RR) Queue in C
-#include <stdio.h>
-
-void solveRoundRobin(struct Process p[], int n, int quantum) {
-    int rem[10], time = 0, completed = 0;
-    for (int i = 0; i < n; i++) rem[i] = p[i].burst;
-    
-    while (completed < n) {
-        int executedAny = 0;
-        for (int i = 0; i < n; i++) {
-            if (p[i].arrival <= time && rem[i] > 0) {
-                executedAny = 1;
-                if (rem[i] > quantum) {
-                    time += quantum;
-                    rem[i] -= quantum;
-                } else {
-                    time += rem[i];
-                    p[i].completion = time;
-                    p[i].tt = p[i].completion - p[i].arrival;
-                    p[i].wt = p[i].tt - p[i].burst;
-                    rem[i] = 0;
-                    completed++;
-                }
-            }
-        }
-        if (!executedAny) time++;
-    }
-}`
-      }
-    };
-
-    function renderCodeBlock() {
-      const algoKey = document.getElementById('code-algo-select').value;
-      const snippet = CODE_SNIPPETS[algoKey][currentCodeLanguage];
-      document.getElementById('code-content').textContent = snippet;
-      document.getElementById('code-filename').textContent = `scheduler_${algoKey}.${currentCodeLanguage === 'python' ? 'py' : 'c'}`;
-    }
-
-    function setCodeLang(lang) {
-      currentCodeLanguage = lang;
-      const pyBtn = document.getElementById('btn-lang-python');
-      const cBtn = document.getElementById('btn-lang-c');
-
-      if (lang === 'python') {
-        pyBtn.className = 'px-3 py-1 text-xs font-bold rounded-md bg-white text-sky-700 shadow-sm transition';
-        cBtn.className = 'px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
-      } else {
-        cBtn.className = 'px-3 py-1 text-xs font-bold rounded-md bg-white text-sky-700 shadow-sm transition';
-        pyBtn.className = 'px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
-      }
-      renderCodeBlock();
-    }
-
-    function copyCurrentCode() {
-      const code = document.getElementById('code-content').textContent;
-      const el = document.createElement('textarea');
-      el.value = code;
-      document.body.appendChild(el);
-      el.select();
-      document.execCommand('copy');
-      document.body.removeChild(el);
-
-      const feedback = document.getElementById('code-filename');
-      const orig = feedback.textContent;
-      feedback.textContent = '✓ Copied to Clipboard!';
-      setTimeout(() => { feedback.textContent = orig; }, 1800);
-    }
-
-    /**
      * Interactive Mutex Lock Simulator
      */
     let printerMutexLocked = false;
     let printerHolder = null;
+    let printerWaitQueue = [];
 
     function requestResource(proc) {
       const feedback = document.getElementById('mutex-feedback');
@@ -1994,9 +1641,12 @@ void solveRoundRobin(struct Process p[], int n, int quantum) {
       } else if (printerHolder === proc) {
         feedback.textContent = `Process ${proc} already holds the lock on the printer!`;
       } else {
+        if (!printerWaitQueue.includes(proc)) {
+          printerWaitQueue.push(proc);
+        }
         stateBadge.textContent = 'Blocked (Waiting for Mutex)';
         stateBadge.className = 'text-xs font-semibold px-2 py-0.5 rounded bg-rose-100 text-rose-800';
-        feedback.textContent = `[MUTEX DENIED] Process ${proc} attempted access, but printer is locked by Process ${printerHolder}! Process ${proc} must sleep.`;
+        feedback.textContent = `[MUTEX DENIED] Process ${proc} attempted access, but printer is locked by Process ${printerHolder}! Process ${proc} added to wait queue.`;
       }
       lucide.createIcons();
     }
@@ -2008,14 +1658,26 @@ void solveRoundRobin(struct Process p[], int n, int quantum) {
       const stateBadge = document.getElementById(`proc-${proc.toLowerCase()}-state`);
 
       if (printerHolder === proc) {
-        printerMutexLocked = false;
-        printerHolder = null;
-        lockStatus.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5 text-emerald-600"></i> MUTEX UNLOCKED (Available)`;
-        lockStatus.className = 'text-xs font-semibold text-emerald-600 mt-1 flex items-center justify-center gap-1';
-        holderBadge.textContent = 'Current Holder: None';
         stateBadge.textContent = 'Idle';
         stateBadge.className = 'text-xs font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700';
-        feedback.textContent = `[MUTEX RELEASED] Process ${proc} finished printing and unlocked the mutex. Next waiting process can now acquire it.`;
+
+        // Automatically hand off lock to next waiting process in queue if any
+        if (printerWaitQueue.length > 0) {
+          const nextProc = printerWaitQueue.shift();
+          printerHolder = nextProc;
+          const nextBadge = document.getElementById(`proc-${nextProc.toLowerCase()}-state`);
+          holderBadge.textContent = `Current Holder: Process ${nextProc}`;
+          nextBadge.textContent = 'In Critical Section (Printing)';
+          nextBadge.className = 'text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+          feedback.textContent = `[MUTEX HANDOFF] Process ${proc} released lock -> Process ${nextProc} woke up from wait queue and acquired Printer!`;
+        } else {
+          printerMutexLocked = false;
+          printerHolder = null;
+          lockStatus.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5 text-emerald-600"></i> MUTEX UNLOCKED (Available)`;
+          lockStatus.className = 'text-xs font-semibold text-emerald-600 mt-1 flex items-center justify-center gap-1';
+          holderBadge.textContent = 'Current Holder: None';
+          feedback.textContent = `[MUTEX RELEASED] Process ${proc} finished printing and unlocked the mutex.`;
+        }
       } else {
         feedback.textContent = `Process ${proc} cannot release the lock because it does not own it!`;
       }
@@ -2062,7 +1724,11 @@ void solveRoundRobin(struct Process p[], int n, int quantum) {
           </div>
         `;
         document.getElementById('badge-hold-a').textContent = 'Holds: None (Waiting)';
+        document.getElementById('badge-need-a').textContent = 'Printer 🖨️ & Scanner 📠';
+        document.getElementById('badge-hold-b').textContent = 'Holds: Scanner 📠 & Printer 🖨️';
+        document.getElementById('badge-need-b').textContent = 'None (Executing)';
         document.getElementById('status-text-a').textContent = 'Will not grab printer until scanner is also available.';
+        document.getElementById('status-text-b').textContent = 'Proceeding safely with all required resources.';
       } else if (strat === 'avoidance') {
         warning.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center gap-3';
         warning.innerHTML = `
@@ -2071,6 +1737,12 @@ void solveRoundRobin(struct Process p[], int n, int quantum) {
             <strong>Banker's Algorithm Avoidance:</strong> When Process A requested the Scanner, the OS ran a safety algorithm, determined granting it would lead to an unsafe state, and delayed Process A safely until B finished!
           </div>
         `;
+        document.getElementById('badge-hold-a').textContent = 'Holds: Printer 🖨️ (Paused)';
+        document.getElementById('badge-need-a').textContent = 'Scanner 📠 (Delayed for Safety)';
+        document.getElementById('badge-hold-b').textContent = 'Holds: Scanner 📠 & Printer 🖨️';
+        document.getElementById('badge-need-b').textContent = 'None (Safe Sequence)';
+        document.getElementById('status-text-a').textContent = 'Request temporarily denied to keep system in a safe state.';
+        document.getElementById('status-text-b').textContent = 'Completing execution first so resources can be safely freed.';
       } else if (strat === 'terminate') {
         warning.className = 'p-4 rounded-xl bg-purple-50 border border-purple-300 flex items-center gap-3';
         warning.innerHTML = `
@@ -2080,7 +1752,9 @@ void solveRoundRobin(struct Process p[], int n, int quantum) {
           </div>
         `;
         document.getElementById('badge-hold-b').textContent = 'Killed by OS ❌';
+        document.getElementById('badge-need-b').textContent = 'Terminated';
         document.getElementById('badge-hold-a').textContent = 'Holds: Printer 🖨️ & Scanner 📠';
+        document.getElementById('badge-need-a').textContent = 'None (Complete)';
         document.getElementById('status-text-a').textContent = 'Completed successfully!';
         document.getElementById('status-text-b').textContent = 'Process killed to eliminate deadlock.';
       } else if (strat === 'preempt') {
@@ -2092,8 +1766,11 @@ void solveRoundRobin(struct Process p[], int n, int quantum) {
           </div>
         `;
         document.getElementById('badge-hold-b').textContent = 'Rolled back to Checkpoint ⏱️';
+        document.getElementById('badge-need-b').textContent = 'Scanner 📠 & Printer 🖨️ (Restarting)';
         document.getElementById('badge-hold-a').textContent = 'Holds: Printer 🖨️ & Scanner 📠';
+        document.getElementById('badge-need-a').textContent = 'None (Executing)';
         document.getElementById('status-text-a').textContent = 'Executing with preempted scanner.';
+        document.getElementById('status-text-b').textContent = 'Rolled back; waiting to restart after Process A finishes.';
       }
       lucide.createIcons();
     }
