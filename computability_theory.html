@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Computability Lab — Interactive Theory Visualiser</title>
+  <title>Computability Theory — Interactive Visualiser</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- KaTeX for crisp LaTeX math rendering -->
@@ -89,8 +89,8 @@
           λ
         </div>
         <div>
-          <span class="font-bold text-base sm:text-lg tracking-tight block leading-none">Computability<span class="text-indigo-500">Lab</span></span>
-          <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">Interactive Theory Explorer</span>
+          <span class="font-bold text-base sm:text-lg tracking-tight block leading-none">Computability<span class="text-indigo-500">Theory</span></span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">Interactive Explorer</span>
         </div>
       </div>
 
@@ -124,7 +124,7 @@
         <div class="relative max-w-3xl space-y-5">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold tracking-wide uppercase">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Guide to Computability Theory (Computer Scientists muna tayo)
+            Computability Theory: Computer Scientists muna tayo
           </div>
           <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
             What can a computer <span class="underline decoration-indigo-300/70 decoration-4 underline-offset-4">actually</span> solve?
@@ -204,8 +204,45 @@
           <span class="text-xs font-mono uppercase tracking-wider text-indigo-500 font-semibold">1936 • Alan Turing's Blueprint</span>
           <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">The Turing Machine Model</h2>
           <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl mt-1">
-            Any problem a modern laptop or AI supercomputer can solve can also be solved by this simple imaginary tape machine. Watch it read, write, move, and either <strong>Halt</strong> or <strong>Loop Forever</strong>.
+            Any problem a modern laptop or AI supercomputer can solve can also be solved by this simple imaginary tape machine. Click the anatomy tabs below to understand how it works before running the simulator.
           </p>
+        </div>
+      </div>
+
+      <!-- Clickable Simple Explainer:-->
+      <div class="rounded-3xl bg-indigo-50/70 dark:bg-slate-900/90 border border-indigo-200/80 dark:border-slate-800 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Interactive Concept Guide</span>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">How does a Turing Machine work? (Click each part)</h3>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="tm-explainer-tabs">
+          <button data-tmexp="0" class="tmexp-btn p-2.5 rounded-xl border text-left transition bg-indigo-600 text-white border-indigo-600 shadow-sm">
+            <div class="text-[10px] font-mono uppercase opacity-80">Part 01</div>
+            <div class="text-xs sm:text-sm font-bold">Infinite Tape</div>
+          </button>
+          <button data-tmexp="1" class="tmexp-btn p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 hover:border-indigo-400 text-left transition">
+            <div class="text-[10px] font-mono uppercase opacity-70">Part 02</div>
+            <div class="text-xs sm:text-sm font-bold">Read/Write Head</div>
+          </button>
+          <button data-tmexp="2" class="tmexp-btn p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 hover:border-indigo-400 text-left transition">
+            <div class="text-[10px] font-mono uppercase opacity-70">Part 03</div>
+            <div class="text-xs sm:text-sm font-bold">States (Control)</div>
+          </button>
+          <button data-tmexp="3" class="tmexp-btn p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 hover:border-indigo-400 text-left transition">
+            <div class="text-[10px] font-mono uppercase opacity-70">Part 04</div>
+            <div class="text-xs sm:text-sm font-bold">Transition Rules</div>
+          </button>
+          <button data-tmexp="4" class="tmexp-btn col-span-2 sm:col-span-1 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 hover:border-indigo-400 text-left transition">
+            <div class="text-[10px] font-mono uppercase opacity-70">Part 05</div>
+            <div class="text-xs sm:text-sm font-bold">Halting vs. Looping</div>
+          </button>
+        </div>
+
+        <div id="tm-explainer-content" class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+          <!-- Populated dynamically by JS -->
         </div>
       </div>
 
@@ -259,13 +296,46 @@
     <!-- SECTION 3: DECIDABLE VS UNDECIDABLE CLASSIFICATION                    -->
     <!-- ===================================================================== -->
     <section id="decidability" class="scroll-mt-24 space-y-6">
-      <div>
-        <span class="text-xs font-mono uppercase tracking-wider text-indigo-500 font-semibold">Yes / No Problem Classification</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">Decidable vs. Undecidable Problems</h2>
-        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-3xl mt-1">
-          Test your intuition! Click any real-world or computer science problem below to reveal whether an algorithm can always guarantee a “Yes” or “No” answer.
-        </p>
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-indigo-500 font-semibold">Yes / No Problem Classification</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">Decidable vs. Undecidable Problems</h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-3xl mt-1">
+            Test your intuition! Read each problem first, guess whether a computer can always solve it, and <strong>click any card</strong> to reveal the answer, analogy, and example.
+          </p>
+        </div>
+        <button id="toggle-all-cards-btn" class="self-start md:self-auto px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition">
+          Reveal / Hide All Answers
+        </button>
       </div>
+
+      <!-- Quick Clickable  Explainer for Decidable vs Undecidable -->
+      <details class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <summary class="cursor-pointer list-none flex items-center justify-between gap-2 font-bold text-sm text-indigo-600 dark:text-indigo-400">
+          <span>💡 Need a simple analogy for "Decidable" vs. "Undecidable"? Click here to expand</span>
+          <span class="text-xs font-mono px-2 py-0.5 rounded bg-indigo-500/10 group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 space-y-1.5">
+            <div class="font-bold text-emerald-700 dark:text-emerald-300">Decidable Problem = A Guaranteed Checklist</div>
+            <p class="text-slate-700 dark:text-slate-300 leading-relaxed">
+              <strong>Technical meaning:</strong> A problem where an algorithm exists that <em>always halts</em> in finite time and outputs a guaranteed correct <strong>Yes</strong> or <strong>No</strong> for every possible input.
+            </p>
+            <p class="text-slate-600 dark:text-slate-400 italic">
+              <strong>Real-world analogy:</strong> Checking if a locked room has a key inside by searching every drawer one by one. Since there are a finite number of drawers, you are 100% guaranteed to finish and know "Yes" or "No".
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 space-y-1.5">
+            <div class="font-bold text-rose-700 dark:text-rose-300">Undecidable Problem = An Endless Horizon</div>
+            <p class="text-slate-700 dark:text-slate-300 leading-relaxed">
+              <strong>Technical meaning:</strong> A problem where it is mathematically proven <em>impossible</em> to build a single algorithm that always halts with a correct Yes/No answer for every input.
+            </p>
+            <p class="text-slate-600 dark:text-slate-400 italic">
+              <strong>Real-world analogy:</strong> Watching someone walk down an infinite hallway and trying to decide if they will <em>ever</em> stop. If they haven't stopped after 10 years, you still can't tell if they'll stop tomorrow or walk forever!
+            </p>
+          </div>
+        </div>
+      </details>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="decidable-cards">
         <!-- Cards injected via JS -->
@@ -330,10 +400,14 @@
           <div class="lg:col-span-4 space-y-4 bg-slate-50 dark:bg-slate-950/70 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
             <div>
               <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Interaction Mode</label>
-              <div class="grid grid-cols-3 gap-1.5">
+              <div class="grid grid-cols-3 gap-1.5 mb-1.5">
                 <button data-gmode="color" class="gmode-btn p-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm">Paint Node</button>
                 <button data-gmode="addNode" class="gmode-btn p-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">+ Node</button>
                 <button data-gmode="addEdge" class="gmode-btn p-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">+ Edge</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button data-gmode="removeNode" class="gmode-btn p-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:text-rose-500 hover:border-rose-300 transition">- Node</button>
+                <button data-gmode="removeEdge" class="gmode-btn p-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:text-rose-500 hover:border-rose-300 transition">- Edge</button>
               </div>
               <p id="gmode-hint" class="text-[11px] text-slate-500 mt-2">Click any vertex on the canvas to cycle its color.</p>
             </div>
@@ -499,7 +573,7 @@
               <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20">Undecidable</span>
             </div>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-            You are given a set of dominoes with a <strong>Top</strong> string and a <strong>Bottom</strong> string. You can reuse dominoes in any order. Can you make the combined Top string equal the combined Bottom string? <em>No general algorithm can always tell when it's impossible!</em>
+              You are given a set of dominoes with a <strong>Top</strong> string and a <strong>Bottom</strong> string. You can reuse dominoes in any order. Can you make the combined Top string equal the combined Bottom string? <em>No general algorithm can always tell when it's impossible!</em>
             </p>
           </div>
           <div class="flex gap-2">
@@ -568,7 +642,7 @@
         <span class="text-xs font-mono uppercase tracking-wider text-indigo-500 font-semibold">Proof Technique • A ≤ B</span>
         <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">Understanding Reductions</h2>
         <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-3xl mt-1">
-          A <strong>reduction</strong> transforms Problem A into Problem B. If solving B automatically solves A, then <em>B must be at least as hard as A</em>. Toggle between the three reduction types:
+          A <strong>reduction</strong> transforms Problem A into Problem B. If solving B automatically solves A, then <em>B must be at least as hard as A</em>. Toggle between the three reduction types
         </p>
       </div>
 
@@ -611,87 +685,63 @@
   <!-- ======================================================================= -->
   <script>
     // -------------------------------------------------------------------------
-    // Utility: Render LaTeX math inside any newly injected HTML container
-    // -------------------------------------------------------------------------
-    function typesetMath(el = document.body) {
-      if (typeof renderMathInElement === 'function') {
-        renderMathInElement(el, {
-          delimiters: [
-            { left: '$$', right: '$$', display: true },
-            { left: '$', right: '$', display: false }
-          ],
-          throwOnError: false
-        });
-      }
-    }
-
-    // -------------------------------------------------------------------------
-    // Utility: Non-blocking Toast Banner (Never uses alert())
+    // Utility: Non-blocking Toast Banner (No alert()) & Theme Toggle
     // -------------------------------------------------------------------------
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
       const colors = {
-        info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700',
-        success: 'bg-emerald-600 text-white border-emerald-500',
-        warning: 'bg-amber-600 text-white border-amber-500',
-        error: 'bg-rose-600 text-white border-rose-500'
+        info: 'bg-slate-900 dark:bg-slate-800 text-white border-indigo-500/40',
+        success: 'bg-emerald-950 text-emerald-100 border-emerald-500/40',
+        warning: 'bg-amber-950 text-amber-100 border-amber-500/40'
       };
-      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
       toast.textContent = message;
       container.appendChild(toast);
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
-
       setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
         setTimeout(() => toast.remove(), 300);
       }, 3200);
     }
 
-    // -------------------------------------------------------------------------
-    // Theme Toggle (Dark / Light)
-    // -------------------------------------------------------------------------
-    const themeToggle = document.getElementById('theme-toggle');
-    themeToggle.addEventListener('click', () => {
+    document.getElementById('theme-toggle').addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
-      drawGraphCanvas(); // Re-render canvas colors for new theme
+      drawGraphCanvas();
     });
 
     // -------------------------------------------------------------------------
-    // Section 1: 4 Pillars of Computability Interactive Tabs
+    // Section 1: 4 Rules of a Valid Algorithm (Interactive Pillars)
     // -------------------------------------------------------------------------
-    const pillarsData = [
+    const pillars = [
       {
-        title: '1. Definiteness — Zero Ambiguity',
-        desc: 'Every single instruction must be crystal clear with only one exact meaning. A computer cannot guess what you meant.',
+        title: '1. Definiteness (Zero Ambiguity)',
+        desc: 'Every single step must be crystal clear with only one possible interpretation—a computer cannot "guess" what you mean.',
         good: 'Good: "Divide N by 2 and check if the remainder equals 0."',
-        bad: 'Bad: "Pick a pretty good number and make it smaller."'
+        bad: 'Bad: "Pick a pretty number that looks kind of big."'
       },
       {
-        title: '2. Finiteness — Must Eventually Stop',
-        desc: 'An algorithm cannot run forever. After a finite number of steps, it must reach a conclusion and halt.',
+        title: '2. Finiteness (Must Always Stop)',
+        desc: 'An algorithm cannot run forever. For any valid input, it must finish after a finite number of steps.',
         good: 'Good: "Check all divisors from 2 up to √N, then stop."',
-        bad: 'Bad: "Keep counting 1, 2, 3... until you find the largest integer."'
+        bad: 'Bad: "Keep counting upward forever until you find the largest integer."'
       },
       {
-        title: '3. Input & Output — Clear Boundaries',
-        desc: 'It accepts well-defined input values (zero or more) and produces at least one verifiable output result.',
-        good: 'Good: Input: List of student grades → Output: Sorted list from lowest to highest.',
-        bad: 'Bad: A program that reads data, does internal work, and never outputs anything.'
+        title: '3. Input & Output (Clear Boundaries)',
+        desc: 'Every algorithm takes zero or more well-defined inputs and produces at least one clear, verifiable output.',
+        good: 'Good: Input = "10110" → Process → Output = "Even".',
+        bad: 'Bad: A program that runs silently and never returns or displays a result.'
       },
       {
-        title: '4. Effectiveness — Mechanically Doable',
-        desc: 'Each step must be basic enough that a simple machine (or person with pencil and paper) can carry it out reliably.',
-        good: 'Good: Adding two numbers, comparing letters alphabetically, swapping items.',
-        bad: 'Bad: "Magically guess the user’s secret password in one step."'
+        title: '4. Effectiveness (Mechanically Doable)',
+        desc: 'Each step must be basic enough that a simple machine (or a human with pencil and paper) could execute it in finite time.',
+        good: 'Good: Adding two integers or comparing two letters.',
+        bad: 'Bad: "Instantly know if a random image is the most beautiful painting in history."'
       }
     ];
 
     function renderPillar(idx) {
-      const p = pillarsData[idx];
+      const p = pillars[idx];
       document.querySelectorAll('.pillar-btn').forEach((btn, i) => {
         if (i === idx) {
           btn.className = 'pillar-btn p-3 rounded-xl border text-left transition bg-indigo-50 dark:bg-indigo-500/15 border-indigo-500 text-indigo-700 dark:text-indigo-300';
@@ -699,10 +749,9 @@
           btn.className = 'pillar-btn p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-left transition';
         }
       });
-
       document.getElementById('pillar-detail').innerHTML = `
-        <h4 class="font-bold text-base text-slate-900 dark:text-white">${p.title}</h4>
-        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${p.desc}</p>
+        <div class="font-bold text-base text-slate-900 dark:text-white">${p.title}</div>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${p.desc}</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs font-mono">
           <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300">${p.good}</div>
           <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-300">${p.bad}</div>
@@ -716,8 +765,65 @@
     renderPillar(0);
 
     // -------------------------------------------------------------------------
-    // Section 2: Turing Machine Simulator
+    // Section 2: Turing Machine Interactive Explainer + Simulator
     // -------------------------------------------------------------------------
+    const tmExplainerData = [
+      {
+        term: 'Infinite Tape (Memory Storage)',
+        simple: 'A strip divided into squares (cells), where each cell holds one symbol (like 0, 1, or blank "_"). Unlike your phone with 128 GB of storage, this tape extends endlessly so memory limits never restrict what is theoretically solvable.',
+        analogy: 'Real-World: An endless roll of receipt paper with grid boxes drawn on it—you can always unroll more paper whenever you need extra scratch space.'
+      },
+      {
+        term: 'Read/Write Head (Pointer)',
+        simple: 'A mechanical scanner positioned over one cell at a time. At each step, it reads the current symbol, optionally overwrites it with a new symbol, and moves one cell Left or Right.',
+        analogy: 'Real-World : Your finger pointing at one letter on a page while holding a pencil and an eraser to change that single letter before sliding one space left or right.'
+      },
+      {
+        term: 'States & Finite Control (Current Mode)',
+        simple: 'A small set of internal modes (like SCAN, CHECK_LAST, or HALT) that tracks what the machine is currently doing. Even though the tape is infinite, the number of states is always finite.',
+        analogy: 'Real-World : Your mental mode while following a recipe—for example, "Mode 1: Looking for the last digit" vs. "Mode 2: Checking if it is zero".'
+      },
+      {
+        term: 'Transition Function δ (The Rulebook)',
+        simple: 'A lookup table of exact instructions: "If you are in State X and read Symbol Y, write Symbol Z, move Left/Right, and switch to State W." This rulebook IS the algorithm!',
+        analogy: 'Real-World : A board game instruction card: "If you land on a blue square while holding a red token, swap it for a green token and move 1 space forward."'
+      },
+      {
+        term: 'Halting vs. Infinite Looping',
+        simple: 'When the machine enters a designated HALT state, it stops and the symbols left on the tape are the final answer (Computable). If it never reaches HALT, it loops forever.',
+        analogy: 'Real-World : Reaching "Step 10: Serve dish" (Halting) versus a typo in a recipe that says "Repeat Step 2 forever" (Infinite Loop).'
+      }
+    ];
+
+    function renderTmExplainer(idx) {
+      const item = tmExplainerData[idx];
+      document.querySelectorAll('.tmexp-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = 'tmexp-btn p-2.5 rounded-xl border text-left transition bg-indigo-600 text-white border-indigo-600 shadow-sm ' + (i === 4 ? 'col-span-2 sm:col-span-1' : '');
+        } else {
+          btn.className = 'tmexp-btn p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 hover:border-indigo-400 text-left transition ' + (i === 4 ? 'col-span-2 sm:col-span-1' : '');
+        }
+      });
+
+      document.getElementById('tm-explainer-content').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-7 space-y-1.5">
+            <div class="text-xs font-mono uppercase tracking-wider text-indigo-500 font-bold">Technical Term Explained Simply</div>
+            <h4 class="text-base font-bold text-slate-900 dark:text-white">${item.term}</h4>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${item.simple}</p>
+          </div>
+          <div class="lg:col-span-5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs sm:text-sm text-amber-900 dark:text-amber-200 leading-relaxed">
+            ${item.analogy}
+          </div>
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.tmexp-btn').forEach(btn => {
+      btn.addEventListener('click', () => renderTmExplainer(Number(btn.dataset.tmexp)));
+    });
+    renderTmExplainer(0);
+
     let tmTape = [];
     let tmHead = 1;
     let tmState = 'START';
@@ -863,70 +969,109 @@
     initTuringMachine();
 
     // -------------------------------------------------------------------------
-    // Section 3: Decidable vs Undecidable Cards
+    // Section 3: Decidable vs Undecidable Cards (Hidden by default until clicked)
     // -------------------------------------------------------------------------
     const problemCards = [
       {
         title: 'Is Number N Prime?',
+        question: 'Given any positive integer N, can an algorithm always determine if it has no divisors other than 1 and itself?',
         type: 'Decidable',
         tagColor: 'emerald',
-        summary: 'Check divisors from 2 up to √N. Always finishes in finite steps with Yes or No.',
-        example: 'Input: 29 → No divisors in {2..5} → YES (Prime).'
+        summary: 'Check divisors from 2 up to $\\lfloor\\sqrt{N}\\rfloor$. Because $\\sqrt{N}$ is finite, it always finishes with Yes or No.',
+        example: 'Trace: Like checking a finite list of keys. Input 29 → test {2, 3, 4, 5} → none divide 29 → YES (Prime).'
       },
       {
         title: 'Balanced Parentheses',
+        question: 'Given a math or code expression like "(a+b)*(c+d)", can a program always tell if every "(" has a matching ")"?',
         type: 'Decidable',
         tagColor: 'emerald',
-        summary: 'Using a Stack, push "(" and pop on ")". Always terminates with a clear verdict.',
-        example: 'Input: "(a+b)*(c+d)" → Stack empty at end → YES.'
+        summary: 'Using a Stack, push "(" and pop on ")". Once the finite string ends, the stack gives a guaranteed Yes or No.',
+        example: 'Trace: Like stacking plates and unstacking one per customer. Empty stack at closing time → YES.'
       },
       {
         title: 'Graph Path Existence',
+        question: 'Given a road map of cities (nodes) and highways (edges), can a computer always tell if City A can reach City Z?',
         type: 'Decidable',
         tagColor: 'emerald',
-        summary: 'Breadth-First Search (BFS) explores reachable nodes without revisiting, always halting.',
-        example: 'Can Node A reach Node Z? → YES or NO.'
+        summary: 'Breadth-First Search (BFS) marks visited cities so it never loops in circles, always halting with Yes or No.',
+        example: 'Trace: Dropping breadcrumbs at every intersection so you never walk the same street twice.'
       },
       {
         title: 'The Halting Problem',
+        question: 'Given ANY arbitrary program and input, can a universal bug-checker always predict if it will stop or run forever?',
         type: 'Undecidable',
         tagColor: 'rose',
-        summary: 'Given ANY arbitrary program and input, will it eventually stop or loop forever? Proven impossible by Alan Turing.',
-        example: 'No universal bug-checker can detect every infinite loop.'
+        summary: 'Alan Turing proved no such universal algorithm can ever exist—asking it to analyze itself creates a logical paradox.',
+        example: 'Trace: Like a fortune teller who must predict "I will remain silent" — either answer contradicts itself!'
       },
       {
         title: 'Program Equivalence',
+        question: 'Given two arbitrary pieces of code written differently, can an algorithm always tell if they give identical outputs for ALL inputs?',
         type: 'Undecidable',
         tagColor: 'rose',
-        summary: 'Do two arbitrary programs produce the exact same output for ALL possible inputs?',
-        example: 'Solving this would solve the Halting Problem.'
+        summary: 'There are infinitely many possible inputs to test, and checking internal behavior reduces to the Halting Problem.',
+        example: 'Trace: Comparing two infinite books word-for-word—you can spot a difference, but can never finish proving they match forever.'
       },
       {
         title: 'Post Correspondence (PCP)',
+        question: 'Given a box of string dominoes (Top/Bottom), can an algorithm always decide if some chain makes Top == Bottom?',
         type: 'Undecidable',
         tagColor: 'rose',
-        summary: 'Can a set of string dominoes be arranged so top and bottom strings match identically?',
-        example: 'If no match exists, a search might never know when to stop.'
+        summary: 'You can reuse tiles infinitely many times. If no match exists, a search algorithm has no universal stopping point.',
+        example: 'Trace: Like trying to build a bridge where top bricks and bottom bricks align—without knowing how long the bridge would need to be.'
       }
     ];
 
+    function toggleProblemCard(cardEl) {
+      const badge = cardEl.querySelector('.verdict-badge');
+      const promptHint = cardEl.querySelector('.click-prompt');
+      const revealBox = cardEl.querySelector('.reveal-box');
+      const isHidden = revealBox.classList.contains('hidden');
+
+      if (isHidden) {
+        revealBox.classList.remove('hidden');
+        badge.classList.remove('hidden');
+        promptHint.classList.add('hidden');
+      } else {
+        revealBox.classList.add('hidden');
+        badge.classList.add('hidden');
+        promptHint.classList.remove('hidden');
+      }
+    }
+
     document.getElementById('decidable-cards').innerHTML = problemCards.map((c, idx) => `
-      <div onclick="this.querySelector('.reveal-box').classList.toggle('hidden')" class="cursor-pointer group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 p-5 shadow-sm transition flex flex-col justify-between">
+      <div onclick="toggleProblemCard(this)" class="problem-card cursor-pointer group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 p-5 shadow-sm transition flex flex-col justify-between">
         <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-mono text-slate-400">CASE #0${idx + 1}</span>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-${c.tagColor}-500/15 text-${c.tagColor}-600 dark:text-${c.tagColor}-400">
+            <span class="click-prompt px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:text-indigo-500 transition">
+              Click to reveal verdict
+            </span>
+            <span class="verdict-badge hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-${c.tagColor}-500/15 text-${c.tagColor}-600 dark:text-${c.tagColor}-400">
               ${c.type}
             </span>
           </div>
           <h3 class="font-bold text-base group-hover:text-indigo-500 transition">${c.title}</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${c.summary}</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${c.question}</p>
         </div>
-        <div class="reveal-box mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] font-mono text-indigo-600 dark:text-indigo-400">
-          ${c.example}
+        <div class="reveal-box hidden mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">${c.summary}</p>
+          <div class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 bg-indigo-500/5 p-2 rounded-lg">
+            ${c.example}
+          </div>
         </div>
       </div>
     `).join('');
+
+    let allCardsRevealed = false;
+    document.getElementById('toggle-all-cards-btn').addEventListener('click', () => {
+      allCardsRevealed = !allCardsRevealed;
+      document.querySelectorAll('.problem-card').forEach(cardEl => {
+        const isCurrentlyHidden = cardEl.querySelector('.reveal-box').classList.contains('hidden');
+        if (allCardsRevealed && isCurrentlyHidden) toggleProblemCard(cardEl);
+        if (!allCardsRevealed && !isCurrentlyHidden) toggleProblemCard(cardEl);
+      });
+    });
 
     // -------------------------------------------------------------------------
     // Section 4: Lab Switcher Tabs
@@ -962,7 +1107,7 @@
 
     let gcNodes = []; // { id, x (0..1), y (0..1), color (0..k) }
     let gcEdges = []; // [u, v]
-    let gcMode = 'color'; // 'color' | 'addNode' | 'addEdge'
+    let gcMode = 'color'; // 'color' | 'addNode' | 'addEdge' | 'removeNode' | 'removeEdge'
     let gcSelectedNode = null;
     let gcK = 3;
     let gcSolverTimer = null;
@@ -1108,7 +1253,7 @@
         const radius = 22;
         const fill = PALETTE[node.color]?.hex || PALETTE[0].hex;
 
-        // Selection halo for Edge mode
+        // Selection halo for Edge modes
         if (gcSelectedNode === idx) {
           gcCtx.beginPath();
           gcCtx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
@@ -1184,6 +1329,50 @@
           }
           drawGraphCanvas();
         }
+      } else if (gcMode === 'removeNode') {
+        if (hitIdx !== -1) {
+          // Remove all edges connected to this node
+          gcEdges = gcEdges.filter(([u, v]) => u !== hitIdx && v !== hitIdx);
+          
+          // Shift down the index of all nodes that came after the deleted node in edges
+          gcEdges = gcEdges.map(([u, v]) => [
+            u > hitIdx ? u - 1 : u,
+            v > hitIdx ? v - 1 : v
+          ]);
+          
+          // Delete node and update IDs
+          gcNodes.splice(hitIdx, 1);
+          gcNodes.forEach((n, i) => n.id = i);
+          
+          document.getElementById('gc-message').textContent = `Removed V${hitIdx} and its connections.`;
+          updatePalettePreview();
+          evaluateGraphColoring();
+          drawGraphCanvas();
+        }
+      } else if (gcMode === 'removeEdge') {
+        if (hitIdx !== -1) {
+          if (gcSelectedNode === null) {
+            gcSelectedNode = hitIdx;
+            document.getElementById('gc-message').textContent = `Selected V${hitIdx}. Now tap another vertex to remove the edge.`;
+          } else if (gcSelectedNode !== hitIdx) {
+            const originalLength = gcEdges.length;
+            
+            // Filter out the specific edge connecting the two clicked vertices
+            gcEdges = gcEdges.filter(([a, b]) => !((a === gcSelectedNode && b === hitIdx) || (a === hitIdx && b === gcSelectedNode)));
+            
+            if (gcEdges.length < originalLength) {
+              document.getElementById('gc-message').textContent = `Removed edge between V${gcSelectedNode} and V${hitIdx}.`;
+            } else {
+              document.getElementById('gc-message').textContent = `No edge existed between V${gcSelectedNode} and V${hitIdx}.`;
+            }
+            
+            gcSelectedNode = null;
+            evaluateGraphColoring();
+          } else {
+            gcSelectedNode = null; // Deselect if tapped twice
+          }
+          drawGraphCanvas();
+        }
       }
     });
 
@@ -1192,15 +1381,29 @@
       btn.addEventListener('click', () => {
         gcMode = btn.dataset.gmode;
         gcSelectedNode = null;
+        
+        // Reset all buttons to default state
         document.querySelectorAll('.gmode-btn').forEach(b => {
-          b.className = 'gmode-btn p-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800';
+          if (b.dataset.gmode === 'removeNode' || b.dataset.gmode === 'removeEdge') {
+             b.className = 'gmode-btn p-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:text-rose-500 hover:border-rose-300 transition';
+          } else {
+             b.className = 'gmode-btn p-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800';
+          }
         });
-        btn.className = 'gmode-btn p-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm';
+
+        // Set active state for clicked button
+        if (gcMode === 'removeNode' || gcMode === 'removeEdge') {
+          btn.className = 'gmode-btn p-2 rounded-xl text-xs font-semibold bg-rose-600 text-white shadow-sm';
+        } else {
+          btn.className = 'gmode-btn p-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm';
+        }
 
         const hints = {
           color: 'Click any vertex on the canvas to cycle its color.',
           addNode: 'Tap anywhere on empty canvas space to place a new vertex.',
-          addEdge: 'Tap one vertex, then tap a second vertex to connect them.'
+          addEdge: 'Tap one vertex, then tap a second vertex to connect them.',
+          removeNode: 'Tap any vertex to permanently delete it and its edges.',
+          removeEdge: 'Tap one vertex, then a second vertex to remove the edge between them.'
         };
         document.getElementById('gmode-hint').textContent = hints[gcMode];
         drawGraphCanvas();
@@ -1390,7 +1593,7 @@
     let pcpTiles = [];
     let pcpSequence = [];
 
-    function loadPcpPreset(preset) {
+    function loadPcpPreset(preset, silent = false) {
       pcpSequence = [];
       if (preset === 'solvable') {
         // Classic solvable PCP instance: [1, 2, 1, 3] -> Top: "ab" + "b" + "ab" + "aa" = "abbabaa", Bot: "a" + "bb" + "a" + "baa" = "abbabaa"
@@ -1399,13 +1602,13 @@
           { top: 'b',  bot: 'bb' },
           { top: 'aa', bot: 'baa' }
         ];
-        showToast('Hint: Try Domino #1, #2, #1, #3!', 'info');
+        if (!silent) showToast('Hint: Try Domino #1, #2, #1, #3!', 'info');
       } else {
         pcpTiles = [
           { top: 'ab', bot: 'aba' },
           { top: 'ba', bot: 'bab' }
         ];
-        showToast('Impossible set loaded: Every domino makes Bottom longer than Top!', 'warning');
+        if (!silent) showToast('Impossible set loaded: Every domino makes Bottom longer than Top!', 'warning');
       }
       renderPcp();
     }
@@ -1486,7 +1689,7 @@
       renderPcp();
     });
 
-    loadPcpPreset('solvable');
+    loadPcpPreset('solvable', true);
 
     // -------------------------------------------------------------------------
     // Section 5: Reductions Visualiser
@@ -1494,7 +1697,7 @@
     const reductionsContent = {
       'many-one': {
         badge: 'Many-One Reduction (A ≤ₘ B)',
-        analogy: 'Analogy: Translating a Spanish puzzle into an English puzzle with the exact same Yes/No answer.',
+        analogy: ': Translating a Spanish puzzle into an English puzzle with the exact same Yes/No answer.',
         probA: 'Problem A: Does Program P halt on input x? (Halting Problem — Undecidable)',
         transform: 'Translator f(P, x): Modifies P so right before halting, it prints "HELLO".',
         probB: 'Problem B: Does modified Program P\' ever print "HELLO"?',
@@ -1502,7 +1705,7 @@
       },
       'turing': {
         badge: 'Turing Reduction (A ≤ₜ B)',
-        analogy: 'Analogy: A student (Problem A) taking an exam who is allowed to ask a genius teacher (Oracle B) multiple Yes/No questions.',
+        analogy: ': A student (Problem A) taking an exam who is allowed to ask a genius teacher (Oracle B) multiple Yes/No questions.',
         probA: 'Problem A: Does Program P halt AND output a prime number?',
         transform: 'Algorithm with Oracle Calls: Queries Oracle B ("Does P halt?") multiple times as a subroutine.',
         probB: 'Oracle B: Hypothetical black-box solver for the Halting Problem.',
@@ -1510,7 +1713,7 @@
       },
       'poly': {
         badge: 'Polynomial-Time Reduction (A ≤ₚ B)',
-        analogy: 'Analogy: Quickly converting Puzzle A into Puzzle B in polynomial time to compare their speed/complexity.',
+        analogy: ': Quickly converting Puzzle A into Puzzle B in polynomial time to compare their speed/complexity.',
         probA: 'Problem A: 3-SAT Boolean Formula Satisfiability (Known NP-Complete)',
         transform: 'Fast Translator f(x): Builds a graph where clauses become triangles in polynomial time.',
         probB: 'Problem B: Clique Problem / Graph Coloring',
