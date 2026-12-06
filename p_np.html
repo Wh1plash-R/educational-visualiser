@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P vs NP: 3-SAT & Reductions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js and OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Tween.js for smooth animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #0f172a; font-family: 'Inter', sans-serif; }
+        #canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; display: flex; }
+        .interactive-ui { pointer-events: auto; }
+        .glass-panel { background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(12px); }
+        .btn { transition: all 0.2s; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(59, 130, 246, 0.5); }
+        .btn:active { transform: translateY(0); }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+    
+    <!-- KaTeX for math symbol rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body class="text-slate-200">
+
+    <!-- WebGL Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- UI Overlay -->
+    <div id="ui-layer" class="flex-col md:flex-row justify-end md:justify-start">
+        <!-- Sidebar -->
+        <div id="ui-panel" class="glass-panel w-full h-[55vh] md:h-full md:w-[450px] flex flex-col interactive-ui shadow-2xl rounded-t-3xl md:rounded-none border-t border-slate-600 md:border-t-0 md:border-r z-20 transition-all duration-300 overflow-hidden">
+            <!-- Header -->
+            <div class="p-4 md:p-6 border-b border-slate-700 shrink-0 flex justify-between items-center cursor-pointer hover:bg-slate-800/50 transition-colors" onclick="toggleMinimize()">
+                <div id="panel-title">
+                    <h1 class="text-2xl md:text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500 whitespace-nowrap">P vs NP</h1>
+                    <p class="text-xs md:text-sm text-slate-400 mt-1 whitespace-nowrap">Interactive Explainer & Visualizer</p>
+                </div>
+                <button class="text-slate-400 hover:text-white p-2 focus:outline-none shrink-0">
+                    <svg id="toggle-icon" class="w-6 h-6 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </button>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div id="tabs-area" class="flex border-b border-slate-700 text-sm font-semibold">
+                <button onclick="setMode('INTRO')" id="tab-INTRO" class="flex-1 py-3 text-center border-b-2 border-blue-500 text-blue-400 hover:bg-slate-800 transition">Intro</button>
+                <button onclick="setMode('GRAPH')" id="tab-GRAPH" class="flex-1 py-3 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">3-Color</button>
+                <button onclick="setMode('SAT')" id="tab-SAT" class="flex-1 py-3 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">3-SAT</button>
+                <button onclick="setMode('REDUCE')" id="tab-REDUCE" class="flex-1 py-3 text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">Reduction</button>
+            </div>
+
+            <!-- Content Area -->
+            <div class="flex-1 overflow-y-auto p-4 md:p-6" id="content-area">
+                <!-- Content injected via JS -->
+            </div>
+
+            <!-- Footer Controls -->
+            <div class="p-4 border-t border-slate-700 bg-slate-900/50 shrink-0" id="controls-area">
+                <!-- Controls injected via JS -->
+            </div>
+        </div>
+
+        <!-- Floating Tooltip/Status overlay -->
+        <div class="absolute inset-0 pointer-events-none z-10 overflow-hidden">
+            <div id="status-toast" class="absolute top-16 md:top-auto md:bottom-8 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-full shadow-lg border border-slate-600 opacity-0 transition-opacity duration-300 pointer-events-none">
+                Status Message
+            </div>
+        </div>
+
+        <!-- Dynamic Legend Overlay -->
+        <div id="legend-overlay" class="absolute top-20 md:top-6 right-4 md:right-6 bg-slate-900/90 backdrop-blur-md border border-slate-600 rounded-xl p-4 text-xs text-slate-300 pointer-events-auto shadow-2xl transition-opacity duration-300 opacity-0 hidden z-30">
+            <div class="flex justify-between items-center cursor-pointer border-b border-slate-700 pb-2 mb-3" onclick="toggleLegend()">
+                <h3 class="font-bold text-slate-400 uppercase tracking-wider">Visual Guide</h3>
+                <button class="text-slate-400 hover:text-white focus:outline-none ml-4 shrink-0">
+                    <svg id="legend-toggle-icon" class="w-4 h-4 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </button>
+            </div>
+            <div id="legend-content" class="space-y-2.5 transition-all duration-300">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA & STATE ---
+        let currentMode = 'INTRO';
+        let isMinimized = false;
+        let isLegendMinimized = false;
+        let scene, camera, renderer, controls;
+        let animationId;
+        let objects = []; // Keep track of 3D objects for cleanup
+        
+        // Colors for Graph
+        const C_RED = 0xff4444;
+        const C_GREEN = 0x44ff44;
+        const C_BLUE = 0x4444ff;
+        const C_UNCOLORED = 0x888888;
+        const colors = [C_RED, C_GREEN, C_BLUE];
+        
+        let graphData = { nodes: [], edges: [] };
+        let satData = { variables: [], clauses: [] };
+
+        // Raycaster for interactions
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        // Content configurations
+        const content = {
+            'INTRO': {
+                title: 'The Ultimate Question',
+                text: `
+                    <p class="mb-3"><strong>P vs NP</strong> is one of the most famous unsolved problems in computer science.</p>
+                    <div class="mb-4 space-y-3 text-slate-300">
+                        <div class="bg-blue-900/30 p-3 rounded border border-blue-800/50">
+                            <strong class="text-blue-400 block mb-1">P (Polynomial Time): Easy to Solve</strong>
+                            <p class="text-sm"><em>Analogy:</em> Finding a specific book in an alphabetized library. A computer can do this quickly.</p>
+                        </div>
+                        <div class="bg-purple-900/30 p-3 rounded border border-purple-800/50">
+                            <strong class="text-purple-400 block mb-1">NP (Nondeterministic Polynomial): Easy to Verify</strong>
+                            <p class="text-sm"><em>Analogy:</em> Solving a 10,000-piece jigsaw puzzle. It takes forever to solve, but if someone hands you a completed puzzle, you can instantly see if it's correct.</p>
+                        </div>
+                    </div>
+                    <p class="mb-4 text-sm">The question: <strong>Does \\( P = NP \\)?</strong> If checking a solution is easy, is finding the solution also fundamentally easy?</p>
+                `,
+                controls: `<button onclick="setMode('GRAPH')" class="btn w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-lg font-bold text-white shadow-lg">Explore a Problem: 3-Coloring →</button>`
+            },
+            'GRAPH': {
+                title: 'Graph 3-Coloring',
+                text: `
+                    <p class="mb-3">An NP-Complete problem: <strong>3-Coloring</strong>.</p>
+                    <p class="mb-3 text-sm bg-slate-800 p-3 rounded text-slate-300"><strong>Real-World Analogy:</strong> Assigning frequencies to cell towers (nodes). Towers close to each other (connected by lines) cannot share the same frequency (color) or they interfere.</p>
+                    <p class="mb-3"><strong>Goal:</strong> Color all spheres using only 3 colors (Red, Green, Blue) so no two connected spheres share the same color.</p>
+                    <ul class="list-disc pl-5 mb-2 text-sm text-slate-300">
+                        <li><strong>Click a node</strong> in 3D space to change its color.</li>
+                        <li><strong>Drag background</strong> to rotate the camera.</li>
+                    </ul>
+                `,
+                controls: `
+                    <div class="flex gap-2">
+                        <button onclick="generateRandomGraph()" class="btn flex-1 py-2 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold">New Graph</button>
+                        <button onclick="checkGraphColoring()" class="btn flex-1 py-2 bg-green-600 hover:bg-green-500 rounded text-sm font-semibold">Verify Answer</button>
+                    </div>
+                    <button onclick="setMode('SAT')" class="btn w-full mt-3 py-2 border border-blue-500 text-blue-400 hover:bg-blue-900/30 rounded text-sm font-semibold">Next: Meet 3-SAT →</button>
+                `
+            },
+            'SAT': {
+                title: 'Boolean Satisfiability (3-SAT)',
+                text: `
+                    <p class="mb-4">This is the "grandfather" of all NP-Complete problems: <strong>3-SAT</strong>.</p>
+                    <div class="mb-4 bg-slate-800 p-4 rounded text-slate-300 border-l-4 border-purple-500">
+                        <strong class="text-white block mb-2">Real-World Analogy: The Ultimate Wedding Seating Chart</strong>
+                        <p class="text-sm mb-2">Imagine planning a massive wedding with hundreds of demanding guests. Each group of guests gives you a strict rule (a <strong>Clause</strong>) with 3 conditions.</p>
+                        <p class="text-sm italic">"I will only be happy IF: Alice is at my table, OR Bob is NOT at my table, OR Charlie is at my table."</p>
+                        <p class="text-sm mt-2">Finding a seating arrangement that satisfies <em>every single guest's rule simultaneously</em> is a nightmare (this is the hard <strong>NP</strong> part). But if someone hands you a completed seating chart, you can instantly walk around and check if everyone is happy (the easy <strong>P</strong> part).</p>
+                    </div>
+                    <p class="mb-4">Variables can be <strong>True (Green)</strong> or <strong>False (Red)</strong>. A clause (bottom shape) is satisfied if <em>at least one</em> of its wires passes a True signal.</p>
+                    <ul class="list-disc pl-5 mb-4 text-sm text-slate-300">
+                        <li><strong>Click the top boxes</strong> to flip them between True/False.</li>
+                        <li><strong>Green Wires</strong> mean the condition is met. <strong>Red Wires</strong> mean it failed.</li>
+                        <li><em>Note: A small node on a wire means it's a "NOT" connection. It flips the variable's signal!</em></li>
+                    </ul>
+                `,
+                controls: `
+                    <div class="flex gap-2">
+                        <button onclick="generateRandomSAT()" class="btn flex-1 py-2 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold">New Formula</button>
+                        <button onclick="checkSAT()" class="btn flex-1 py-2 bg-purple-600 hover:bg-purple-500 rounded text-sm font-semibold">Check Satisfied</button>
+                    </div>
+                    <button onclick="setMode('REDUCE')" class="btn w-full mt-3 py-2 border border-purple-500 text-purple-400 hover:bg-purple-900/30 rounded text-sm font-semibold">Next: The Reduction →</button>
+                `
+            },
+            'REDUCE': {
+                title: 'The Magical Reduction',
+                text: `
+                    <p class="mb-3">How do we prove 3-Coloring is NP-Complete? We show that <strong>3-Coloring can be translated (reduced) into 3-SAT</strong>.</p>
+                    <p class="mb-3 text-sm bg-slate-800 p-3 rounded text-slate-300"><strong>Analogy:</strong> Translating a complex document from English to French. If you have a fast way to proofread (solve) the French version, you can quickly proofread the English one.</p>
+                    <p class="mb-4 text-sm">For every node (e.g., \\( N_1 \\)), we create 3 boolean variables: <br>
+                    <span class="text-red-400 font-mono">\\( N_{1,R} \\)</span>, <span class="text-green-400 font-mono">\\( N_{1,G} \\)</span>, <span class="text-blue-400 font-mono">\\( N_{1,B} \\)</span>.</p>
+                    <div class="space-y-2 text-xs font-mono bg-slate-900 p-3 rounded border border-slate-700">
+                        <p class="text-slate-300">// Rules mapped to Clauses:</p>
+                        <p>1. Must have a color: <br>\\( (N_{1,R} \\vee N_{1,G} \\vee N_{1,B}) \\)</p>
+                        <p>2. Only one color: <br>\\( (\\neg N_{1,R} \\vee \\neg N_{1,G}) \\)</p>
+                        <p>3. Neighbors (\\( N_1, N_2 \\)) can't share: <br>\\( (\\neg N_{1,R} \\vee \\neg N_{2,R}) \\)</p>
+                    </div>
+                    <p class="mt-4 text-sm text-slate-300">In the 3D view, watch a 3-node graph transform into a massive SAT formula automatically. If we solve SAT quickly, we solve 3-Coloring!</p>
+                `,
+                controls: `
+                    <button onclick="runReductionAnimation()" class="btn w-full py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 rounded-lg font-bold text-white shadow-lg mb-2">Simulate Reduction</button>
+                    <button onclick="setMode('INTRO')" class="btn w-full py-2 bg-slate-700 hover:bg-slate-600 rounded text-sm">Back to Start</button>
+                `
+            }
+        };
+
+        // --- INIT THREE.JS ---
+        function init() {
+            const container = document.getElementById('canvas-container');
+            
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0f172a);
+            scene.fog = new THREE.FogExp2(0x0f172a, 0.02);
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 5, 25);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+            scene.add(ambientLight);
+
+            const pointLight = new THREE.PointLight(0xffffff, 1);
+            pointLight.position.set(10, 20, 10);
+            scene.add(pointLight);
+            
+            const pointLight2 = new THREE.PointLight(0x8b5cf6, 0.8);
+            pointLight2.position.set(-10, -10, -10);
+            scene.add(pointLight2);
+
+            // Events
+            window.addEventListener('resize', onWindowResize);
+            container.addEventListener('pointerdown', onPointerDown);
+
+            // Start loop
+            animate();
+
+            // Load UI
+            setMode('INTRO');
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            
+            // Adjust camera if crossing breakpoints
+            let yOffset = getCameraOffset();
+            let xOffset = getCameraXOffset();
+            new TWEEN.Tween(camera.position).to({x: xOffset, y: 5 + yOffset}, 300).start();
+            new TWEEN.Tween(controls.target).to({x: xOffset, y: yOffset}, 300).start();
+        }
+
+        function clearScene() {
+            objects.forEach(obj => {
+                scene.remove(obj);
+                if(obj.geometry) obj.geometry.dispose();
+                if(obj.material) {
+                    if(Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+                    else obj.material.dispose();
+                }
+            });
+            objects = [];
+            graphData = { nodes: [], edges: [] };
+            satData = { variables: [], clauses: [], lines: [] };
+        }
+
+        // --- UI LOGIC ---
+        function toggleMinimize() {
+            isMinimized = !isMinimized;
+            const panel = document.getElementById('ui-panel');
+            const icon = document.getElementById('toggle-icon');
+            const tabs = document.getElementById('tabs-area');
+            const content = document.getElementById('content-area');
+            const controlsDiv = document.getElementById('controls-area');
+            const title = document.getElementById('panel-title');
+
+            if (isMinimized) {
+                panel.classList.remove('h-[55vh]', 'md:h-full', 'md:w-[450px]');
+                panel.classList.add('h-auto', 'md:w-[80px]');
+                title.style.display = 'none';
+                icon.classList.add('rotate-180');
+                tabs.style.display = 'none';
+                content.style.display = 'none';
+                controlsDiv.style.display = 'none';
+            } else {
+                panel.classList.add('h-[55vh]', 'md:h-full', 'md:w-[450px]');
+                panel.classList.remove('h-auto', 'md:w-[80px]');
+                title.style.display = 'block';
+                icon.classList.remove('rotate-180');
+                tabs.style.display = 'flex';
+                content.style.display = 'block';
+                controlsDiv.style.display = 'block';
+            }
+
+            // Adjust camera framing smoothly to center the graph in the new space
+            let yOffset = getCameraOffset();
+            let xOffset = getCameraXOffset();
+            new TWEEN.Tween(camera.position).to({x: xOffset, y: 5 + yOffset}, 500).easing(TWEEN.Easing.Quadratic.Out).start();
+            new TWEEN.Tween(controls.target).to({x: xOffset, y: yOffset}, 500).easing(TWEEN.Easing.Quadratic.Out).start();
+        }
+        
+        function toggleLegend() {
+            isLegendMinimized = !isLegendMinimized;
+            const content = document.getElementById('legend-content');
+            const icon = document.getElementById('legend-toggle-icon');
+            
+            if (isLegendMinimized) {
+                content.style.display = 'none';
+                icon.classList.add('rotate-180');
+            } else {
+                content.style.display = 'block';
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        function getCameraOffset() {
+            return (window.innerWidth < 768 && !isMinimized) ? -5 : 0; // Negative shifts target down, thus graph moves up
+        }
+        
+        function getCameraXOffset() {
+            return (window.innerWidth >= 768 && !isMinimized) ? 5 : 0; // Shift target to the right to avoid the desktop sidebar
+        }
+        
+        function getCameraZ() {
+            return window.innerWidth < 768 ? 40 : 25; // Zoom out on mobile
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            
+            // Update Tabs UI
+            ['INTRO', 'GRAPH', 'SAT', 'REDUCE'].forEach(m => {
+                const tab = document.getElementById(`tab-${m}`);
+                if (m === mode) {
+                    tab.classList.remove('border-transparent', 'text-slate-400');
+                    tab.classList.add('border-blue-500', 'text-blue-400');
+                } else {
+                    tab.classList.add('border-transparent', 'text-slate-400');
+                    tab.classList.remove('border-blue-500', 'text-blue-400');
+                }
+            });
+
+            // Update Content
+            document.getElementById('content-area').innerHTML = `
+                <h2 class="text-2xl font-bold mb-4">${content[mode].title}</h2>
+                <div class="text-base leading-relaxed text-slate-200">${content[mode].text}</div>
+            `;
+            document.getElementById('controls-area').innerHTML = content[mode].controls;
+
+            // Render KaTeX for math symbols
+            if (window.renderMathInElement) {
+                renderMathInElement(document.getElementById('content-area'), {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '\\(', right: '\\)', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+
+            // Update Legend UI
+            const legendMap = {
+                'INTRO': null,
+                'GRAPH': `
+                    <div class="flex items-center gap-3"><span class="w-4 h-4 rounded-full bg-gray-500 shadow-inner"></span> <span>Uncolored Node</span></div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-full bg-red-500 shadow-inner"></span>
+                        <span class="w-4 h-4 rounded-full bg-green-500 shadow-inner"></span>
+                        <span class="w-4 h-4 rounded-full bg-blue-500 shadow-inner mr-1.5"></span>
+                        <span>Colored Nodes</span>
+                    </div>
+                    <div class="flex items-center gap-3"><span class="w-4 h-0.5 bg-slate-500"></span> <span>Interference Edge</span></div>
+                `,
+                'SAT': `
+                    <div class="flex items-center gap-3"><span class="w-4 h-4 bg-green-500 rounded-sm shadow-inner"></span> <span>Variable: True</span></div>
+                    <div class="flex items-center gap-3"><span class="w-4 h-4 bg-red-500 rounded-sm shadow-inner"></span> <span>Variable: False</span></div>
+                    <div class="flex items-center gap-3"><span class="w-4 h-4 border border-slate-400 transform rotate-45"></span> <span>Clause (Requirement)</span></div>
+                    <div class="flex items-center gap-3"><span class="w-4 h-0.5 bg-green-500 shadow-[0_0_8px_#44ff44]"></span> <span>True Signal Passing</span></div>
+                    <div class="flex items-center gap-3"><span class="w-4 h-0.5 bg-red-500 opacity-40"></span> <span>False Signal Passing</span></div>
+                    <div class="flex items-center gap-3"><span class="w-2.5 h-2.5 rounded-full bg-white ml-0.5 mr-1"></span> <span>NOT Gate (Flips logic)</span></div>
+                `,
+                'REDUCE': `
+                    <div class="flex items-center gap-3"><span class="w-4 h-4 rounded-full bg-gray-500 shadow-inner"></span> <span>Original Graph Node</span></div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-4 h-4 bg-red-500 rounded-sm shadow-inner"></span>
+                        <span class="w-4 h-4 bg-green-500 rounded-sm shadow-inner"></span>
+                        <span class="w-4 h-4 bg-blue-500 rounded-sm shadow-inner mr-1.5"></span>
+                        <span>New SAT Variables</span>
+                    </div>
+                    <div class="flex items-center gap-3"><span class="w-4 h-4 border border-slate-400"></span> <span>Generated Clauses</span></div>
+                `
+            };
+            
+            const legendOverlay = document.getElementById('legend-overlay');
+            const legendContent = document.getElementById('legend-content');
+            
+            if (legendMap[mode]) {
+                legendContent.innerHTML = legendMap[mode];
+                legendOverlay.classList.remove('hidden');
+                setTimeout(() => legendOverlay.classList.remove('opacity-0'), 50);
+                
+                // If legend was previously collapsed, keep its state hidden when switching pages
+                if (isLegendMinimized) {
+                    legendContent.style.display = 'none';
+                }
+            } else {
+                legendOverlay.classList.add('opacity-0');
+                setTimeout(() => legendOverlay.classList.add('hidden'), 300);
+            }
+
+            // Update Scene
+            clearScene();
+            
+            // Adjust camera for mobile/desktop UI overlap
+            let yOffset = getCameraOffset();
+            let xOffset = getCameraXOffset();
+            let zDist = getCameraZ();
+            camera.position.set(xOffset, 5 + yOffset, zDist);
+            controls.target.set(xOffset, yOffset, 0);
+
+            if (mode === 'INTRO') {
+                createIntroScene();
+            } else if (mode === 'GRAPH') {
+                generateRandomGraph();
+            } else if (mode === 'SAT') {
+                generateRandomSAT();
+            } else if (mode === 'REDUCE') {
+                setupReductionScene();
+            }
+        }
+
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById('status-toast');
+            toast.textContent = message;
+            toast.className = `absolute bottom-8 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-full shadow-lg border opacity-100 transition-opacity duration-300 pointer-events-none ${isSuccess ? 'bg-green-900 border-green-500 text-green-100' : 'bg-red-900 border-red-500 text-red-100'}`;
+            
+            setTimeout(() => {
+                toast.classList.replace('opacity-100', 'opacity-0');
+            }, 3000);
+        }
+
+        // --- INTERACTION LOGIC (RAYCASTING) ---
+        function onPointerDown(event) {
+            // Calculate mouse position in normalized device coordinates
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+
+            // Find intersections
+            const intersects = raycaster.intersectObjects(scene.children);
+
+            if (intersects.length > 0) {
+                const object = intersects[0].object;
+                
+                if (currentMode === 'GRAPH' && object.userData.isNode) {
+                    // Cycle color
+                    let node = object.userData.nodeRef;
+                    node.colorIndex = (node.colorIndex + 1) % 4; // 0: uncolored, 1,2,3 colors
+                    
+                    let col = C_UNCOLORED;
+                    if(node.colorIndex > 0) col = colors[node.colorIndex - 1];
+                    
+                    object.material.color.setHex(col);
+                    object.material.emissive.setHex(col);
+                    object.material.emissiveIntensity = node.colorIndex > 0 ? 0.5 : 0;
+                }
+                else if (currentMode === 'SAT' && object.userData.isVariable) {
+                    // Toggle Variable Truth
+                    let v = object.userData.varRef;
+                    v.value = !v.value;
+                    updateSATVisuals();
+                }
+            }
+        }
+
+        // --- SCENE GENERATORS ---
+
+        // 1. Intro Scene (Abstract P vs NP shapes)
+        function createIntroScene() {
+            const geo = new THREE.IcosahedronGeometry(4, 1);
+            const matP = new THREE.MeshStandardMaterial({ color: 0x3b82f6, wireframe: true });
+            const pShape = new THREE.Mesh(geo, matP);
+            pShape.position.set(-6, 0, 0);
+            scene.add(pShape);
+            objects.push(pShape);
+
+            const matNP = new THREE.MeshStandardMaterial({ color: 0xa855f7, wireframe: true, emissive: 0xa855f7, emissiveIntensity: 0.2 });
+            const npShape = new THREE.Mesh(new THREE.TorusKnotGeometry(3, 1, 100, 16), matNP);
+            npShape.position.set(6, 0, 0);
+            scene.add(npShape);
+            objects.push(npShape);
+
+            // Simple animation in the render loop for these objects
+            pShape.userData.animate = () => { pShape.rotation.y += 0.005; pShape.rotation.x += 0.005; };
+            npShape.userData.animate = () => { npShape.rotation.y -= 0.005; npShape.rotation.z += 0.005; };
+        }
+
+        // 2. Graph 3-Coloring Scene
+        function generateRandomGraph() {
+            clearScene();
+            
+            const numNodes = 7;
+            const nodeGeo = new THREE.SphereGeometry(1, 32, 32);
+            const edgeGeo = new THREE.CylinderGeometry(0.1, 0.1, 1, 8);
+            const edgeMat = new THREE.MeshBasicMaterial({ color: 0x475569 });
+
+            // Generate Nodes
+            for(let i=0; i<numNodes; i++) {
+                // Random position on a sphere
+                const phi = Math.acos( -1 + ( 2 * i ) / numNodes );
+                const theta = Math.sqrt( numNodes * Math.PI ) * phi;
+                const r = 8;
+                
+                const nodeData = {
+                    id: i,
+                    colorIndex: 0, // 0 = uncolored
+                    pos: new THREE.Vector3(
+                        r * Math.cos(theta) * Math.sin(phi),
+                        r * Math.sin(theta) * Math.sin(phi),
+                        r * Math.cos(phi)
+                    )
+                };
+                graphData.nodes.push(nodeData);
+
+                const mat = new THREE.MeshStandardMaterial({ 
+                    color: C_UNCOLORED, 
+                    roughness: 0.2, 
+                    metalness: 0.8
+                });
+                const mesh = new THREE.Mesh(nodeGeo, mat);
+                mesh.position.copy(nodeData.pos);
+                mesh.userData = { isNode: true, nodeRef: nodeData };
+                
+                scene.add(mesh);
+                objects.push(mesh);
+            }
+
+            // Generate Random Edges
+            for(let i=0; i<numNodes; i++) {
+                // Connect to 2 random other nodes to ensure graph isn't too sparse or dense
+                for(let j=0; j<2; j++) {
+                    let target = Math.floor(Math.random() * numNodes);
+                    if(target !== i) {
+                        // Check if edge exists
+                        let exists = graphData.edges.some(e => (e.source===i && e.target===target) || (e.source===target && e.target===i));
+                        if(!exists) {
+                            graphData.edges.push({ source: i, target: target });
+                        }
+                    }
+                }
+            }
+
+            // Draw Edges
+            graphData.edges.forEach(edge => {
+                const p1 = graphData.nodes[edge.source].pos;
+                const p2 = graphData.nodes[edge.target].pos;
+                
+                const distance = p1.distanceTo(p2);
+                const mesh = new THREE.Mesh(edgeGeo, edgeMat);
+                
+                mesh.position.copy(p1).lerp(p2, 0.5);
+                mesh.scale.y = distance;
+                mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+                
+                scene.add(mesh);
+                objects.push(mesh);
+            });
+        }
+
+        function checkGraphColoring() {
+            if(currentMode !== 'GRAPH') return;
+
+            // 1. Check if all colored
+            let allColored = graphData.nodes.every(n => n.colorIndex > 0);
+            if(!allColored) {
+                showToast("Not solved: Some nodes are uncolored!", false);
+                return;
+            }
+
+            // 2. Check edges
+            let valid = true;
+            for(let edge of graphData.edges) {
+                let c1 = graphData.nodes[edge.source].colorIndex;
+                let c2 = graphData.nodes[edge.target].colorIndex;
+                if(c1 === c2) {
+                    valid = false;
+                    break;
+                }
+            }
+
+            if(valid) {
+                showToast("Valid 3-Coloring! (Answer Verified)", true);
+            } else {
+                showToast("Invalid: Connected nodes share the same color.", false);
+            }
+        }
+
+        // 3. 3-SAT Scene
+        function generateRandomSAT() {
+            clearScene();
+            satData = { variables: [], clauses: [], lines: [], meshes: [] };
+
+            const numVars = 5;
+            const numClauses = 6;
+            
+            // Variables (Top row)
+            const varGeo = new THREE.BoxGeometry(2, 2, 2);
+            for(let i=0; i<numVars; i++) {
+                const varData = { id: i, name: `X${i}`, value: false }; // false = Red, true = Green
+                satData.variables.push(varData);
+
+                const mat = new THREE.MeshStandardMaterial({ color: 0xff4444, emissive: 0xff4444, emissiveIntensity: 0.5 });
+                const mesh = new THREE.Mesh(varGeo, mat);
+                mesh.position.set((i - numVars/2 + 0.5) * 4, 8, 0);
+                mesh.userData = { isVariable: true, varRef: varData };
+                
+                scene.add(mesh);
+                objects.push(mesh);
+                satData.meshes.push(mesh); // Keep reference
+            }
+
+            // Clauses (Bottom row)
+            const clauseGeo = new THREE.OctahedronGeometry(1.5, 0);
+            for(let i=0; i<numClauses; i++) {
+                // Pick 3 random variables and a negation flag
+                let lits = [];
+                while(lits.length < 3) {
+                    let v = Math.floor(Math.random() * numVars);
+                    if(!lits.find(l => l.varId === v)) {
+                        lits.push({ varId: v, negated: Math.random() > 0.5 });
+                    }
+                }
+                
+                const clauseData = { id: i, literals: lits, isSatisfied: false };
+                satData.clauses.push(clauseData);
+
+                const mat = new THREE.MeshStandardMaterial({ color: 0x444444, wireframe: true });
+                const mesh = new THREE.Mesh(clauseGeo, mat);
+                mesh.position.set((i - numClauses/2 + 0.5) * 5, -5, 0);
+                mesh.userData = { isClause: true, clauseRef: clauseData };
+                
+                scene.add(mesh);
+                objects.push(mesh);
+                satData.meshes.push(mesh);
+
+                // Draw lines connecting Variables to Clauses
+                lits.forEach(lit => {
+                    const material = new THREE.LineBasicMaterial({ transparent: true, linewidth: 2 });
+                    const points = [];
+                    points.push(satData.meshes[lit.varId].position);
+                    points.push(mesh.position);
+                    
+                    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                    const line = new THREE.Line(geometry, material);
+                    
+                    scene.add(line);
+                    objects.push(line);
+
+                    // Add a visual marker for "NOT" connections
+                    let notGate = null;
+                    if (lit.negated) {
+                        const notGeo = new THREE.SphereGeometry(0.3, 16, 16);
+                        const notMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                        notGate = new THREE.Mesh(notGeo, notMat);
+                        notGate.position.copy(points[0]).lerp(points[1], 0.5); // Place halfway down the line
+                        scene.add(notGate);
+                        objects.push(notGate);
+                    }
+                    
+                    satData.lines.push({ line, clauseId: i, lit, notGate });
+                });
+            }
+            
+            updateSATVisuals();
+        }
+
+        function updateSATVisuals() {
+            if(currentMode !== 'SAT') return;
+
+            // Update Variable colors
+            satData.variables.forEach((v, index) => {
+                const mesh = satData.meshes[index];
+                if(v.value) {
+                    mesh.material.color.setHex(0x44ff44);
+                    mesh.material.emissive.setHex(0x44ff44);
+                } else {
+                    mesh.material.color.setHex(0xff4444);
+                    mesh.material.emissive.setHex(0xff4444);
+                }
+            });
+
+            // Check clauses
+            satData.clauses.forEach((c, index) => {
+                let satisfied = false;
+                c.literals.forEach(lit => {
+                    let varVal = satData.variables[lit.varId].value;
+                    if(lit.negated ? !varVal : varVal) satisfied = true;
+                });
+                c.isSatisfied = satisfied;
+
+                const mesh = satData.meshes[satData.variables.length + index];
+                if(satisfied) {
+                    mesh.material.color.setHex(0xaaaa55);
+                    mesh.material.wireframe = false;
+                    mesh.material.emissive.setHex(0xffff00);
+                    mesh.material.emissiveIntensity = 0.8;
+                } else {
+                    mesh.material.color.setHex(0x444444);
+                    mesh.material.wireframe = true;
+                    mesh.material.emissiveIntensity = 0;
+                }
+            });
+
+            // Update lines dynamically based on the signal they are passing
+            satData.lines.forEach(l => {
+                let varVal = satData.variables[l.lit.varId].value;
+                let active = l.lit.negated ? !varVal : varVal;
+                
+                // Green if passing TRUE to the clause, Red if passing FALSE
+                let wireColor = active ? 0x44ff44 : 0xff4444;
+                
+                l.line.material.color.setHex(wireColor);
+                l.line.material.opacity = active ? 1.0 : 0.15;
+                
+                if (l.notGate) {
+                    l.notGate.material.color.setHex(wireColor);
+                }
+            });
+        }
+
+        function checkSAT() {
+            if(currentMode !== 'SAT') return;
+            let allSat = satData.clauses.every(c => c.isSatisfied);
+            if(allSat) {
+                showToast("All clauses satisfied! NP Verified!", true);
+            } else {
+                showToast("Formula not satisfied. Red triangle means false clause.", false);
+            }
+        }
+
+        // 4. Reduction Scene (Graph -> SAT visualizer)
+        let reductionState = 0;
+        function setupReductionScene() {
+            clearScene();
+            reductionState = 0;
+            
+            let yOffset = getCameraOffset();
+            camera.position.set(0, yOffset, 30);
+            controls.target.set(0, yOffset, 0);
+            
+            // Build a simple 3-node graph (Triangle) on the left
+            const nodeGeo = new THREE.SphereGeometry(1, 32, 32);
+            const n1 = new THREE.Mesh(nodeGeo, new THREE.MeshStandardMaterial({color: 0x888888})); n1.position.set(-10, 5, 0);
+            const n2 = new THREE.Mesh(nodeGeo, new THREE.MeshStandardMaterial({color: 0x888888})); n2.position.set(-13, -2, 0);
+            const n3 = new THREE.Mesh(nodeGeo, new THREE.MeshStandardMaterial({color: 0x888888})); n3.position.set(-7, -2, 0);
+            
+            scene.add(n1, n2, n3);
+            objects.push(n1, n2, n3);
+            
+            // Edges
+            const edgeMat = new THREE.LineBasicMaterial({color: 0xffffff});
+            const geo1 = new THREE.BufferGeometry().setFromPoints([n1.position, n2.position]);
+            const geo2 = new THREE.BufferGeometry().setFromPoints([n2.position, n3.position]);
+            const geo3 = new THREE.BufferGeometry().setFromPoints([n3.position, n1.position]);
+            
+            const l1 = new THREE.Line(geo1, edgeMat);
+            const l2 = new THREE.Line(geo2, edgeMat);
+            const l3 = new THREE.Line(geo3, edgeMat);
+            
+            scene.add(l1, l2, l3);
+            objects.push(l1, l2, l3);
+
+            // Text Sprite Helper (simulated with basic geometry representing SAT structure on the right)
+            // Just placeholder grid for SAT variables to appear
+        }
+
+        function runReductionAnimation() {
+            if(reductionState > 0) return; // Prevent multiple runs
+            reductionState = 1;
+            
+            showToast("Translating nodes to variables...", true);
+
+            // Step 1: Nodes explode into 3 variables (R, G, B) each
+            const varGeo = new THREE.BoxGeometry(0.8, 0.8, 0.8);
+            
+            // Function to create variables
+            const createVars = (basePos, index) => {
+                const r = new THREE.Mesh(varGeo, new THREE.MeshStandardMaterial({color: 0xff0000}));
+                const g = new THREE.Mesh(varGeo, new THREE.MeshStandardMaterial({color: 0x00ff00}));
+                const b = new THREE.Mesh(varGeo, new THREE.MeshStandardMaterial({color: 0x0000ff}));
+                
+                r.position.copy(basePos); g.position.copy(basePos); b.position.copy(basePos);
+                scene.add(r, g, b);
+                objects.push(r, g, b);
+
+                // Animate to right side
+                let targetX = 2 + (index * 4);
+                new TWEEN.Tween(r.position).to({x: targetX, y: 8}, 2000).easing(TWEEN.Easing.Cubic.Out).start();
+                new TWEEN.Tween(g.position).to({x: targetX+1, y: 8}, 2000).easing(TWEEN.Easing.Cubic.Out).start();
+                new TWEEN.Tween(b.position).to({x: targetX+2, y: 8}, 2000).easing(TWEEN.Easing.Cubic.Out).start();
+                
+                return [r,g,b];
+            };
+
+            const v1 = createVars(new THREE.Vector3(-10, 5, 0), 0);
+            const v2 = createVars(new THREE.Vector3(-13, -2, 0), 1);
+            const v3 = createVars(new THREE.Vector3(-7, -2, 0), 2);
+
+            // Step 2: Clauses appear
+            setTimeout(() => {
+                showToast("Generating clauses based on rules...", true);
+                
+                // Add clause triangles below
+                const clauseGeo = new THREE.TetrahedronGeometry(1);
+                const mat = new THREE.MeshStandardMaterial({color: 0x888888, wireframe: true});
+                
+                for(let i=0; i<12; i++) { // Rough visual representation
+                    let c = new THREE.Mesh(clauseGeo, mat);
+                    c.position.set(2 + (i%4)*3, -5 - Math.floor(i/4)*3, 0);
+                    c.scale.set(0.1, 0.1, 0.1);
+                    scene.add(c);
+                    objects.push(c);
+                    
+                    new TWEEN.Tween(c.scale).to({x:1, y:1, z:1}, 1000).delay(i*100).easing(TWEEN.Easing.Back.Out).start();
+                    
+                    // Draw random faint connection lines
+                    setTimeout(() => {
+                        let lMat = new THREE.LineBasicMaterial({color: 0xaaaaaa, transparent: true, opacity: 0.2});
+                        let lGeo = new THREE.BufferGeometry().setFromPoints([
+                            new THREE.Vector3(2 + (i%3)*4 + Math.random(), 8, 0), // from random var
+                            c.position
+                        ]);
+                        let l = new THREE.Line(lGeo, lMat);
+                        scene.add(l);
+                        objects.push(l);
+                    }, 1000 + i*100);
+                }
+            }, 2500);
+            
+            setTimeout(() => {
+                showToast("Reduction Complete! Graph problem is now a SAT formula.", true);
+                reductionState = 0; // allow reset
+            }, 6000);
+        }
+
+        // --- RENDER LOOP ---
+        function animate(time) {
+            requestAnimationFrame(animate);
+            TWEEN.update(time);
+            
+            // Execute any custom object animations (used in Intro)
+            objects.forEach(obj => {
+                if(obj.userData.animate) obj.userData.animate();
+            });
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // Initialize on load
+        window.onload = init;
+
+    </script>
+</body>
+</html>
