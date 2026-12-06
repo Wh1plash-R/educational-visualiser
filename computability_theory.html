@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computability Lab — Interactive Theory Visualiser</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX for crisp LaTeX math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar and subtle visual polish */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+
+    .tape-cell-active {
+      transform: translateY(-4px) scale(1.06);
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.45);
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.12); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .animate-ring::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: inherit;
+      border: 2px solid currentColor;
+      animation: pulse-ring 2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/80 dark:bg-slate-950/80 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-mono font-bold shadow-lg shadow-indigo-500/25">
+          λ
+        </div>
+        <div>
+          <span class="font-bold text-base sm:text-lg tracking-tight block leading-none">Computability<span class="text-indigo-500">Lab</span></span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">Interactive Theory Explorer</span>
+        </div>
+      </div>
+
+      <!-- Desktop Section Links -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200/60 dark:border-slate-800">
+        <a href="#intro" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 transition">1. Basics</a>
+        <a href="#turing" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 transition">2. Turing Machine</a>
+        <a href="#decidability" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 transition">3. Decidable vs Not</a>
+        <a href="#visualisers" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-800 shadow-sm transition">4. Problem Lab</a>
+        <a href="#reductions" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 transition">5. Reductions</a>
+      </nav>
+
+      <!-- Theme Toggle -->
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" aria-label="Toggle color theme" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-500/50 transition">
+          <svg id="sun-icon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="moon-icon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-20">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: GENTLE INTRODUCTION TO COMPUTABILITY                       -->
+    <!-- ===================================================================== -->
+    <section id="intro" class="scroll-mt-24 space-y-10">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-slate-900 p-6 sm:p-10 lg:p-12 text-white shadow-2xl shadow-indigo-500/10">
+        <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-white/10 blur-3xl pointer-events-none"></div>
+        <div class="relative max-w-3xl space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold tracking-wide uppercase">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Beginner's Guide to Computer Science Theory
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+            What can a computer <span class="underline decoration-indigo-300/70 decoration-4 underline-offset-4">actually</span> solve?
+          </h1>
+          <p class="text-base sm:text-lg text-indigo-100 leading-relaxed">
+            Imagine you are writing a cooking recipe for a robot that takes everything literally. <strong>Computability</strong> simply asks:
+            <span class="bg-white/15 px-2 py-0.5 rounded-lg font-medium text-white">“Does a step-by-step recipe exist that will ALWAYS give the right answer and eventually finish?”</span>
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <a href="#visualisers" class="px-5 py-3 rounded-xl bg-white text-indigo-700 font-semibold text-sm shadow-lg hover:bg-indigo-50 transition">
+              Jump to Interactive Lab →
+            </a>
+            <a href="#turing" class="px-5 py-3 rounded-xl bg-indigo-950/50 border border-white/20 text-white font-medium text-sm hover:bg-indigo-950/70 transition">
+              Test a Turing Machine
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Distinction Callout: Solvability vs Speed -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between">
+          <div class="space-y-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-indigo-500 font-semibold">Crucial Mindset Shift</span>
+            <h2 class="text-xl font-bold">Can it be solved? vs. How fast?</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Before programmers worry about making code fast (<em>Complexity</em>), computer scientists ask if a solution is even possible in principle (<em>Computability</em>)—even if you had infinite time and memory!
+            </p>
+          </div>
+          <div class="mt-6 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300">
+            <strong>Rule of Thumb:</strong> If a problem is <em>non-computable</em>, buying a faster supercomputer won't help—no algorithm can ever exist for all inputs.
+          </div>
+        </div>
+
+        <!-- 4 Key Properties of an Algorithm (Interactive Cards) -->
+        <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-bold">The 4 Rules of a Valid Algorithm</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Click each rule below to inspect a everyday example.</p>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">4 / 4 Required</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="pillar-tabs">
+            <button data-pillar="0" class="pillar-btn p-3 rounded-xl border text-left transition bg-indigo-50 dark:bg-indigo-500/15 border-indigo-500 text-indigo-700 dark:text-indigo-300">
+              <div class="text-xs font-mono opacity-75">01</div>
+              <div class="font-bold text-sm mt-0.5">Definiteness</div>
+            </button>
+            <button data-pillar="1" class="pillar-btn p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-left transition">
+              <div class="text-xs font-mono opacity-75">02</div>
+              <div class="font-bold text-sm mt-0.5">Finiteness</div>
+            </button>
+            <button data-pillar="2" class="pillar-btn p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-left transition">
+              <div class="text-xs font-mono opacity-75">03</div>
+              <div class="font-bold text-sm mt-0.5">Input & Output</div>
+            </button>
+            <button data-pillar="3" class="pillar-btn p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-left transition">
+              <div class="text-xs font-mono opacity-75">04</div>
+              <div class="font-bold text-sm mt-0.5">Effectiveness</div>
+            </button>
+          </div>
+
+          <div id="pillar-detail" class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800/80 space-y-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: THE TURING MACHINE SIMULATOR                               -->
+    <!-- ===================================================================== -->
+    <section id="turing" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-indigo-500 font-semibold">1936 • Alan Turing's Blueprint</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">The Turing Machine Model</h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl mt-1">
+            Any problem a modern laptop or AI supercomputer can solve can also be solved by this simple imaginary tape machine. Watch it read, write, move, and either <strong>Halt</strong> or <strong>Loop Forever</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-6">
+        <!-- Controls Header -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="tm-program" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Select Program:</label>
+            <select id="tm-program" class="rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="even">1. Even or Odd Binary Checker (Computable & Halts)</option>
+              <option value="invert">2. Bit Flipper / NOT Gate (Computable & Halts)</option>
+              <option value="infinite">3. Infinite Loop Trap (Never Halts!)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="tm-custom-input" type="text" maxlength="10" value="10110" placeholder="e.g. 10110" class="w-28 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-mono text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="tm-load-btn" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold transition">Load Tape</button>
+            <button id="tm-step-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition">Step →</button>
+            <button id="tm-run-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition">Auto Run</button>
+            <button id="tm-reset-btn" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">Reset</button>
+          </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+            <div class="text-[11px] uppercase text-slate-500 font-semibold">Current State</div>
+            <div id="tm-state-display" class="font-mono text-base sm:text-lg font-bold text-indigo-500 mt-0.5">START</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+            <div class="text-[11px] uppercase text-slate-500 font-semibold">Steps Executed</div>
+            <div id="tm-steps-display" class="font-mono text-base sm:text-lg font-bold mt-0.5">0</div>
+          </div>
+          <div class="col-span-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800">
+            <div class="text-[11px] uppercase text-slate-500 font-semibold">Machine Action & Result</div>
+            <div id="tm-status-display" class="text-sm font-medium mt-0.5 text-slate-700 dark:text-slate-200">Ready. Press Step or Auto Run.</div>
+          </div>
+        </div>
+
+        <!-- Visual Tape -->
+        <div class="relative py-6 overflow-x-auto">
+          <div class="flex items-center justify-center min-w-max gap-2 px-4" id="tm-tape-container">
+            <!-- Tape cells rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: DECIDABLE VS UNDECIDABLE CLASSIFICATION                    -->
+    <!-- ===================================================================== -->
+    <section id="decidability" class="scroll-mt-24 space-y-6">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-indigo-500 font-semibold">Yes / No Problem Classification</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">Decidable vs. Undecidable Problems</h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-3xl mt-1">
+          Test your intuition! Click any real-world or computer science problem below to reveal whether an algorithm can always guarantee a “Yes” or “No” answer.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="decidable-cards">
+        <!-- Cards injected via JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: CUSTOMISABLE PROBLEM VISUALISER LAB                        -->
+    <!-- ===================================================================== -->
+    <section id="visualisers" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-indigo-500 font-semibold">Hands-On Sandbox</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">Customisable Problem Visualisers</h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl mt-1">
+            Experiment directly with classic computability & complexity problems. Customize inputs, build your own graphs or tiles, and watch step-by-step solvers in action.
+          </p>
+        </div>
+
+        <!-- Visualiser Switcher Tabs -->
+        <div class="flex flex-wrap gap-2 bg-slate-200/70 dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-300/60 dark:border-slate-800">
+          <button data-lab="coloring" class="lab-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-indigo-600 text-indigo-700 dark:text-white shadow-sm transition">
+            🎨 Graph Coloring
+          </button>
+          <button data-lab="factoring" class="lab-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+            🔢 Factoring & Primes
+          </button>
+          <button data-lab="pcp" class="lab-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+             dominoes PCP (Undecidable)
+          </button>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- LAB 1: GRAPH COLORING PROBLEM (DECIDABLE / NP-COMPLETE)             -->
+      <!-- =================================================================== -->
+      <div id="lab-coloring" class="lab-panel rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-xl font-bold">Graph $k$-Coloring Problem</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Decidable (Always Halts)</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20">NP-Complete (Hard for large graphs)</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              <strong>Goal:</strong> Color every vertex using at most <span class="font-mono font-bold text-indigo-500">k</span> colors so that <em>no two connected vertices share the same color</em>. Because there are finitely many color combinations ($k^V$), an algorithm can always test them and halt!
+            </p>
+          </div>
+
+          <!-- Preset Selector -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500">Presets:</span>
+            <button onclick="loadGraphPreset('triangle')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 text-xs font-medium transition">Triangle ($K_3$)</button>
+            <button onclick="loadGraphPreset('k4')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 text-xs font-medium transition">4-Clique ($K_4$)</button>
+            <button onclick="loadGraphPreset('wheel')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 text-xs font-medium transition">Map Wheel</button>
+            <button onclick="loadGraphPreset('bipartite')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 text-xs font-medium transition">2-Colorable Grid</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Custom Controls Column -->
+          <div class="lg:col-span-4 space-y-4 bg-slate-50 dark:bg-slate-950/70 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Interaction Mode</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button data-gmode="color" class="gmode-btn p-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm">Paint Node</button>
+                <button data-gmode="addNode" class="gmode-btn p-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">+ Node</button>
+                <button data-gmode="addEdge" class="gmode-btn p-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">+ Edge</button>
+              </div>
+              <p id="gmode-hint" class="text-[11px] text-slate-500 mt-2">Click any vertex on the canvas to cycle its color.</p>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="k-colors-slider" class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Allowed Colors (k)</label>
+                <span id="k-colors-val" class="font-mono text-sm font-bold text-indigo-500">k = 3</span>
+              </div>
+              <input id="k-colors-slider" type="range" min="2" max="5" value="3" class="w-full accent-indigo-600 cursor-pointer" />
+              <div id="color-palette-preview" class="flex items-center gap-2 mt-2">
+                <!-- Swatches rendered by JS -->
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">3. Algorithmic Solver (Backtracking)</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="gc-solve-btn" class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition">
+                  ▶ Animate Solver
+                </button>
+                <button id="gc-clear-colors-btn" class="px-3 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold transition">
+                  Clear Colors
+                </button>
+              </div>
+              <button id="gc-clear-all-btn" class="w-full px-3 py-2 rounded-xl border border-rose-500/30 text-rose-500 hover:bg-rose-500/10 text-xs font-medium transition">
+                Clear Entire Canvas
+              </button>
+            </div>
+
+            <!-- Live Solver Telemetry -->
+            <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-500">Valid Coloring?</span>
+                <span id="gc-valid-status" class="font-bold text-amber-500">Incomplete</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Search Steps Tested:</span>
+                <span id="gc-steps-count" class="font-mono font-bold">0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Max Combinations ($k^V$):</span>
+                <span id="gc-max-combos" class="font-mono font-bold">27</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Responsive Canvas -->
+          <div class="lg:col-span-8 flex flex-col">
+            <div id="gc-canvas-wrapper" class="relative w-full h-[360px] sm:h-[430px] rounded-2xl bg-slate-100/80 dark:bg-slate-950 border-2 border-dashed border-slate-300 dark:border-slate-800 overflow-hidden">
+              <canvas id="gc-canvas" class="block w-full h-full cursor-pointer touch-none"></canvas>
+              <div id="gc-banner" class="absolute bottom-3 left-3 right-3 px-4 py-2.5 rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-xs font-medium flex items-center justify-between shadow-sm">
+                <span id="gc-message">Try coloring the vertices or click "Animate Solver" to watch backtracking!</span>
+                <span class="font-mono text-[11px] text-slate-400 hidden sm:inline">Click nodes to interact</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- LAB 2: INTEGER FACTORING & PRIMALITY TESTER (DECIDABLE)             -->
+      <!-- =================================================================== -->
+      <div id="lab-factoring" class="lab-panel hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-xl font-bold">Integer Factoring & Primality Visualiser</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Decidable & Computable</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              From your handout (Page 2): To test if a number $N$ is prime or find its factors, an algorithm checks divisors from $2$ up to $\lfloor\sqrt{N}\rfloor$. Because $\sqrt{N}$ is always finite, this algorithm <strong>always halts</strong>—even if huge numbers take a long time!
+            </p>
+          </div>
+        </div>
+
+        <!-- Custom Number Input & Quick Presets -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 space-y-4 bg-slate-50 dark:bg-slate-950/70 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+            <div>
+              <label for="factor-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Enter Custom Integer ($2 \le N \le 9999$)</label>
+              <div class="flex gap-2">
+                <input id="factor-input" type="number" min="2" max="9999" value="84" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 font-mono text-base font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button id="factor-run-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0 transition">
+                  Factorise
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <span class="block text-xs font-semibold text-slate-500 mb-2">Quick Test Numbers:</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="setFactorNumber(29)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono hover:border-indigo-500">29 (Prime)</button>
+                <button onclick="setFactorNumber(84)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono hover:border-indigo-500">84 (Composite)</button>
+                <button onclick="setFactorNumber(221)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono hover:border-indigo-500">221 (13×17)</button>
+                <button onclick="setFactorNumber(997)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono hover:border-indigo-500">997 (Prime)</button>
+                <button onclick="setFactorNumber(2026)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono hover:border-indigo-500">2026</button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20 space-y-1.5 text-xs">
+              <div class="font-bold text-indigo-600 dark:text-indigo-400">Why RSA Encryption Relies on This:</div>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                Factoring is <strong>100% computable</strong> (decidable). However, for a 600-digit number, trial division takes longer than the age of the universe. This proves: <em>Computable ≠ Fast!</em>
+              </p>
+            </div>
+          </div>
+
+          <!-- Visualisation Output -->
+          <div class="lg:col-span-8 space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-[11px] uppercase text-slate-500 font-semibold">Classification</div>
+                <div id="factor-verdict" class="text-base font-extrabold text-indigo-500 mt-0.5">Composite</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-[11px] uppercase text-slate-500 font-semibold">Search Bound ($\lfloor\sqrt{N}\rfloor$)</div>
+                <div id="factor-bound" class="font-mono text-base font-bold mt-0.5">9</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-[11px] uppercase text-slate-500 font-semibold">Divisions Tested</div>
+                <div id="factor-steps" class="font-mono text-base font-bold mt-0.5">8 steps</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <div class="text-[11px] uppercase text-slate-500 font-semibold">Halts?</div>
+                <div class="text-base font-extrabold text-emerald-500 mt-0.5">Yes (Finite)</div>
+              </div>
+            </div>
+
+            <!-- Prime Factorisation Display -->
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Prime Factorisation & All Divisors</div>
+              <div id="factor-prime-decomp" class="font-mono text-lg sm:text-xl font-bold text-slate-800 dark:text-white mb-3">
+                84 = 2² × 3 × 7
+              </div>
+              <div id="factor-divisors-list" class="flex flex-wrap gap-2">
+                <!-- Badges populated by JS -->
+              </div>
+            </div>
+
+            <!-- Trial Division Step-by-Step Visual Grid -->
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Trial Division Trace ($d = 2 \dots \lfloor\sqrt{N}\rfloor$)</span>
+                <span class="text-[11px] text-slate-400">Green = Divides evenly ($N \bmod d = 0$)</span>
+              </div>
+              <div id="factor-trace-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2 max-h-48 overflow-y-auto pr-1">
+                <!-- Steps populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- LAB 3: POST CORRESPONDENCE PROBLEM (UNDECIDABLE)                    -->
+      <!-- =================================================================== -->
+      <div id="lab-pcp" class="lab-panel hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-xl font-bold">Post Correspondence Problem (PCP)</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20">Undecidable</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              From your handout (Page 3): You are given a set of dominoes with a <strong>Top</strong> string and a <strong>Bottom</strong> string. You can reuse dominoes in any order. Can you make the combined Top string equal the combined Bottom string? <em>No general algorithm can always tell when it's impossible!</em>
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="loadPcpPreset('solvable')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 text-xs font-medium transition">Solvable Set</button>
+            <button onclick="loadPcpPreset('impossible')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 text-xs font-medium transition">Impossible Set</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Custom Domino Builder & Picker -->
+          <div class="lg:col-span-5 space-y-4 bg-slate-50 dark:bg-slate-950/70 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Available Domino Tiles (Click to Append)</div>
+            <div id="pcp-tiles-container" class="flex flex-wrap gap-3">
+              <!-- Dominoes rendered by JS -->
+            </div>
+
+            <!-- Add Custom Domino -->
+            <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Add Custom Domino</div>
+              <div class="flex items-center gap-2">
+                <input id="pcp-top-input" type="text" maxlength="5" placeholder="Top (e.g. ab)" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-mono" />
+                <input id="pcp-bot-input" type="text" maxlength="5" placeholder="Bot (e.g. a)" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-mono" />
+                <button id="pcp-add-tile-btn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0">Add</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sequence Workspace -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Your Chosen Domino Sequence</span>
+              <div class="flex gap-2">
+                <button id="pcp-undo-btn" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Undo Last</button>
+                <button id="pcp-clear-btn" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Clear Sequence</button>
+              </div>
+            </div>
+
+            <div id="pcp-sequence-chain" class="min-h-[84px] p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2">
+              <span class="text-xs text-slate-400">Click dominoes on the left to build a matching chain...</span>
+            </div>
+
+            <!-- Concatenation Comparison -->
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3 font-mono">
+              <div>
+                <div class="text-[11px] font-sans uppercase font-bold text-slate-500">Combined Top String:</div>
+                <div id="pcp-top-concat" class="text-base sm:text-lg font-bold text-indigo-500 break-all min-h-[28px]">—</div>
+              </div>
+              <div>
+                <div class="text-[11px] font-sans uppercase font-bold text-slate-500">Combined Bottom String:</div>
+                <div id="pcp-bot-concat" class="text-base sm:text-lg font-bold text-violet-500 break-all min-h-[28px]">—</div>
+              </div>
+              <div id="pcp-match-banner" class="p-3 rounded-xl bg-slate-200/70 dark:bg-slate-900 font-sans text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Build a non-empty sequence where Top == Bottom!
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: REDUCTIONS VISUALISER                                      -->
+    <!-- ===================================================================== -->
+    <section id="reductions" class="scroll-mt-24 space-y-6">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-indigo-500 font-semibold">Proof Technique • A ≤ B</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">Understanding Reductions</h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-3xl mt-1">
+          A <strong>reduction</strong> transforms Problem A into Problem B. If solving B automatically solves A, then <em>B must be at least as hard as A</em>. Toggle between the three reduction types from your handout:
+        </p>
+      </div>
+
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-wrap gap-2">
+          <button data-red="many-one" class="red-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition">
+            Many-One Reduction (A ≤ₘ B)
+          </button>
+          <button data-red="turing" class="red-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">
+            Turing / Oracle Reduction (A ≤ₜ B)
+          </button>
+          <button data-red="poly" class="red-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">
+            Polynomial-Time Reduction (A ≤ₚ B)
+          </button>
+        </div>
+
+        <!-- Visual Pipeline Diagram -->
+        <div id="reduction-visual-box" class="p-5 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-6">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div>
+        <strong>ComputabilityLab</strong> • Interactive Study Companion for Basic Computability Theory
+      </div>
+      <div>
+        Built for intuitive exploration of Algorithms, Decidability & Reductions.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT LOGIC                                                        -->
+  <!-- ======================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // Utility: Render LaTeX math inside any newly injected HTML container
+    // -------------------------------------------------------------------------
+    function typesetMath(el = document.body) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Utility: Non-blocking Toast Banner (Never uses alert())
+    // -------------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // -------------------------------------------------------------------------
+    // Theme Toggle (Dark / Light)
+    // -------------------------------------------------------------------------
+    const themeToggle = document.getElementById('theme-toggle');
+    themeToggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      drawGraphCanvas(); // Re-render canvas colors for new theme
+    });
+
+    // -------------------------------------------------------------------------
+    // Section 1: 4 Pillars of Computability Interactive Tabs
+    // -------------------------------------------------------------------------
+    const pillarsData = [
+      {
+        title: '1. Definiteness — Zero Ambiguity',
+        desc: 'Every single instruction must be crystal clear with only one exact meaning. A computer cannot guess what you meant.',
+        good: 'Good: "Divide N by 2 and check if the remainder equals 0."',
+        bad: 'Bad: "Pick a pretty good number and make it smaller."'
+      },
+      {
+        title: '2. Finiteness — Must Eventually Stop',
+        desc: 'An algorithm cannot run forever. After a finite number of steps, it must reach a conclusion and halt.',
+        good: 'Good: "Check all divisors from 2 up to √N, then stop."',
+        bad: 'Bad: "Keep counting 1, 2, 3... until you find the largest integer."'
+      },
+      {
+        title: '3. Input & Output — Clear Boundaries',
+        desc: 'It accepts well-defined input values (zero or more) and produces at least one verifiable output result.',
+        good: 'Good: Input: List of student grades → Output: Sorted list from lowest to highest.',
+        bad: 'Bad: A program that reads data, does internal work, and never outputs anything.'
+      },
+      {
+        title: '4. Effectiveness — Mechanically Doable',
+        desc: 'Each step must be basic enough that a simple machine (or person with pencil and paper) can carry it out reliably.',
+        good: 'Good: Adding two numbers, comparing letters alphabetically, swapping items.',
+        bad: 'Bad: "Magically guess the user’s secret password in one step."'
+      }
+    ];
+
+    function renderPillar(idx) {
+      const p = pillarsData[idx];
+      document.querySelectorAll('.pillar-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = 'pillar-btn p-3 rounded-xl border text-left transition bg-indigo-50 dark:bg-indigo-500/15 border-indigo-500 text-indigo-700 dark:text-indigo-300';
+        } else {
+          btn.className = 'pillar-btn p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-left transition';
+        }
+      });
+
+      document.getElementById('pillar-detail').innerHTML = `
+        <h4 class="font-bold text-base text-slate-900 dark:text-white">${p.title}</h4>
+        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${p.desc}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs font-mono">
+          <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300">${p.good}</div>
+          <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-300">${p.bad}</div>
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.pillar-btn').forEach(btn => {
+      btn.addEventListener('click', () => renderPillar(Number(btn.dataset.pillar)));
+    });
+    renderPillar(0);
+
+    // -------------------------------------------------------------------------
+    // Section 2: Turing Machine Simulator
+    // -------------------------------------------------------------------------
+    let tmTape = [];
+    let tmHead = 1;
+    let tmState = 'START';
+    let tmSteps = 0;
+    let tmTimer = null;
+    let tmHalted = false;
+
+    function initTuringMachine() {
+      clearInterval(tmTimer);
+      tmTimer = null;
+      document.getElementById('tm-run-btn').textContent = 'Auto Run';
+
+      const raw = document.getElementById('tm-custom-input').value.trim() || '10110';
+      const cleaned = raw.replace(/[^01]/g, '') || '10110';
+      document.getElementById('tm-custom-input').value = cleaned;
+
+      tmTape = ['_', ...cleaned.split(''), '_', '_'];
+      tmHead = 1;
+      tmState = 'SCAN';
+      tmSteps = 0;
+      tmHalted = false;
+
+      updateTuringUI('Tape loaded. Press "Step" or "Auto Run" to execute.');
+    }
+
+    function stepTuringMachine() {
+      if (tmHalted) {
+        showToast('Machine has already halted! Press Reset to run again.', 'info');
+        return;
+      }
+
+      const prog = document.getElementById('tm-program').value;
+      const symbol = tmTape[tmHead] || '_';
+      tmSteps++;
+
+      if (prog === 'even') {
+        // Scan right until blank '_', then step left to inspect last bit
+        if (tmState === 'SCAN') {
+          if (symbol === '0' || symbol === '1') {
+            tmHead++;
+            updateTuringUI(`Scanning right past '${symbol}' looking for end of number...`);
+          } else {
+            tmState = 'CHECK_LAST';
+            tmHead--;
+            updateTuringUI(`Reached blank '_'. Moving left to inspect the least significant bit.`);
+          }
+        } else if (tmState === 'CHECK_LAST') {
+          tmHalted = true;
+          clearInterval(tmTimer);
+          document.getElementById('tm-run-btn').textContent = 'Auto Run';
+          if (symbol === '0') {
+            tmState = 'HALT_EVEN';
+            updateTuringUI(`Last bit is '0' → Output: EVEN! Machine halted cleanly.`);
+          } else if (symbol === '1') {
+            tmState = 'HALT_ODD';
+            updateTuringUI(`Last bit is '1' → Output: ODD! Machine halted cleanly.`);
+          } else {
+            tmState = 'HALT_EMPTY';
+            updateTuringUI(`Empty input → Halted.`);
+          }
+        }
+      } else if (prog === 'invert') {
+        // Flip every 0 -> 1 and 1 -> 0 until blank
+        if (symbol === '0') {
+          tmTape[tmHead] = '1';
+          tmHead++;
+          updateTuringUI(`Read '0' → Wrote '1', moved Right.`);
+        } else if (symbol === '1') {
+          tmTape[tmHead] = '0';
+          tmHead++;
+          updateTuringUI(`Read '1' → Wrote '0', moved Right.`);
+        } else {
+          tmState = 'HALT';
+          tmHalted = true;
+          clearInterval(tmTimer);
+          document.getElementById('tm-run-btn').textContent = 'Auto Run';
+          updateTuringUI(`Reached blank '_' → All bits inverted! Machine halted.`);
+        }
+      } else if (prog === 'infinite') {
+        // Oscillates back and forth forever (demonstrates non-halting!)
+        if (tmState === 'SCAN' || tmState === 'GO_RIGHT') {
+          tmState = 'GO_LEFT';
+          tmHead++;
+          if (tmHead >= tmTape.length) tmTape.push('_');
+          updateTuringUI(`State GO_RIGHT → Moved Right. Never enters HALT state!`);
+        } else {
+          tmState = 'GO_RIGHT';
+          tmHead = Math.max(0, tmHead - 1);
+          updateTuringUI(`State GO_LEFT → Moved Left. Stuck in an infinite loop!`);
+        }
+      }
+    }
+
+    function updateTuringUI(message) {
+      document.getElementById('tm-state-display').textContent = tmState;
+      document.getElementById('tm-steps-display').textContent = tmSteps;
+      document.getElementById('tm-status-display').textContent = message;
+
+      const container = document.getElementById('tm-tape-container');
+      container.innerHTML = tmTape.map((cell, idx) => {
+        const isHead = idx === tmHead;
+        return `
+          <div class="flex flex-col items-center gap-1.5">
+            <div class="h-4 text-[10px] font-mono font-bold ${isHead ? 'text-indigo-500' : 'text-transparent'}">
+              ▼ HEAD
+            </div>
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center font-mono text-lg sm:text-xl font-bold border-2 transition-all duration-200 ${
+              isHead
+                ? 'bg-indigo-600 text-white border-indigo-400 tape-cell-active'
+                : 'bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-800'
+            }">
+              ${cell}
+            </div>
+            <div class="text-[10px] font-mono text-slate-400">${idx}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('tm-load-btn').addEventListener('click', initTuringMachine);
+    document.getElementById('tm-reset-btn').addEventListener('click', initTuringMachine);
+    document.getElementById('tm-program').addEventListener('change', initTuringMachine);
+    document.getElementById('tm-step-btn').addEventListener('click', stepTuringMachine);
+    document.getElementById('tm-run-btn').addEventListener('click', () => {
+      if (tmTimer) {
+        clearInterval(tmTimer);
+        tmTimer = null;
+        document.getElementById('tm-run-btn').textContent = 'Auto Run';
+      } else {
+        if (tmHalted) initTuringMachine();
+        document.getElementById('tm-run-btn').textContent = 'Pause';
+        tmTimer = setInterval(() => {
+          stepTuringMachine();
+          if (tmSteps >= 40 && document.getElementById('tm-program').value === 'infinite') {
+            clearInterval(tmTimer);
+            tmTimer = null;
+            document.getElementById('tm-run-btn').textContent = 'Auto Run';
+            showToast('Paused at 40 steps — this program would run forever!', 'warning');
+          }
+        }, 450);
+      }
+    });
+    initTuringMachine();
+
+    // -------------------------------------------------------------------------
+    // Section 3: Decidable vs Undecidable Cards
+    // -------------------------------------------------------------------------
+    const problemCards = [
+      {
+        title: 'Is Number N Prime?',
+        type: 'Decidable',
+        tagColor: 'emerald',
+        summary: 'Check divisors from 2 up to √N. Always finishes in finite steps with Yes or No.',
+        example: 'Input: 29 → No divisors in {2..5} → YES (Prime).'
+      },
+      {
+        title: 'Balanced Parentheses',
+        type: 'Decidable',
+        tagColor: 'emerald',
+        summary: 'Using a Stack, push "(" and pop on ")". Always terminates with a clear verdict.',
+        example: 'Input: "(a+b)*(c+d)" → Stack empty at end → YES.'
+      },
+      {
+        title: 'Graph Path Existence',
+        type: 'Decidable',
+        tagColor: 'emerald',
+        summary: 'Breadth-First Search (BFS) explores reachable nodes without revisiting, always halting.',
+        example: 'Can Node A reach Node Z? → YES or NO.'
+      },
+      {
+        title: 'The Halting Problem',
+        type: 'Undecidable',
+        tagColor: 'rose',
+        summary: 'Given ANY arbitrary program and input, will it eventually stop or loop forever? Proven impossible by Alan Turing.',
+        example: 'No universal bug-checker can detect every infinite loop.'
+      },
+      {
+        title: 'Program Equivalence',
+        type: 'Undecidable',
+        tagColor: 'rose',
+        summary: 'Do two arbitrary programs produce the exact same output for ALL possible inputs?',
+        example: 'Solving this would solve the Halting Problem.'
+      },
+      {
+        title: 'Post Correspondence (PCP)',
+        type: 'Undecidable',
+        tagColor: 'rose',
+        summary: 'Can a set of string dominoes be arranged so top and bottom strings match identically?',
+        example: 'If no match exists, a search might never know when to stop.'
+      }
+    ];
+
+    document.getElementById('decidable-cards').innerHTML = problemCards.map((c, idx) => `
+      <div onclick="this.querySelector('.reveal-box').classList.toggle('hidden')" class="cursor-pointer group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 p-5 shadow-sm transition flex flex-col justify-between">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono text-slate-400">CASE #0${idx + 1}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-${c.tagColor}-500/15 text-${c.tagColor}-600 dark:text-${c.tagColor}-400">
+              ${c.type}
+            </span>
+          </div>
+          <h3 class="font-bold text-base group-hover:text-indigo-500 transition">${c.title}</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${c.summary}</p>
+        </div>
+        <div class="reveal-box mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] font-mono text-indigo-600 dark:text-indigo-400">
+          ${c.example}
+        </div>
+      </div>
+    `).join('');
+
+    // -------------------------------------------------------------------------
+    // Section 4: Lab Switcher Tabs
+    // -------------------------------------------------------------------------
+    document.querySelectorAll('.lab-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.lab;
+        document.querySelectorAll('.lab-tab').forEach(t => {
+          t.className = 'lab-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+        });
+        tab.className = 'lab-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-indigo-600 text-indigo-700 dark:text-white shadow-sm transition';
+
+        document.querySelectorAll('.lab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`lab-${target}`).classList.remove('hidden');
+
+        if (target === 'coloring') {
+          resizeGraphCanvas();
+        }
+      });
+    });
+
+    // -------------------------------------------------------------------------
+    // LAB 1: GRAPH COLORING VISUALISER & BACKTRACKING SOLVER
+    // -------------------------------------------------------------------------
+    const PALETTE = [
+      { name: 'Uncolored', hex: '#64748b' },
+      { name: 'Indigo',    hex: '#6366f1' },
+      { name: 'Emerald',   hex: '#10b981' },
+      { name: 'Amber',     hex: '#f59e0b' },
+      { name: 'Rose',      hex: '#f43f5e' },
+      { name: 'Cyan',      hex: '#06b6d4' }
+    ];
+
+    let gcNodes = []; // { id, x (0..1), y (0..1), color (0..k) }
+    let gcEdges = []; // [u, v]
+    let gcMode = 'color'; // 'color' | 'addNode' | 'addEdge'
+    let gcSelectedNode = null;
+    let gcK = 3;
+    let gcSolverTimer = null;
+
+    const gcCanvas = document.getElementById('gc-canvas');
+    const gcCtx = gcCanvas.getContext('2d');
+
+    function resizeGraphCanvas() {
+      const wrapper = document.getElementById('gc-canvas-wrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      gcCanvas.width = rect.width * dpr;
+      gcCanvas.height = rect.height * dpr;
+      gcCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawGraphCanvas();
+    }
+
+    window.addEventListener('resize', resizeGraphCanvas);
+
+    function updatePalettePreview() {
+      const container = document.getElementById('color-palette-preview');
+      let html = '';
+      for (let i = 1; i <= gcK; i++) {
+        html += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <span class="w-2.5 h-2.5 rounded-full" style="background:${PALETTE[i].hex}"></span>
+          C${i}
+        </span>`;
+      }
+      container.innerHTML = html;
+      document.getElementById('gc-max-combos').textContent = Math.pow(gcK, gcNodes.length).toLocaleString();
+    }
+
+    function loadGraphPreset(name) {
+      clearInterval(gcSolverTimer);
+      gcSelectedNode = null;
+      if (name === 'triangle') {
+        gcNodes = [
+          { id: 0, x: 0.5, y: 0.22, color: 0 },
+          { id: 1, x: 0.3, y: 0.72, color: 0 },
+          { id: 2, x: 0.7, y: 0.72, color: 0 }
+        ];
+        gcEdges = [[0, 1], [1, 2], [2, 0]];
+        gcK = 3;
+      } else if (name === 'k4') {
+        gcNodes = [
+          { id: 0, x: 0.5, y: 0.18, color: 0 },
+          { id: 1, x: 0.26, y: 0.72, color: 0 },
+          { id: 2, x: 0.74, y: 0.72, color: 0 },
+          { id: 3, x: 0.5, y: 0.52, color: 0 }
+        ];
+        gcEdges = [[0,1],[1,2],[2,0],[0,3],[1,3],[2,3]];
+        gcK = 3; // Intentionally k=3 so students see solver prove NO solution exists for K4!
+      } else if (name === 'wheel') {
+        gcNodes = [
+          { id: 0, x: 0.5, y: 0.48, color: 0 },
+          { id: 1, x: 0.5, y: 0.16, color: 0 },
+          { id: 2, x: 0.76, y: 0.38, color: 0 },
+          { id: 3, x: 0.66, y: 0.76, color: 0 },
+          { id: 4, x: 0.34, y: 0.76, color: 0 },
+          { id: 5, x: 0.24, y: 0.38, color: 0 }
+        ];
+        gcEdges = [[0,1],[0,2],[0,3],[0,4],[0,5],[1,2],[2,3],[3,4],[4,5],[5,1]];
+        gcK = 4;
+      } else if (name === 'bipartite') {
+        gcNodes = [
+          { id: 0, x: 0.32, y: 0.24, color: 0 },
+          { id: 1, x: 0.32, y: 0.50, color: 0 },
+          { id: 2, x: 0.32, y: 0.76, color: 0 },
+          { id: 3, x: 0.68, y: 0.24, color: 0 },
+          { id: 4, x: 0.68, y: 0.50, color: 0 },
+          { id: 5, x: 0.68, y: 0.76, color: 0 }
+        ];
+        gcEdges = [[0,3],[0,4],[1,3],[1,5],[2,4],[2,5]];
+        gcK = 2;
+      }
+
+      document.getElementById('k-colors-slider').value = gcK;
+      document.getElementById('k-colors-val').textContent = `k = ${gcK}`;
+      document.getElementById('gc-steps-count').textContent = '0';
+      document.getElementById('gc-message').textContent = `Loaded "${name}" preset with k = ${gcK}. Try coloring or run solver!`;
+      updatePalettePreview();
+      evaluateGraphColoring();
+      drawGraphCanvas();
+    }
+
+    function evaluateGraphColoring() {
+      let hasConflict = false;
+      let allColored = gcNodes.length > 0;
+
+      for (const n of gcNodes) {
+        if (n.color === 0 || n.color > gcK) allColored = false;
+      }
+
+      for (const [u, v] of gcEdges) {
+        if (gcNodes[u] && gcNodes[v] && gcNodes[u].color !== 0 && gcNodes[u].color === gcNodes[v].color) {
+          hasConflict = true;
+        }
+      }
+
+      const statusEl = document.getElementById('gc-valid-status');
+      if (hasConflict) {
+        statusEl.textContent = 'Conflict! (Adjacent match)';
+        statusEl.className = 'font-bold text-rose-500';
+      } else if (allColored) {
+        statusEl.textContent = 'Valid Coloring! ✓';
+        statusEl.className = 'font-bold text-emerald-500';
+      } else {
+        statusEl.textContent = 'In Progress...';
+        statusEl.className = 'font-bold text-amber-500';
+      }
+      return { hasConflict, allColored };
+    }
+
+    function drawGraphCanvas() {
+      const wrapper = document.getElementById('gc-canvas-wrapper');
+      if (!wrapper) return;
+      const w = wrapper.clientWidth;
+      const h = wrapper.clientHeight;
+      const isDark = document.documentElement.classList.contains('dark');
+
+      gcCtx.clearRect(0, 0, w, h);
+
+      // Draw edges
+      for (const [u, v] of gcEdges) {
+        const n1 = gcNodes[u];
+        const n2 = gcNodes[v];
+        if (!n1 || !n2) continue;
+
+        const conflict = n1.color !== 0 && n1.color === n2.color;
+        gcCtx.beginPath();
+        gcCtx.moveTo(n1.x * w, n1.y * h);
+        gcCtx.lineTo(n2.x * w, n2.y * h);
+        gcCtx.strokeStyle = conflict ? '#f43f5e' : (isDark ? '#334155' : '#cbd5e1');
+        gcCtx.lineWidth = conflict ? 4 : 2.5;
+        gcCtx.stroke();
+      }
+
+      // Draw nodes
+      gcNodes.forEach((node, idx) => {
+        const cx = node.x * w;
+        const cy = node.y * h;
+        const radius = 22;
+        const fill = PALETTE[node.color]?.hex || PALETTE[0].hex;
+
+        // Selection halo for Edge mode
+        if (gcSelectedNode === idx) {
+          gcCtx.beginPath();
+          gcCtx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
+          gcCtx.strokeStyle = '#6366f1';
+          gcCtx.lineWidth = 2.5;
+          gcCtx.setLineDash([4, 3]);
+          gcCtx.stroke();
+          gcCtx.setLineDash([]);
+        }
+
+        gcCtx.beginPath();
+        gcCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+        gcCtx.fillStyle = fill;
+        gcCtx.fill();
+        gcCtx.lineWidth = 3;
+        gcCtx.strokeStyle = isDark ? '#0f172a' : '#ffffff';
+        gcCtx.stroke();
+
+        // Vertex label
+        gcCtx.fillStyle = '#ffffff';
+        gcCtx.font = 'bold 12px "JetBrains Mono", monospace';
+        gcCtx.textAlign = 'center';
+        gcCtx.textBaseline = 'middle';
+        gcCtx.fillText(`V${idx}`, cx, cy);
+      });
+    }
+
+    // Canvas Click / Touch Handler
+    gcCanvas.addEventListener('pointerdown', (e) => {
+      clearInterval(gcSolverTimer);
+      const rect = gcCanvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+
+      // Hit test existing nodes
+      let hitIdx = -1;
+      gcNodes.forEach((n, idx) => {
+        const dx = (n.x - x) * rect.width;
+        const dy = (n.y - y) * rect.height;
+        if (Math.hypot(dx, dy) <= 26) hitIdx = idx;
+      });
+
+      if (gcMode === 'color') {
+        if (hitIdx !== -1) {
+          gcNodes[hitIdx].color = (gcNodes[hitIdx].color + 1) % (gcK + 1);
+          evaluateGraphColoring();
+          drawGraphCanvas();
+        }
+      } else if (gcMode === 'addNode') {
+        if (hitIdx === -1 && gcNodes.length < 12) {
+          gcNodes.push({ id: gcNodes.length, x: Math.min(0.92, Math.max(0.08, x)), y: Math.min(0.86, Math.max(0.12, y)), color: 0 });
+          updatePalettePreview();
+          evaluateGraphColoring();
+          drawGraphCanvas();
+        } else if (gcNodes.length >= 12) {
+          showToast('Maximum 12 vertices reached for clear visualisation.', 'warning');
+        }
+      } else if (gcMode === 'addEdge') {
+        if (hitIdx !== -1) {
+          if (gcSelectedNode === null) {
+            gcSelectedNode = hitIdx;
+            document.getElementById('gc-message').textContent = `Selected V${hitIdx}. Now tap another vertex to connect an edge.`;
+          } else if (gcSelectedNode !== hitIdx) {
+            const exists = gcEdges.some(([a, b]) => (a === gcSelectedNode && b === hitIdx) || (a === hitIdx && b === gcSelectedNode));
+            if (!exists) {
+              gcEdges.push([gcSelectedNode, hitIdx]);
+              document.getElementById('gc-message').textContent = `Connected V${gcSelectedNode} — V${hitIdx}.`;
+            }
+            gcSelectedNode = null;
+            evaluateGraphColoring();
+          } else {
+            gcSelectedNode = null;
+          }
+          drawGraphCanvas();
+        }
+      }
+    });
+
+    // Mode Buttons
+    document.querySelectorAll('.gmode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        gcMode = btn.dataset.gmode;
+        gcSelectedNode = null;
+        document.querySelectorAll('.gmode-btn').forEach(b => {
+          b.className = 'gmode-btn p-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800';
+        });
+        btn.className = 'gmode-btn p-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm';
+
+        const hints = {
+          color: 'Click any vertex on the canvas to cycle its color.',
+          addNode: 'Tap anywhere on empty canvas space to place a new vertex.',
+          addEdge: 'Tap one vertex, then tap a second vertex to connect them.'
+        };
+        document.getElementById('gmode-hint').textContent = hints[gcMode];
+        drawGraphCanvas();
+      });
+    });
+
+    // K Colors Slider
+    document.getElementById('k-colors-slider').addEventListener('input', (e) => {
+      clearInterval(gcSolverTimer);
+      gcK = Number(e.target.value);
+      document.getElementById('k-colors-val').textContent = `k = ${gcK}`;
+      gcNodes.forEach(n => { if (n.color > gcK) n.color = 0; });
+      updatePalettePreview();
+      evaluateGraphColoring();
+      drawGraphCanvas();
+    });
+
+    // Clear Colors & Clear All
+    document.getElementById('gc-clear-colors-btn').addEventListener('click', () => {
+      clearInterval(gcSolverTimer);
+      gcNodes.forEach(n => n.color = 0);
+      document.getElementById('gc-steps-count').textContent = '0';
+      evaluateGraphColoring();
+      drawGraphCanvas();
+    });
+
+    document.getElementById('gc-clear-all-btn').addEventListener('click', () => {
+      clearInterval(gcSolverTimer);
+      gcNodes = [];
+      gcEdges = [];
+      gcSelectedNode = null;
+      document.getElementById('gc-steps-count').textContent = '0';
+      document.getElementById('gc-message').textContent = 'Canvas cleared! Switch to "+ Node" to build your own graph.';
+      updatePalettePreview();
+      evaluateGraphColoring();
+      drawGraphCanvas();
+    });
+
+    // Animated Backtracking Solver (Proves Decidability!)
+    document.getElementById('gc-solve-btn').addEventListener('click', () => {
+      clearInterval(gcSolverTimer);
+      if (gcNodes.length === 0) {
+        showToast('Add some vertices first!', 'warning');
+        return;
+      }
+
+      // Record backtracking trace
+      const trace = [];
+      const colors = new Array(gcNodes.length).fill(0);
+
+      function isSafe(nodeIdx, c) {
+        for (const [u, v] of gcEdges) {
+          if (u === nodeIdx && colors[v] === c) return false;
+          if (v === nodeIdx && colors[u] === c) return false;
+        }
+        return true;
+      }
+
+      function backtrack(idx) {
+        if (idx === gcNodes.length) return true;
+        for (let c = 1; c <= gcK; c++) {
+          colors[idx] = c;
+          trace.push({ snapshot: [...colors], msg: `Trying Color C${c} on V${idx}...` });
+          if (isSafe(idx, c)) {
+            if (backtrack(idx + 1)) return true;
+          }
+          colors[idx] = 0;
+          trace.push({ snapshot: [...colors], msg: `Conflict/Dead-end at V${idx} with C${c} → Backtracking!` });
+        }
+        return false;
+      }
+
+      const solved = backtrack(0);
+      let stepIdx = 0;
+
+      gcSolverTimer = setInterval(() => {
+        if (stepIdx >= trace.length) {
+          clearInterval(gcSolverTimer);
+          evaluateGraphColoring();
+          document.getElementById('gc-message').textContent = solved
+            ? `Algorithm HALTED in ${trace.length} steps: Valid ${gcK}-coloring found!`
+            : `Algorithm HALTED in ${trace.length} steps: Proven IMPOSSIBLE with k = ${gcK} colors!`;
+          showToast(solved ? 'Valid coloring found!' : `No ${gcK}-coloring exists for this graph.`, solved ? 'success' : 'warning');
+          return;
+        }
+
+        const frame = trace[stepIdx];
+        frame.snapshot.forEach((c, i) => gcNodes[i].color = c);
+        document.getElementById('gc-steps-count').textContent = stepIdx + 1;
+        document.getElementById('gc-message').textContent = frame.msg;
+        evaluateGraphColoring();
+        drawGraphCanvas();
+        stepIdx++;
+      }, 220);
+    });
+
+    // Initialize default graph
+    setTimeout(() => {
+      resizeGraphCanvas();
+      loadGraphPreset('triangle');
+    }, 100);
+
+    // -------------------------------------------------------------------------
+    // LAB 2: INTEGER FACTORING & PRIMALITY TESTER
+    // -------------------------------------------------------------------------
+    function setFactorNumber(n) {
+      document.getElementById('factor-input').value = n;
+      runFactorVisualiser();
+    }
+
+    function runFactorVisualiser() {
+      let n = parseInt(document.getElementById('factor-input').value, 10);
+      if (isNaN(n) || n < 2) n = 2;
+      if (n > 9999) n = 9999;
+      document.getElementById('factor-input').value = n;
+
+      const limit = Math.floor(Math.sqrt(n));
+      const trace = [];
+      const divisors = new Set([1, n]);
+
+      for (let d = 2; d <= limit; d++) {
+        const divides = n % d === 0;
+        trace.push({ d, divides, quotient: divides ? n / d : null });
+        if (divides) {
+          divisors.add(d);
+          divisors.add(n / d);
+        }
+      }
+
+      const isPrime = divisors.size === 2;
+
+      // Prime factorisation
+      let temp = n;
+      const primeFactors = {};
+      for (let p = 2; p * p <= temp; p++) {
+        while (temp % p === 0) {
+          primeFactors[p] = (primeFactors[p] || 0) + 1;
+          temp /= p;
+        }
+      }
+      if (temp > 1) primeFactors[temp] = (primeFactors[temp] || 0) + 1;
+
+      const decompStr = Object.entries(primeFactors)
+        .map(([base, exp]) => (exp > 1 ? `${base}^${exp}` : `${base}`))
+        .join(' × ');
+
+      document.getElementById('factor-verdict').textContent = isPrime ? 'Prime Number' : 'Composite';
+      document.getElementById('factor-verdict').className = `text-base font-extrabold mt-0.5 ${isPrime ? 'text-emerald-500' : 'text-indigo-500'}`;
+      document.getElementById('factor-bound').textContent = `√${n} ≈ ${limit}`;
+      document.getElementById('factor-steps').textContent = `${trace.length} divisions`;
+      document.getElementById('factor-prime-decomp').textContent = isPrime ? `${n} = ${n} (Prime)` : `${n} = ${decompStr}`;
+
+      // All Divisors Pills
+      const sortedDivs = Array.from(divisors).sort((a, b) => a - b);
+      document.getElementById('factor-divisors-list').innerHTML = sortedDivs.map(d => `
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-300 font-mono text-xs font-semibold">
+          ${d}
+        </span>
+      `).join('');
+
+      // Trial Division Trace Grid
+      if (trace.length === 0) {
+        document.getElementById('factor-trace-grid').innerHTML = `<div class="col-span-full text-xs text-slate-500">⌊√${n}⌋ = 1, so 0 trial divisions needed!</div>`;
+      } else {
+        document.getElementById('factor-trace-grid').innerHTML = trace.map(item => `
+          <div class="p-2 rounded-xl border font-mono text-xs flex flex-col items-center justify-center ${
+            item.divides
+              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold'
+              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500'
+          }">
+            <span>÷ ${item.d}</span>
+            <span class="text-[10px]">${item.divides ? `✓ (${item.d}×${item.quotient})` : `rem ${n % item.d}`}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    document.getElementById('factor-run-btn').addEventListener('click', runFactorVisualiser);
+    document.getElementById('factor-input').addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') runFactorVisualiser();
+    });
+    runFactorVisualiser();
+
+    // -------------------------------------------------------------------------
+    // LAB 3: POST CORRESPONDENCE PROBLEM (PCP) SANDBOX
+    // -------------------------------------------------------------------------
+    let pcpTiles = [];
+    let pcpSequence = [];
+
+    function loadPcpPreset(preset) {
+      pcpSequence = [];
+      if (preset === 'solvable') {
+        // Classic solvable PCP instance: [1, 2, 1, 3] -> Top: "ab" + "b" + "ab" + "aa" = "abbabaa", Bot: "a" + "bb" + "a" + "baa" = "abbabaa"
+        pcpTiles = [
+          { top: 'ab', bot: 'a' },
+          { top: 'b',  bot: 'bb' },
+          { top: 'aa', bot: 'baa' }
+        ];
+        showToast('Hint: Try Domino #1, #2, #1, #3!', 'info');
+      } else {
+        pcpTiles = [
+          { top: 'ab', bot: 'aba' },
+          { top: 'ba', bot: 'bab' }
+        ];
+        showToast('Impossible set loaded: Every domino makes Bottom longer than Top!', 'warning');
+      }
+      renderPcp();
+    }
+
+    function renderPcp() {
+      const tilesContainer = document.getElementById('pcp-tiles-container');
+      tilesContainer.innerHTML = pcpTiles.map((t, idx) => `
+        <button onclick="appendPcpTile(${idx})" class="group flex flex-col items-center rounded-2xl border-2 border-slate-300 dark:border-slate-700 hover:border-indigo-500 bg-white dark:bg-slate-900 overflow-hidden shadow-sm transition active:scale-95">
+          <div class="px-4 py-2 font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400 border-b border-slate-200 dark:border-slate-800 w-full text-center">
+            ${t.top}
+          </div>
+          <div class="px-4 py-2 font-mono text-sm font-bold text-violet-600 dark:text-violet-400 w-full text-center">
+            ${t.bot}
+          </div>
+          <div class="bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-slate-500 w-full py-0.5 text-center group-hover:bg-indigo-600 group-hover:text-white transition">
+            #${idx + 1}
+          </div>
+        </button>
+      `).join('');
+
+      const seqContainer = document.getElementById('pcp-sequence-chain');
+      if (pcpSequence.length === 0) {
+        seqContainer.innerHTML = `<span class="text-xs text-slate-400">Click dominoes on the left to build a matching chain...</span>`;
+      } else {
+        seqContainer.innerHTML = pcpSequence.map((tileIdx, pos) => {
+          const t = pcpTiles[tileIdx];
+          return `
+            <div class="inline-flex flex-col rounded-xl border border-indigo-500/40 bg-white dark:bg-slate-900 overflow-hidden text-xs font-mono">
+              <span class="px-2.5 py-1 text-indigo-500 font-bold border-b border-slate-200 dark:border-slate-800 text-center">${t.top}</span>
+              <span class="px-2.5 py-1 text-violet-500 font-bold text-center">${t.bot}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const topStr = pcpSequence.map(i => pcpTiles[i].top).join('');
+      const botStr = pcpSequence.map(i => pcpTiles[i].bot).join('');
+
+      document.getElementById('pcp-top-concat').textContent = topStr || '—';
+      document.getElementById('pcp-bot-concat').textContent = botStr || '—';
+
+      const banner = document.getElementById('pcp-match-banner');
+      if (pcpSequence.length > 0 && topStr === botStr) {
+        banner.className = 'p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 font-sans text-xs font-bold text-emerald-600 dark:text-emerald-400';
+        banner.textContent = `🎉 MATCH FOUND! "${topStr}" === "${botStr}" using ${pcpSequence.length} dominoes!`;
+      } else if (pcpSequence.length > 0) {
+        banner.className = 'p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 font-sans text-xs font-medium text-amber-700 dark:text-amber-300';
+        banner.textContent = `Not matching yet (Top length: ${topStr.length}, Bottom length: ${botStr.length}). Keep adding or undo!`;
+      } else {
+        banner.className = 'p-3 rounded-xl bg-slate-200/70 dark:bg-slate-900 font-sans text-xs font-semibold text-slate-600 dark:text-slate-300';
+        banner.textContent = 'Build a non-empty sequence where Top == Bottom!';
+      }
+    }
+
+    function appendPcpTile(idx) {
+      pcpSequence.push(idx);
+      renderPcp();
+    }
+
+    document.getElementById('pcp-undo-btn').addEventListener('click', () => {
+      pcpSequence.pop();
+      renderPcp();
+    });
+    document.getElementById('pcp-clear-btn').addEventListener('click', () => {
+      pcpSequence = [];
+      renderPcp();
+    });
+    document.getElementById('pcp-add-tile-btn').addEventListener('click', () => {
+      const top = document.getElementById('pcp-top-input').value.trim();
+      const bot = document.getElementById('pcp-bot-input').value.trim();
+      if (!top || !bot) {
+        showToast('Enter both Top and Bottom strings for the domino.', 'warning');
+        return;
+      }
+      pcpTiles.push({ top, bot });
+      document.getElementById('pcp-top-input').value = '';
+      document.getElementById('pcp-bot-input').value = '';
+      renderPcp();
+    });
+
+    loadPcpPreset('solvable');
+
+    // -------------------------------------------------------------------------
+    // Section 5: Reductions Visualiser
+    // -------------------------------------------------------------------------
+    const reductionsContent = {
+      'many-one': {
+        badge: 'Many-One Reduction (A ≤ₘ B)',
+        analogy: 'Analogy: Translating a Spanish puzzle into an English puzzle with the exact same Yes/No answer.',
+        probA: 'Problem A: Does Program P halt on input x? (Halting Problem — Undecidable)',
+        transform: 'Translator f(P, x): Modifies P so right before halting, it prints "HELLO".',
+        probB: 'Problem B: Does modified Program P\' ever print "HELLO"?',
+        conclusion: 'Since solving B would automatically solve the Halting Problem (A), Problem B must ALSO be undecidable!'
+      },
+      'turing': {
+        badge: 'Turing Reduction (A ≤ₜ B)',
+        analogy: 'Analogy: A student (Problem A) taking an exam who is allowed to ask a genius teacher (Oracle B) multiple Yes/No questions.',
+        probA: 'Problem A: Does Program P halt AND output a prime number?',
+        transform: 'Algorithm with Oracle Calls: Queries Oracle B ("Does P halt?") multiple times as a subroutine.',
+        probB: 'Oracle B: Hypothetical black-box solver for the Halting Problem.',
+        conclusion: 'More flexible than Many-One reduction because A can call B repeatedly during execution.'
+      },
+      'poly': {
+        badge: 'Polynomial-Time Reduction (A ≤ₚ B)',
+        analogy: 'Analogy: Quickly converting Puzzle A into Puzzle B in polynomial time to compare their speed/complexity.',
+        probA: 'Problem A: 3-SAT Boolean Formula Satisfiability (Known NP-Complete)',
+        transform: 'Fast Translator f(x): Builds a graph where clauses become triangles in polynomial time.',
+        probB: 'Problem B: Clique Problem / Graph Coloring',
+        conclusion: 'Used in Complexity Theory (not undecidability) to prove a new problem is NP-Complete!'
+      }
+    };
+
+    function renderReduction(key) {
+      const r = reductionsContent[key];
+      document.querySelectorAll('.red-btn').forEach(btn => {
+        if (btn.dataset.red === key) {
+          btn.className = 'red-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition';
+        } else {
+          btn.className = 'red-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition';
+        }
+      });
+
+      document.getElementById('reduction-visual-box').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-mono text-xs font-bold">${r.badge}</span>
+          <span class="text-xs italic text-slate-500">${r.analogy}</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+            <div class="text-[11px] font-mono uppercase text-rose-500 font-bold">1. Known Hard Problem (A)</div>
+            <div class="text-sm font-semibold">${r.probA}</div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-500/20 space-y-1.5 flex flex-col justify-center">
+            <div class="text-[11px] font-mono uppercase text-indigo-200 font-bold">2. Computable Transformation</div>
+            <div class="text-sm font-medium">${r.transform}</div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+            <div class="text-[11px] font-mono uppercase text-emerald-500 font-bold">3. Target Problem (B)</div>
+            <div class="text-sm font-semibold">${r.probB}</div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs sm:text-sm text-amber-800 dark:text-amber-300 font-medium">
+          <strong>Logical Takeaway:</strong> ${r.conclusion}
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.red-btn').forEach(btn => {
+      btn.addEventListener('click', () => renderReduction(btn.dataset.red));
+    });
+    renderReduction('many-one');
+  </script>
+</body>
+</html>

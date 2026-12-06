@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computability Lab — Interactive Theory Visualiser</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- KaTeX for crisp LaTeX math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });"></script>
+  
+  <!-- Three.js for 3D Visualisations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar and subtle visual polish */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+
+    .tape-cell-active {
+      transform: translateY(-4px) scale(1.06);
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.45);
+    }
+
+    /* 3D Canvas wrapper */
+    #tm-3d-canvas-container {
+      transition: all 0.3s ease;
+    }
+    
+    .fade-enter { opacity: 0; transform: translateY(10px); }
+    .fade-enter-active { opacity: 1; transform: translateY(0); transition: opacity 300ms, transform 300ms; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/80 dark:bg-slate-950/80 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-mono font-bold shadow-lg shadow-indigo-500/25">
+          λ
+        </div>
+        <div>
+          <span class="font-bold text-base sm:text-lg tracking-tight block leading-none">Computability<span class="text-indigo-500">Lab</span></span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">Interactive Theory Explorer</span>
+        </div>
+      </div>
+
+      <!-- Desktop Section Links -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200/60 dark:border-slate-800">
+        <a href="#intro" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 transition">1. Basics</a>
+        <a href="#turing" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-800 shadow-sm transition">2. 3D Turing Machine</a>
+        <a href="#decidability" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 transition">3. Decidability</a>
+        <a href="#visualisers" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 transition">4. Problem Lab</a>
+        <a href="#reductions" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 transition">5. Reductions</a>
+      </nav>
+
+      <!-- Theme Toggle -->
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" aria-label="Toggle color theme" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-500/50 transition">
+          <svg id="sun-icon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="moon-icon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-20">
+
+    <!-- ================================================================= -->
+    <!-- 1. BASICS SECTION -->
+    <!-- ================================================================= -->
+    <section id="intro" class="scroll-mt-24 space-y-8">
+      <div class="space-y-4">
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          What is <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-violet-500">Computable?</span>
+        </h1>
+        <p class="text-lg text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed">
+          At the heart of computer science lies a profound question: <em>What can be computed by a machine?</em> Computability theory explores the fundamental limits of algorithms, independent of modern hardware speeds or memory constraints.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="w-12 h-12 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 mb-4 text-xl">🔡</div>
+          <h3 class="font-bold text-lg mb-2">Alphabets & Strings</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400">An alphabet $\Sigma$ is a finite set of symbols (e.g., $\{0, 1\}$). A string is a finite sequence of these symbols. Computation is simply the transformation of input strings into output strings.</p>
+        </div>
+        <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="w-12 h-12 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-4 text-xl">📜</div>
+          <h3 class="font-bold text-lg mb-2">Formal Languages</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400">A language $L$ is a set of strings. A computational problem can be framed as a membership query: <em>"Does string $w$ belong to language $L$?"</em></p>
+        </div>
+        <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="w-12 h-12 rounded-lg bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center text-violet-600 dark:text-violet-400 mb-4 text-xl">🤖</div>
+          <h3 class="font-bold text-lg mb-2">Automata</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400">Abstract mathematical machines (like DFAs, PDAs, and Turing Machines) are used to define which classes of languages can be recognized algorithmically.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 2. 3D TURING MACHINE SECTION -->
+    <!-- ================================================================= -->
+    <section id="turing" class="scroll-mt-24 space-y-8">
+      <div class="space-y-4">
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+          The Turing Machine <span class="text-indigo-500 text-sm align-top ml-2 px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/40">3D Interactive</span>
+        </h2>
+        <p class="text-slate-600 dark:text-slate-400 max-w-3xl">
+          Invented by Alan Turing in 1936, this theoretical device consists of an infinite tape, a read/write head, and a state register. Despite its simplicity, it can compute <em>anything</em> that any modern supercomputer can compute.
+        </p>
+      </div>
+
+      <div class="flex flex-col lg:flex-row gap-6">
+        <!-- 3D Canvas Area -->
+        <div class="flex-1 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden relative min-h-[450px] flex flex-col">
+          <div class="absolute top-4 left-4 z-10 bg-slate-800/80 backdrop-blur-md p-3 rounded-xl border border-slate-700/50 shadow-lg text-sm text-slate-300">
+            <div class="font-mono font-bold text-white mb-1">Algorithm: Binary Increment (+1)</div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+              Current State: <span id="tm-ui-state" class="text-indigo-400 font-bold">q_start</span>
+            </div>
+            <div class="mt-1">
+              Symbol under head: <span id="tm-ui-symbol" class="text-emerald-400 font-bold font-mono">B</span>
+            </div>
+          </div>
+          
+          <!-- WebGL Container -->
+          <div id="tm-canvas-container" class="w-full h-full flex-1 cursor-move"></div>
+
+          <!-- Controls Overlay -->
+          <div class="absolute bottom-0 left-0 w-full bg-slate-900/90 backdrop-blur-lg border-t border-slate-800 p-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex gap-2">
+              <button id="btn-tm-play" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-medium transition flex items-center gap-2 shadow-lg shadow-indigo-500/20">
+                ▶ Play
+              </button>
+              <button id="btn-tm-pause" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-medium transition hidden">
+                ⏸ Pause
+              </button>
+              <button id="btn-tm-step" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white rounded-lg font-medium transition">
+                ⏭ Step
+              </button>
+              <button id="btn-tm-reset" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-red-400 rounded-lg font-medium transition">
+                ↺ Reset
+              </button>
+            </div>
+            <div class="flex items-center gap-3 text-sm text-slate-400">
+              <label for="tm-speed" class="font-medium">Speed:</label>
+              <input type="range" id="tm-speed" min="1" max="10" value="5" class="accent-indigo-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Rules / State Machine Panel -->
+        <div class="w-full lg:w-80 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col shadow-sm">
+          <h3 class="font-bold text-lg mb-4 border-b border-slate-100 dark:border-slate-800 pb-2">Transition Function $\delta$</h3>
+          <div class="flex-1 overflow-y-auto pr-2 space-y-2 text-xs font-mono" id="tm-rules-container">
+            <!-- Rules injected by JS -->
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-500 dark:text-slate-400">
+            <p><strong>Goal:</strong> Find the right end of the binary string, add 1, carry over if needed, then rewind.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 3. DECIDABILITY & HALTING PROBLEM -->
+    <!-- ================================================================= -->
+    <section id="decidability" class="scroll-mt-24 space-y-8">
+      <div class="space-y-4">
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">The Halting Problem</h2>
+        <p class="text-slate-600 dark:text-slate-400 max-w-3xl">
+          Not all problems can be solved by algorithms. Turing proved that there exists <strong>no general algorithm</strong> that can determine, for every possible program and input, whether the program will eventually stop (halt) or run forever.
+        </p>
+      </div>
+
+      <div class="bg-indigo-50 dark:bg-indigo-900/10 rounded-3xl p-6 sm:p-10 border border-indigo-100 dark:border-indigo-500/20 relative overflow-hidden">
+        <!-- Background decorative elements -->
+        <div class="absolute -right-20 -top-20 w-64 h-64 bg-indigo-500/10 blur-3xl rounded-full pointer-events-none"></div>
+        <div class="absolute -left-20 -bottom-20 w-64 h-64 bg-violet-500/10 blur-3xl rounded-full pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+          <div>
+            <h3 class="text-xl font-bold mb-4 text-indigo-900 dark:text-indigo-300">The Paradox by Contradiction</h3>
+            <p class="text-slate-700 dark:text-slate-300 mb-4 text-sm leading-relaxed">
+              Assume a magical function <code class="bg-white dark:bg-slate-800 px-1 rounded text-indigo-600 dark:text-indigo-400">Halt(P, I)</code> exists. It returns True if program P halts on input I, and False if it loops.
+            </p>
+            <p class="text-slate-700 dark:text-slate-300 mb-6 text-sm leading-relaxed">
+              Now, we write a malicious program <code class="bg-white dark:bg-slate-800 px-1 rounded text-pink-600 dark:text-pink-400">Paradox(X)</code>. It asks <code>Halt(X, X)</code>. If <code>Halt</code> says X halts, <code>Paradox</code> intentionally loops forever. If <code>Halt</code> says X loops, <code>Paradox</code> halts immediately.
+            </p>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-inner border border-slate-200 dark:border-slate-700 font-mono text-xs overflow-x-auto">
+<span class="text-pink-500">function</span> Paradox(X) {
+  <span class="text-pink-500">if</span> ( Halt(X, X) == <span class="text-indigo-400">true</span> ) {
+    <span class="text-slate-500">// If X halts, we loop</span>
+    <span class="text-pink-500">while</span> (<span class="text-indigo-400">true</span>) { }
+  } <span class="text-pink-500">else</span> {
+    <span class="text-slate-500">// If X loops, we halt</span>
+    <span class="text-pink-500">return</span>;
+  }
+}
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 text-center">
+            <div class="mb-4 text-slate-500 dark:text-slate-400 text-sm font-medium">What happens when we run:</div>
+            <div class="text-2xl font-mono font-bold text-pink-500 mb-6">Paradox(Paradox)</div>
+            
+            <button id="btn-paradox" class="w-full py-3 bg-gradient-to-r from-pink-500 to-indigo-500 hover:from-pink-600 hover:to-indigo-600 text-white rounded-xl font-bold shadow-lg shadow-pink-500/30 transition transform hover:scale-[1.02] active:scale-95">
+              Execute Paradox
+            </button>
+
+            <div id="paradox-result" class="mt-6 text-sm font-medium text-slate-700 dark:text-slate-300 hidden opacity-0 transition-opacity duration-500">
+              <!-- Content injected by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 4. PROBLEM LAB: POST CORRESPONDENCE PROBLEM -->
+    <!-- ================================================================= -->
+    <section id="visualisers" class="scroll-mt-24 space-y-8">
+      <div class="space-y-4">
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+          Undecidability Lab: <span class="text-indigo-500">PCP</span>
+        </h2>
+        <p class="text-slate-600 dark:text-slate-400 max-w-3xl">
+          The Post Correspondence Problem (PCP) is a famous undecidable puzzle. You are given a set of dominoes, each with a top and bottom string. Your goal is to arrange a sequence of dominoes (you can reuse them) such that the concatenated top string exactly matches the concatenated bottom string.
+        </p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm">
+        <div class="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <h3 class="font-bold text-lg">PCP Challenge</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Click the dominoes to build your sequence. Can you make the top and bottom strings identical?</p>
+          </div>
+          <button id="btn-pcp-reset" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-sm font-medium transition">
+            Clear Board
+          </button>
+        </div>
+
+        <!-- Domino Source -->
+        <div class="flex flex-wrap gap-4 justify-center mb-10" id="pcp-source-dominoes">
+          <!-- Dominoes injected by JS -->
+        </div>
+
+        <!-- Construction Area -->
+        <div class="bg-slate-50 dark:bg-slate-950 rounded-2xl p-6 border-2 border-dashed border-slate-200 dark:border-slate-800 min-h-[200px] flex flex-col justify-center relative">
+          <div class="absolute top-3 left-4 text-xs font-bold text-slate-400 tracking-wider uppercase">Your Sequence</div>
+          
+          <div class="flex gap-2 overflow-x-auto pb-4 items-center min-h-[100px]" id="pcp-board">
+            <p class="text-slate-400 dark:text-slate-500 text-sm italic mx-auto" id="pcp-empty-msg">Select a domino to start.</p>
+          </div>
+
+          <!-- Result visualization -->
+          <div class="mt-6 space-y-3 font-mono text-lg bg-white dark:bg-slate-900 p-4 rounded-xl shadow-inner border border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-4">
+              <span class="text-xs font-bold text-slate-400 uppercase w-16">Top:</span>
+              <span id="pcp-res-top" class="tracking-widest text-indigo-600 dark:text-indigo-400 break-all min-h-[28px]"></span>
+            </div>
+            <div class="w-full h-px bg-slate-100 dark:bg-slate-800"></div>
+            <div class="flex items-center gap-4">
+              <span class="text-xs font-bold text-slate-400 uppercase w-16">Bottom:</span>
+              <span id="pcp-res-bottom" class="tracking-widest text-emerald-600 dark:text-emerald-400 break-all min-h-[28px]"></span>
+            </div>
+          </div>
+          
+          <div id="pcp-status" class="mt-4 text-center font-bold text-lg h-8 transition-all"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ============================================================================
+    // UTILS & UI
+    // ============================================================================
+    const showToast = (msg, type = 'info') => {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error' ? 'bg-red-500 text-white' : type === 'success' ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-white';
+      toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg transform transition-all duration-300 translate-y-10 opacity-0 text-sm font-medium flex items-center gap-2`;
+      toast.innerHTML = type === 'error' ? '⚠️ ' + msg : type === 'success' ? '✨ ' + msg : 'ℹ️ ' + msg;
+      container.appendChild(toast);
+      
+      // Animate in
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-10', 'opacity-0');
+      });
+
+      // Animate out and remove
+      setTimeout(() => {
+        toast.classList.add('translate-y-10', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    };
+
+    // Theme logic
+    const toggleBtn = document.getElementById('theme-toggle');
+    toggleBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    // ============================================================================
+    // 3D TURING MACHINE LOGIC
+    // ============================================================================
+    let tmScene, tmCamera, tmRenderer, tmHead;
+    let tmCells = [];
+    const cellWidth = 2.2;
+    
+    // TM State Machine data (Binary Incrementer)
+    // Tape starts with a binary number. Head starts at left-most digit.
+    // Goal: Find right end, add 1, carry over to left, rewind to start.
+    const tmRules = {
+      'q_start': {
+        '0': { write: '0', move: 'R', next: 'q_start', desc: 'Scan right' },
+        '1': { write: '1', move: 'R', next: 'q_start', desc: 'Scan right' },
+        'B': { write: 'B', move: 'L', next: 'q_add', desc: 'Found end, step left' }
+      },
+      'q_add': {
+        '1': { write: '0', move: 'L', next: 'q_add', desc: 'Carry over 1' },
+        '0': { write: '1', move: 'L', next: 'q_rewind', desc: 'Add 1, no carry' },
+        'B': { write: '1', move: 'L', next: 'q_rewind', desc: 'Overflow, write 1' }
+      },
+      'q_rewind': {
+        '0': { write: '0', move: 'L', next: 'q_rewind', desc: 'Rewind left' },
+        '1': { write: '1', move: 'L', next: 'q_rewind', desc: 'Rewind left' },
+        'B': { write: 'B', move: 'R', next: 'q_halt', desc: 'Found start, HALT' }
+      }
+    };
+
+    const initialTapeContent = ['B', '1', '0', '1', '1', 'B', 'B', 'B', 'B'];
+    let tapeState = [];
+    let headIndex = 1;
+    let currentState = 'q_start';
+    let isPlaying = false;
+    let tmLoopInterval = null;
+    let headTargetX = 0;
+
+    function createCellTexture(text, isActive = false) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256; canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      
+      const isDark = document.documentElement.classList.contains('dark');
+      
+      // Background
+      ctx.fillStyle = isDark ? '#1e293b' : '#ffffff';
+      ctx.fillRect(0,0,256,256);
+      
+      // Border
+      ctx.strokeStyle = isActive ? '#6366f1' : (isDark ? '#334155' : '#e2e8f0');
+      ctx.lineWidth = isActive ? 16 : 8;
+      ctx.strokeRect(0,0,256,256);
+      
+      // Text
+      ctx.fillStyle = isActive ? '#6366f1' : (isDark ? '#cbd5e1' : '#334155');
+      if (text === 'B') ctx.fillStyle = isDark ? '#475569' : '#cbd5e1'; // Fade blanks
+      
+      ctx.font = 'bold 120px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 128, 138);
+      
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    function init3DTM() {
+      const container = document.getElementById('tm-canvas-container');
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+
+      tmScene = new THREE.Scene();
+      // Background color matches slate-900
+      tmScene.background = new THREE.Color('#0f172a');
+      tmScene.fog = new THREE.Fog('#0f172a', 10, 30);
+
+      tmCamera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+      tmCamera.position.set(0, 8, 14);
+      tmCamera.lookAt(0, 0, 0);
+
+      tmRenderer = new THREE.WebGLRenderer({ antialias: true });
+      tmRenderer.setSize(width, height);
+      tmRenderer.shadowMap.enabled = true;
+      container.appendChild(tmRenderer.domElement);
+
+      // Lighting
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+      tmScene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      dirLight.position.set(5, 10, 5);
+      dirLight.castShadow = true;
+      tmScene.add(dirLight);
+
+      // Build Tape
+      const geometry = new THREE.BoxGeometry(2, 0.5, 2);
+      
+      tapeState = [...initialTapeContent];
+      for (let i = 0; i < 20; i++) {
+        // Center the starting string around x=0
+        const char = tapeState[i] || 'B';
+        if(!tapeState[i]) tapeState[i] = 'B';
+
+        const material = new THREE.MeshStandardMaterial({ 
+          map: createCellTexture(char, false),
+          roughness: 0.2,
+          metalness: 0.1
+        });
+        
+        const cell = new THREE.Mesh(geometry, material);
+        cell.position.x = (i - 5) * cellWidth; // Offset to center
+        cell.position.y = 0;
+        cell.receiveShadow = true;
+        cell.castShadow = true;
+        
+        tmScene.add(cell);
+        tmCells.push({ mesh: cell, char: char });
+      }
+
+      // Build Head
+      const headGeo = new THREE.ConeGeometry(0.8, 1.5, 4);
+      const headMat = new THREE.MeshStandardMaterial({ 
+        color: 0x6366f1, 
+        roughness: 0.3,
+        metalness: 0.8,
+        emissive: 0x4f46e5,
+        emissiveIntensity: 0.4
+      });
+      tmHead = new THREE.Mesh(headGeo, headMat);
+      tmHead.rotation.y = Math.PI / 4;
+      tmHead.rotation.x = Math.PI; // Point down
+      tmHead.position.y = 2;
+      tmHead.castShadow = true;
+      tmScene.add(tmHead);
+
+      // Handle Resize
+      window.addEventListener('resize', () => {
+        if(!container) return;
+        tmCamera.aspect = container.clientWidth / container.clientHeight;
+        tmCamera.updateProjectionMatrix();
+        tmRenderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      // Mouse drag to move camera slightly (interactivity)
+      let isDragging = false, prevX = 0;
+      container.addEventListener('mousedown', e => { isDragging = true; prevX = e.clientX; });
+      window.addEventListener('mouseup', () => isDragging = false);
+      window.addEventListener('mousemove', e => {
+        if(isDragging) {
+          const deltaX = e.clientX - prevX;
+          tmCamera.position.x -= deltaX * 0.05;
+          tmCamera.lookAt(tmHead.position.x, 0, 0);
+          prevX = e.clientX;
+        }
+      });
+
+      updateTMVisuals();
+      populateRulesUI();
+      animateTM();
+    }
+
+    function updateTMVisuals() {
+      // Update textures based on tape state
+      tmCells.forEach((cellData, i) => {
+        const expectedChar = tapeState[i] || 'B';
+        const isActive = (i === headIndex);
+        
+        // Only recreate texture if changed or active status changed
+        if (cellData.char !== expectedChar || cellData.isActive !== isActive) {
+          cellData.mesh.material.map = createCellTexture(expectedChar, isActive);
+          cellData.mesh.material.needsUpdate = true;
+          cellData.char = expectedChar;
+          cellData.isActive = isActive;
+        }
+
+        // Lift active cell slightly
+        cellData.mesh.position.y = isActive ? 0.3 : 0;
+      });
+
+      // Set target for head animation
+      headTargetX = (headIndex - 5) * cellWidth;
+
+      // Update UI texts
+      document.getElementById('tm-ui-state').textContent = currentState;
+      document.getElementById('tm-ui-state').className = currentState === 'q_halt' ? 'text-emerald-400 font-bold' : 'text-indigo-400 font-bold';
+      document.getElementById('tm-ui-symbol').textContent = tapeState[headIndex] || 'B';
+      highlightRule(currentState, tapeState[headIndex] || 'B');
+    }
+
+    function animateTM() {
+      requestAnimationFrame(animateTM);
+      
+      // Lerp head position
+      tmHead.position.x += (headTargetX - tmHead.position.x) * 0.1;
+      
+      // Hover effect for head
+      tmHead.position.y = 2 + Math.sin(Date.now() * 0.005) * 0.1;
+      
+      // Camera follows head smoothly
+      const targetCamX = tmHead.position.x;
+      tmCamera.position.x += (targetCamX - tmCamera.position.x) * 0.05;
+
+      tmRenderer.render(tmScene, tmCamera);
+    }
+
+    function populateRulesUI() {
+      const container = document.getElementById('tm-rules-container');
+      container.innerHTML = '';
+      
+      Object.keys(tmRules).forEach(state => {
+        const stateRules = tmRules[state];
+        Object.keys(stateRules).forEach(symbol => {
+          const rule = stateRules[symbol];
+          const id = `rule-${state}-${symbol}`;
+          const ruleDiv = document.createElement('div');
+          ruleDiv.id = id;
+          ruleDiv.className = 'px-2 py-1.5 rounded bg-slate-50 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400 transition-colors border border-transparent';
+          ruleDiv.innerHTML = `
+            <div class="flex justify-between items-center">
+              <span>$\delta$(${state}, <span class="text-indigo-500 font-bold">${symbol}</span>) = (${rule.next}, <span class="text-emerald-500 font-bold">${rule.write}</span>, <span class="text-amber-500 font-bold">${rule.move}</span>)</span>
+            </div>
+            <div class="text-[10px] opacity-70 mt-0.5">${rule.desc}</div>
+          `;
+          container.appendChild(ruleDiv);
+        });
+      });
+      
+      // Render KaTeX for rules
+      renderMathInElement(container, { delimiters: [{left: '$', right: '$', display: false}] });
+    }
+
+    function highlightRule(state, symbol) {
+      // Clear old highlights
+      document.querySelectorAll('[id^="rule-"]').forEach(el => {
+        el.classList.remove('bg-indigo-100', 'dark:bg-indigo-900/40', 'border-indigo-300', 'dark:border-indigo-600', 'text-indigo-900', 'dark:text-indigo-100');
+        el.classList.add('bg-slate-50', 'dark:bg-slate-800/50', 'text-slate-600', 'dark:text-slate-400');
+      });
+      
+      const activeRuleId = `rule-${state}-${symbol}`;
+      const activeEl = document.getElementById(activeRuleId);
+      if(activeEl) {
+        activeEl.classList.remove('bg-slate-50', 'dark:bg-slate-800/50', 'text-slate-600', 'dark:text-slate-400');
+        activeEl.classList.add('bg-indigo-100', 'dark:bg-indigo-900/40', 'border-indigo-300', 'dark:border-indigo-600', 'text-indigo-900', 'dark:text-indigo-100');
+        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function stepTM() {
+      if(currentState === 'q_halt') {
+        showToast('Machine has halted. Reset to run again.');
+        pauseTM();
+        return;
+      }
+
+      const symbol = tapeState[headIndex] || 'B';
+      const stateRules = tmRules[currentState];
+      
+      if(!stateRules || !stateRules[symbol]) {
+        currentState = 'q_halt';
+        updateTMVisuals();
+        showToast('No rule found, machine crashed/halted!', 'error');
+        pauseTM();
+        return;
+      }
+
+      const rule = stateRules[symbol];
+      
+      // Execute rule
+      tapeState[headIndex] = rule.write;
+      currentState = rule.next;
+      
+      if(rule.move === 'R') headIndex++;
+      else if(rule.move === 'L') headIndex--;
+
+      // Extend tape if out of bounds visually
+      if(headIndex < 0) headIndex = 0; // Prevent going off left edge for this visualizer
+      if(headIndex >= 20) headIndex = 19; 
+
+      updateTMVisuals();
+      
+      if(currentState === 'q_halt') {
+        showToast('Computation Complete! Number incremented.', 'success');
+        pauseTM();
+      }
+    }
+
+    function playTM() {
+      if(currentState === 'q_halt') return;
+      isPlaying = true;
+      document.getElementById('btn-tm-play').classList.add('hidden');
+      document.getElementById('btn-tm-pause').classList.remove('hidden');
+      
+      const speed = document.getElementById('tm-speed').value;
+      const interval = 1100 - (speed * 100);
+      
+      tmLoopInterval = setInterval(stepTM, interval);
+    }
+
+    function pauseTM() {
+      isPlaying = false;
+      document.getElementById('btn-tm-play').classList.remove('hidden');
+      document.getElementById('btn-tm-pause').classList.add('hidden');
+      clearInterval(tmLoopInterval);
+    }
+
+    function resetTM() {
+      pauseTM();
+      tapeState = [...initialTapeContent];
+      headIndex = 1;
+      currentState = 'q_start';
+      updateTMVisuals();
+    }
+
+    // TM Event Listeners
+    document.getElementById('btn-tm-play').addEventListener('click', playTM);
+    document.getElementById('btn-tm-pause').addEventListener('click', pauseTM);
+    document.getElementById('btn-tm-step').addEventListener('click', () => { pauseTM(); stepTM(); });
+    document.getElementById('btn-tm-reset').addEventListener('click', resetTM);
+    document.getElementById('tm-speed').addEventListener('input', () => {
+      if(isPlaying) { pauseTM(); playTM(); }
+    });
+
+    // ============================================================================
+    // HALTING PROBLEM PARADOX LOGIC
+    // ============================================================================
+    document.getElementById('btn-paradox').addEventListener('click', function() {
+      const btn = this;
+      const res = document.getElementById('paradox-result');
+      
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></span> Analyzing...`;
+      res.classList.add('hidden', 'opacity-0');
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = `Execute Paradox`;
+        res.classList.remove('hidden');
+        
+        // Simulate contradiction logic
+        res.innerHTML = `
+          <div class="text-left bg-red-50 dark:bg-red-900/20 p-4 rounded-lg border border-red-200 dark:border-red-800 space-y-2">
+            <p class="text-red-600 dark:text-red-400 font-bold">💥 Logical Contradiction Detected</p>
+            <ul class="list-disc pl-5 text-red-700 dark:text-red-300 text-sm space-y-1">
+              <li>If <code>Halt(Paradox, Paradox)</code> claims it halts... Paradox loops forever (False).</li>
+              <li>If <code>Halt(Paradox, Paradox)</code> claims it loops... Paradox halts (False).</li>
+            </ul>
+            <p class="pt-2 text-slate-800 dark:text-slate-200 font-semibold">Conclusion: A perfect <code>Halt()</code> function cannot exist!</p>
+          </div>
+        `;
+        
+        requestAnimationFrame(() => res.classList.remove('opacity-0'));
+      }, 1500);
+    });
+
+    // ============================================================================
+    // POST CORRESPONDENCE PROBLEM (PCP) LOGIC
+    // ============================================================================
+    // A classic solvable PCP instance
+    const pcpTiles = [
+      { id: 1, top: "1", bottom: "111" },
+      { id: 2, top: "10111", bottom: "10" },
+      { id: 3, top: "10", bottom: "0" }
+    ];
+    // Sol: 2, 1, 1, 3
+    // Top: 10111 + 1 + 1 + 10 = 101111110
+    // Bot: 10 + 111 + 111 + 0 = 101111110
+
+    let pcpSequence = [];
+
+    function initPCPGame() {
+      const sourceContainer = document.getElementById('pcp-source-dominoes');
+      
+      pcpTiles.forEach((tile) => {
+        const dom = document.createElement('button');
+        dom.className = 'flex flex-col items-center bg-white dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-600 rounded-xl overflow-hidden hover:border-indigo-500 dark:hover:border-indigo-500 hover:shadow-lg hover:shadow-indigo-500/20 transition-all transform hover:-translate-y-1 active:translate-y-0 w-20';
+        dom.innerHTML = `
+          <div class="w-full py-3 text-center font-mono font-bold text-indigo-600 dark:text-indigo-400 text-lg border-b-2 border-slate-300 dark:border-slate-600">${tile.top}</div>
+          <div class="w-full py-3 text-center font-mono font-bold text-emerald-600 dark:text-emerald-400 text-lg">${tile.bottom}</div>
+        `;
+        dom.onclick = () => addTileToBoard(tile);
+        sourceContainer.appendChild(dom);
+      });
+    }
+
+    function addTileToBoard(tile) {
+      pcpSequence.push(tile);
+      updatePCPBoard();
+    }
+
+    function updatePCPBoard() {
+      const board = document.getElementById('pcp-board');
+      const msg = document.getElementById('pcp-empty-msg');
+      const resTop = document.getElementById('pcp-res-top');
+      const resBot = document.getElementById('pcp-res-bottom');
+      const status = document.getElementById('pcp-status');
+
+      if (pcpSequence.length > 0) {
+        if(msg) msg.style.display = 'none';
+      } else {
+        if(msg) msg.style.display = 'block';
+      }
+
+      // Rebuild board UI
+      // Remove all elements except the msg
+      Array.from(board.children).forEach(c => {
+        if(c.id !== 'pcp-empty-msg') c.remove();
+      });
+
+      let topStr = "";
+      let botStr = "";
+
+      pcpSequence.forEach((tile, index) => {
+        topStr += tile.top;
+        botStr += tile.bottom;
+
+        const dom = document.createElement('div');
+        dom.className = 'flex flex-col items-center bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg overflow-hidden shrink-0 w-14 animate-[fade-enter_0.3s_ease-out] relative group cursor-pointer';
+        dom.innerHTML = `
+          <div class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition shadow">×</div>
+          <div class="w-full py-2 text-center font-mono font-semibold text-indigo-600 dark:text-indigo-400 border-b border-slate-300 dark:border-slate-600">${tile.top}</div>
+          <div class="w-full py-2 text-center font-mono font-semibold text-emerald-600 dark:text-emerald-400">${tile.bottom}</div>
+        `;
+        // Allow removing specific tile
+        dom.onclick = () => {
+          pcpSequence.splice(index, 1);
+          updatePCPBoard();
+        };
+        board.appendChild(dom);
+      });
+
+      resTop.textContent = topStr;
+      resBot.textContent = botStr;
+
+      // Check win/loss state
+      status.className = 'mt-4 text-center font-bold text-lg h-8 transition-all';
+      if (pcpSequence.length === 0) {
+        status.textContent = "";
+      } else if (topStr === botStr) {
+        status.textContent = "🎉 Match Found! You solved it!";
+        status.classList.add('text-emerald-500');
+        showToast("PCP solved! Excellent logical thinking.", 'success');
+      } else {
+        // Check if one is a prefix of another
+        if (topStr.startsWith(botStr) || botStr.startsWith(topStr)) {
+          status.textContent = "Keep going... (Prefix match)";
+          status.classList.add('text-amber-500');
+        } else {
+          status.textContent = "Mismatch! (No longer a prefix)";
+          status.classList.add('text-red-500');
+        }
+      }
+    }
+
+    document.getElementById('btn-pcp-reset').addEventListener('click', () => {
+      pcpSequence = [];
+      updatePCPBoard();
+    });
+
+    // ============================================================================
+    // INIT ALL
+    // ============================================================================
+    window.onload = () => {
+      init3DTM();
+      initPCPGame();
+      showToast('Welcome to Computability Lab. Systems initialized.');
+    };
+  </script>
+</body>
+</html>
