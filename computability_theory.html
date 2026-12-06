@@ -248,22 +248,29 @@
 
       <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-6">
         <!-- Controls Header -->
-        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
-          <div class="flex flex-wrap items-center gap-3">
-            <label for="tm-program" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Select Program:</label>
-            <select id="tm-program" class="rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="even">1. Even or Odd Binary Checker (Computable & Halts)</option>
-              <option value="invert">2. Bit Flipper / NOT Gate (Computable & Halts)</option>
-              <option value="infinite">3. Infinite Loop Trap (Never Halts!)</option>
-            </select>
-          </div>
+        <div class="flex flex-col gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 w-full">
+            <div class="flex flex-col gap-2 w-full lg:w-auto overflow-hidden">
+              <label for="tm-program" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Select Program:</label>
+              <!-- Responsive constraint classes: w-full, truncate on mobile -->
+              <select id="tm-program" class="w-full sm:max-w-md rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 truncate">
+                <option value="even">1. Even or Odd Binary Checker (Computable & Halts)</option>
+                <option value="invert">2. Bit Flipper / NOT Gate (Computable & Halts)</option>
+                <option value="infinite">3. Infinite Loop Trap (Never Halts!)</option>
+              </select>
+            </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="tm-custom-input" type="text" maxlength="10" value="10110" placeholder="e.g. 10110" class="w-28 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-mono text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button id="tm-load-btn" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold transition">Load Tape</button>
-            <button id="tm-step-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition">Step →</button>
-            <button id="tm-run-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition">Auto Run</button>
-            <button id="tm-reset-btn" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">Reset</button>
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+              <input id="tm-custom-input" type="text" maxlength="10" value="10110" placeholder="e.g. 10110" class="w-full sm:w-28 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-mono text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button id="tm-load-btn" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold transition flex-1 sm:flex-none">Load Tape</button>
+              <button id="tm-step-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition flex-1 sm:flex-none">Step →</button>
+              <button id="tm-run-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition flex-1 sm:flex-none">Auto Run</button>
+              <button id="tm-reset-btn" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition flex-1 sm:flex-none">Reset</button>
+            </div>
+          </div>
+          <!-- Dynamic Task Explainer -->
+          <div id="tm-task-explainer" class="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-xs sm:text-sm text-indigo-900 dark:text-indigo-200 leading-relaxed">
+            <!-- Dynamic text updated via JS -->
           </div>
         </div>
 
@@ -831,6 +838,12 @@
     let tmTimer = null;
     let tmHalted = false;
 
+    const tmTaskExplainers = {
+      'even': '<strong>Goal:</strong> Check if a binary number is even or odd. <br><strong>How it works:</strong> The machine scans to the right until it finds a blank space, then takes one step left to read the least significant (rightmost) bit. If it is 0, it halts and reports EVEN. If 1, it halts and reports ODD.',
+      'invert': '<strong>Goal:</strong> Flip all bits (a logical NOT gate). <br><strong>How it works:</strong> It scans the tape from left to right, overwriting every 0 with a 1, and every 1 with a 0. It immediately halts when it reaches the first empty cell.',
+      'infinite': '<strong>Goal:</strong> Trap the machine in an infinite loop. <br><strong>How it works:</strong> The machine steps right, then immediately steps left, forever toggling between two states. It will never reach a HALT state, proving that a computer can be programmed to run forever without a solution!'
+    };
+
     function initTuringMachine() {
       clearInterval(tmTimer);
       tmTimer = null;
@@ -839,6 +852,9 @@
       const raw = document.getElementById('tm-custom-input').value.trim() || '10110';
       const cleaned = raw.replace(/[^01]/g, '') || '10110';
       document.getElementById('tm-custom-input').value = cleaned;
+
+      const prog = document.getElementById('tm-program').value;
+      document.getElementById('tm-task-explainer').innerHTML = tmTaskExplainers[prog];
 
       tmTape = ['_', ...cleaned.split(''), '_', '_'];
       tmHead = 1;
