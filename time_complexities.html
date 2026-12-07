@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithmic Complexity Visualizer</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f8fafc; /* Slate 50 */
+        }
+        
+        /* Custom scrollbar for a polished look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* Range slider styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #3b82f6; /* Blue 500 */
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #334155; /* Slate 700 */
+            border-radius: 2px;
+        }
+        
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 border-b border-slate-800 p-4 shadow-md sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">
+                    Complexity Visualizer
+                </h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="text-sm font-medium text-slate-300">Operations Count: <span id="opCount" class="font-mono text-emerald-400 font-bold text-lg">0</span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl mx-auto w-full p-4 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left Panel: Controls & Info -->
+        <div class="lg:col-span-1 flex flex-col gap-6">
+            
+            <!-- Control Card -->
+            <div class="bg-slate-800 rounded-xl p-5 shadow-lg border border-slate-700">
+                <h2 class="text-lg font-semibold mb-4 border-b border-slate-700 pb-2">Configuration</h2>
+                
+                <div class="space-y-4">
+                    <!-- Algorithm Selection -->
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-1">Select Algorithm (Complexity)</label>
+                        <select id="algoSelect" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-sm focus:outline-none focus:border-blue-500 transition-colors">
+                            <option value="o1">Array Access - O(1)</option>
+                            <option value="ologn">Binary Search - O(log n)</option>
+                            <option value="on">Linear Search - O(n)</option>
+                            <option value="onlogn">Merge Sort - O(n log n)</option>
+                            <option value="on2">Bubble Sort - O(n²)</option>
+                        </select>
+                    </div>
+
+                    <!-- Target Selection (Dynamic) -->
+                    <div id="targetContainer" class="hidden">
+                        <div class="flex justify-between text-sm text-slate-400 mb-1">
+                            <label id="targetLabel">Target</label>
+                        </div>
+                        <input type="number" id="targetInput" class="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-sm focus:outline-none focus:border-blue-500 transition-colors" value="0">
+                        <p id="targetHint" class="text-xs text-slate-500 mt-1"></p>
+                    </div>
+
+                    <!-- Input Size (N) -->
+                    <div>
+                        <div class="flex justify-between text-sm text-slate-400 mb-1">
+                            <label>Input Size (N)</label>
+                            <span id="sizeValue">30</span>
+                        </div>
+                        <input type="range" id="sizeSlider" min="5" max="100" value="30">
+                    </div>
+
+                    <!-- Animation Speed -->
+                    <div>
+                        <div class="flex justify-between text-sm text-slate-400 mb-1">
+                            <label>Animation Speed</label>
+                            <span id="speedValue">Normal</span>
+                        </div>
+                        <input type="range" id="speedSlider" min="1" max="100" value="50">
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="pt-2 flex gap-3">
+                        <button id="btnPlay" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-medium py-2 rounded-lg transition-colors shadow-md shadow-blue-900/20">
+                            Play Animation
+                        </button>
+                        <button id="btnReset" class="px-4 bg-slate-700 hover:bg-slate-600 text-white font-medium py-2 rounded-lg transition-colors">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Theory/Info Card based on Handout -->
+            <div class="bg-slate-800 rounded-xl p-5 shadow-lg border border-slate-700 flex-1">
+                <h2 class="text-lg font-semibold mb-3 border-b border-slate-700 pb-2 flex justify-between items-center">
+                    <span>Theory</span>
+                </h2>
+                
+                <div id="infoContent" class="text-sm text-slate-300 space-y-3 leading-relaxed">
+                    <!-- Content injected via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Visualizations -->
+        <div class="lg:col-span-2 flex flex-col gap-6">
+            
+            <!-- Animation View -->
+            <div class="bg-slate-800 rounded-xl p-4 shadow-lg border border-slate-700 flex flex-col h-[400px]">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-sm font-semibold text-slate-200">Algorithm Execution Viewer</h2>
+                    <div class="flex gap-2 text-xs flex-wrap justify-end">
+                        <div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-blue-500 inline-block shadow-[0_0_5px_#3b82f6]"></span> Normal</div>
+                        <div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-purple-400 inline-block shadow-[0_0_5px_#c084fc]"></span> L-Sub</div>
+                        <div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-pink-400 inline-block shadow-[0_0_5px_#f472b6]"></span> R-Sub</div>
+                        <div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-yellow-400 inline-block shadow-[0_0_5px_#facc15]"></span> Active/Inspect</div>
+                        <div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-red-500 inline-block shadow-[0_0_5px_#ef4444]"></span> Swap/Bounds</div>
+                        <div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block shadow-[0_0_5px_#10b981]"></span> Done</div>
+                    </div>
+                </div>
+                <div class="flex-1 bg-slate-900 rounded-lg overflow-hidden relative w-full h-full border-2 border-slate-800/50" id="canvasContainer">
+                    <canvas id="animCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Graph View -->
+            <div class="bg-slate-800 rounded-xl p-4 shadow-lg border border-slate-700 flex flex-col h-[300px]">
+                <h2 class="text-sm font-semibold text-slate-200 mb-2">Big-O Growth Comparison</h2>
+                <div class="flex-1 bg-slate-900 rounded-lg overflow-hidden relative w-full h-full p-2 border-2 border-slate-800/50" id="graphContainer">
+                    <canvas id="graphCanvas"></canvas>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Scripting for Logic and Visualization -->
+    <script>
+        // --- Data Definitions ---
+        const handoutData = {
+            'o1': {
+                title: 'O(1) - Constant Time',
+                growth: 'The operation takes the same amount of time regardless of input size.',
+                examples: 'Accessing an element by index in an array, pushing/popping on a stack.',
+                space: 'Uses a fixed amount of memory regardless of input size (e.g., iterative variable swap).'
+            },
+            'ologn': {
+                title: 'O(log n) - Logarithmic Time',
+                growth: 'Time increases slowly even as n grows large; typically seen in divide-and-conquer algorithms.',
+                examples: 'Binary search in a sorted array, inserting/searching in a balanced BST.',
+                space: 'Space grows logarithmically, often due to recursion depth.'
+            },
+            'on': {
+                title: 'O(n) - Linear Time',
+                growth: 'Time increases directly with input size; the algorithm examines each element once.',
+                examples: 'Linear search, traversing a linked list, finding min/max in an unsorted array.',
+                space: 'Memory proportional to input size (e.g., storing an array or list of size n).'
+            },
+            'onlogn': {
+                title: 'O(n log n) - Linearithmic Time',
+                growth: 'Slightly slower than linear; common in efficient sorting algorithms.',
+                examples: 'Merge sort, Heap sort, Quick sort (average case).',
+                space: 'Varies by algorithm. Merge sort typically requires O(n) auxiliary space.'
+            },
+            'on2': {
+                title: 'O(n²) - Quadratic Time',
+                growth: 'Time increases with the square of input size; typical in algorithms with nested loops.',
+                examples: 'Bubble sort, Insertion sort, Selection sort.',
+                space: 'Often O(1) auxiliary space if sorting in place, but 2D matrix storage takes O(n²) space.'
+            }
+        };
+
+        // --- State Management ---
+        const state = {
+            algo: 'o1',
+            n: 30,
+            delayMs: 50,
+            array: [],
+            colors: [], // specific color for each bar
+            offsets: [], // animated x-offsets for smooth swapping
+            isPlaying: false,
+            abortController: null,
+            operations: 0
+        };
+
+        // --- DOM Elements ---
+        const els = {
+            algoSelect: document.getElementById('algoSelect'),
+            targetContainer: document.getElementById('targetContainer'),
+            targetLabel: document.getElementById('targetLabel'),
+            targetInput: document.getElementById('targetInput'),
+            targetHint: document.getElementById('targetHint'),
+            sizeSlider: document.getElementById('sizeSlider'),
+            sizeValue: document.getElementById('sizeValue'),
+            speedSlider: document.getElementById('speedSlider'),
+            speedValue: document.getElementById('speedValue'),
+            btnPlay: document.getElementById('btnPlay'),
+            btnReset: document.getElementById('btnReset'),
+            infoContent: document.getElementById('infoContent'),
+            opCount: document.getElementById('opCount'),
+            animCanvas: document.getElementById('animCanvas'),
+            graphCanvas: document.getElementById('graphCanvas'),
+            animContainer: document.getElementById('canvasContainer'),
+            graphContainer: document.getElementById('graphContainer')
+        };
+
+        const ctxAnim = els.animCanvas.getContext('2d');
+        const ctxGraph = els.graphCanvas.getContext('2d');
+
+        // --- Initialization & Event Listeners ---
+        function init() {
+            window.addEventListener('resize', handleResize);
+            
+            els.algoSelect.addEventListener('change', (e) => {
+                state.algo = e.target.value;
+                updateInfoPanel();
+                resetAnimation();
+                drawGraph();
+            });
+
+            els.sizeSlider.addEventListener('input', (e) => {
+                state.n = parseInt(e.target.value);
+                els.sizeValue.textContent = state.n;
+                resetAnimation();
+            });
+
+            els.speedSlider.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value);
+                // Inverse map: slider 1 (slow) -> 500ms delay, slider 100 (fast) -> 5ms delay
+                state.delayMs = 505 - (val * 5); 
+                
+                let speedText = "Normal";
+                if(val < 30) speedText = "Slow";
+                if(val > 70) speedText = "Fast";
+                els.speedValue.textContent = speedText;
+            });
+
+            els.btnPlay.addEventListener('click', togglePlay);
+            els.btnReset.addEventListener('click', resetAnimation);
+
+            // Initial setup
+            handleResize();
+            updateInfoPanel();
+            resetAnimation();
+            drawGraph();
+        }
+
+        function handleResize() {
+            // Setup Animation Canvas
+            els.animCanvas.width = els.animContainer.clientWidth;
+            els.animCanvas.height = els.animContainer.clientHeight;
+            
+            // Setup Graph Canvas
+            els.graphCanvas.width = els.graphContainer.clientWidth;
+            els.graphCanvas.height = els.graphContainer.clientHeight;
+            
+            if(!state.isPlaying) drawArray();
+            drawGraph();
+        }
+
+        function updateInfoPanel() {
+            const data = handoutData[state.algo];
+            els.infoContent.innerHTML = `
+                <div class="mb-2"><span class="font-bold text-blue-400">Complexity:</span> <span class="text-white">${data.title}</span></div>
+                <div class="mb-2"><span class="font-bold text-emerald-400">Growth:</span> ${data.growth}</div>
+                <div class="mb-2"><span class="font-bold text-purple-400">Examples:</span> ${data.examples}</div>
+                <div><span class="font-bold text-amber-400">Space Focus:</span> ${data.space}</div>
+            `;
+        }
+
+        // --- Canvas Animation Drawing ---
+        const COLORS = {
+            default: '#3b82f6', // blue-500
+            active: '#facc15',  // yellow-400 (Searching / Current Inspect)
+            done: '#10b981',    // emerald-500
+            inactive: '#1e293b',// slate-800
+            swap: '#ef4444',    // red-500 (Swapping / Boundaries)
+            left: '#c084fc',    // purple-400
+            right: '#f472b6'    // pink-400
+        };
+
+        function resetAnimation() {
+            if(state.isPlaying) stopAnimation();
+            
+            state.array = [];
+            state.colors = [];
+            state.offsets = new Array(state.n).fill(0);
+            state.operations = 0;
+            updateOpCount();
+
+            // Generate array based on algorithm needs
+            let isSortedNeed = (state.algo === 'ologn' || state.algo === 'o1');
+            
+            for(let i = 0; i < state.n; i++) {
+                // Values between 10 and 100 for visual height percentage
+                let val = Math.floor(Math.random() * 90) + 10;
+                state.array.push(val);
+                state.colors.push(COLORS.default);
+            }
+
+            if(isSortedNeed) {
+                state.array.sort((a,b) => a - b);
+            }
+
+            updateTargetUI();
+            drawArray();
+        }
+
+        function updateTargetUI() {
+            if (state.algo === 'o1') {
+                els.targetContainer.classList.remove('hidden');
+                els.targetLabel.textContent = 'Target Index to Access';
+                els.targetHint.textContent = `Valid range: 0 to ${state.n - 1}`;
+                els.targetInput.max = state.n - 1;
+                els.targetInput.min = 0;
+                
+                let currentVal = parseInt(els.targetInput.value);
+                if (isNaN(currentVal) || currentVal >= state.n || currentVal < 0 || els.targetInput.dataset.mode !== 'index') {
+                    els.targetInput.value = Math.floor(state.n / 2);
+                }
+                els.targetInput.dataset.mode = 'index';
+                
+            } else if (state.algo === 'on' || state.algo === 'ologn') {
+                els.targetContainer.classList.remove('hidden');
+                els.targetLabel.textContent = 'Target Value to Search';
+                els.targetHint.textContent = 'Enter a value to find (Try a missing value!)';
+                
+                if(state.array.length > 0 && els.targetInput.dataset.mode !== 'value') {
+                    // 70% chance to pick an existing element, 30% random
+                    if (Math.random() > 0.3) {
+                        els.targetInput.value = state.array[Math.floor(Math.random() * state.array.length)];
+                    } else {
+                        els.targetInput.value = Math.floor(Math.random() * 90) + 10;
+                    }
+                }
+                els.targetInput.dataset.mode = 'value';
+                
+            } else {
+                els.targetContainer.classList.add('hidden');
+                els.targetInput.dataset.mode = 'none';
+            }
+        }
+
+        function drawArray() {
+            const w = els.animCanvas.width;
+            const h = els.animCanvas.height;
+            ctxAnim.clearRect(0, 0, w, h);
+
+            const n = state.array.length;
+            if(n === 0) return;
+
+            // Calculate widths and padding
+            const padding = 2;
+            const totalPadding = padding * (n + 1);
+            const barWidth = (w - totalPadding) / n;
+            
+            // Make space for text bubbles (Searching pointers) and indices
+            const topMargin = 50; 
+            const bottomMargin = 25;
+            const drawH = h - topMargin - bottomMargin;
+
+            // Define drawing function for a single bar so we can separate moving/stationary layers
+            const drawBar = (i) => {
+                const val = state.array[i];
+                const barHeight = (val / 100) * drawH; 
+                
+                // Add animated offset for spatial swaps
+                const x = padding + i * (barWidth + padding) + (state.offsets[i] || 0);
+                const y = h - bottomMargin - barHeight;
+
+                // Configure Shadows/Glows for emphasis
+                if (state.colors[i] === COLORS.active || state.colors[i] === COLORS.swap || state.colors[i] === COLORS.done) {
+                    ctxAnim.shadowColor = state.colors[i];
+                    ctxAnim.shadowBlur = 12;
+                } else if (state.offsets[i] !== 0) {
+                    ctxAnim.shadowColor = '#ffffff';
+                    ctxAnim.shadowBlur = 8;
+                } else {
+                    ctxAnim.shadowBlur = 0;
+                }
+
+                // Draw Main Bar
+                ctxAnim.fillStyle = state.colors[i];
+                ctxAnim.beginPath();
+                ctxAnim.roundRect(x, y, barWidth, barHeight, [4, 4, 0, 0]);
+                ctxAnim.fill();
+                ctxAnim.shadowBlur = 0; // reset shadow
+                
+                // Draw Value and Index if bar is wide enough
+                if (barWidth >= 14) {
+                    ctxAnim.textAlign = 'center';
+                    
+                    // Value (above the bar)
+                    ctxAnim.fillStyle = (state.colors[i] === COLORS.inactive) ? '#475569' : '#f8fafc';
+                    ctxAnim.font = barWidth < 20 ? '9px Inter' : '11px Inter';
+                    ctxAnim.fillText(val, x + barWidth / 2, y - 6);
+
+                    // Index (below the bar space)
+                    ctxAnim.fillStyle = '#64748b';
+                    ctxAnim.fillText(i, x + barWidth / 2, h - 8);
+                }
+
+                // --- Apparent Animations for SEARCHING & ACCESSING ---
+                if (state.colors[i] === COLORS.active && (state.algo === 'on' || state.algo === 'ologn' || state.algo === 'o1')) {
+                    const targetVal = els.targetInput.value;
+                    
+                    // Draw "Comparing" Pointer Arrow
+                    ctxAnim.fillStyle = '#facc15'; // yellow-400
+                    ctxAnim.beginPath();
+                    ctxAnim.moveTo(x + barWidth/2 - 6, y - 22);
+                    ctxAnim.lineTo(x + barWidth/2 + 6, y - 22);
+                    ctxAnim.lineTo(x + barWidth/2, y - 12);
+                    ctxAnim.fill();
+
+                    // Draw "Comparing" Bubble Text
+                    ctxAnim.fillStyle = '#1e293b'; // slate-800
+                    ctxAnim.strokeStyle = '#facc15';
+                    ctxAnim.lineWidth = 1;
+                    const bubbleW = 36;
+                    ctxAnim.beginPath();
+                    ctxAnim.roundRect(x + barWidth/2 - bubbleW/2, y - 44, bubbleW, 20, 4);
+                    ctxAnim.fill();
+                    ctxAnim.stroke();
+                    
+                    ctxAnim.fillStyle = '#facc15';
+                    ctxAnim.font = 'bold 10px Inter';
+                    ctxAnim.textAlign = 'center';
+                    ctxAnim.fillText(`? ${targetVal}`, x + barWidth/2, y - 30);
+                }
+
+                // Search Bounds Indicator (Binary Search)
+                if (state.algo === 'ologn' && state.colors[i] === COLORS.swap) {
+                    ctxAnim.fillStyle = '#ef4444'; // red-500
+                    ctxAnim.fillRect(x, h - bottomMargin + 2, barWidth, 3);
+                    
+                    if (barWidth >= 10) {
+                        ctxAnim.font = 'bold 10px Inter';
+                        ctxAnim.fillText('B', x + barWidth/2, h - bottomMargin + 14);
+                    }
+                }
+
+                // Found Target Indicator
+                if (state.colors[i] === COLORS.done && (state.algo === 'on' || state.algo === 'ologn' || state.algo === 'o1')) {
+                    // Pulsating ring visual
+                    const time = Date.now() / 150;
+                    const scale = 1 + Math.sin(time) * 0.2; // pulse effect
+                    
+                    ctxAnim.strokeStyle = `rgba(16, 185, 129, ${0.5 + Math.sin(time)*0.5})`; // emerald-500 with fading alpha
+                    ctxAnim.lineWidth = 2;
+                    ctxAnim.beginPath();
+                    ctxAnim.arc(x + barWidth / 2, y + barHeight / 2, (barWidth/2 + 4) * scale, 0, Math.PI * 2);
+                    ctxAnim.stroke();
+
+                    // "Found" Bubble
+                    ctxAnim.fillStyle = '#10b981';
+                    ctxAnim.beginPath();
+                    ctxAnim.roundRect(x + barWidth/2 - 25, y - 34, 50, 20, 4);
+                    ctxAnim.fill();
+                    
+                    ctxAnim.fillStyle = '#0f172a'; // slate-900
+                    ctxAnim.font = 'bold 10px Inter';
+                    ctxAnim.textAlign = 'center';
+                    ctxAnim.fillText(`FOUND`, x + barWidth/2, y - 20);
+                }
+            };
+
+            // Two-pass drawing to guarantee overlapping moving bars render on top
+            
+            // 1. Draw stationary elements first
+            for(let i = 0; i < n; i++) {
+                if (state.offsets[i] === 0) drawBar(i);
+            }
+            // 2. Draw animated elements (currently swapping/moving)
+            for(let i = 0; i < n; i++) {
+                if (state.offsets[i] !== 0) drawBar(i);
+            }
+        }
+
+        function updateOpCount() {
+            els.opCount.textContent = state.operations;
+            // Add a slight pop animation on change
+            els.opCount.classList.remove('scale-110', 'text-white');
+            void els.opCount.offsetWidth; // trigger reflow
+            els.opCount.classList.add('scale-110', 'text-white');
+            setTimeout(() => {
+                els.opCount.classList.remove('scale-110', 'text-white');
+            }, 200);
+        }
+
+        // Delay helper that respects abort controller
+        function sleep(ms, signal) {
+            return new Promise((resolve, reject) => {
+                const timeoutId = setTimeout(resolve, ms);
+                if(signal) {
+                    signal.addEventListener('abort', () => {
+                        clearTimeout(timeoutId);
+                        reject(new Error('aborted'));
+                    });
+                }
+            });
+        }
+
+        // --- SPATIAL SWAP ANIMATION ENGINE ---
+        async function animateSwapVisual(idxA, idxB, signal) {
+            // If speed is extremely fast, do instantaneous swap to save frames
+            if (state.delayMs < 10) {
+                doImmediateSwap(idxA, idxB);
+                return;
+            }
+
+            const frames = 12; // Frames for smooth transition
+            const frameDelay = Math.max(2, state.delayMs / frames);
+            
+            const padding = 2;
+            const totalPadding = padding * (state.n + 1);
+            const barWidth = (els.animCanvas.width - totalPadding) / state.n;
+            const distance = (idxB - idxA) * (barWidth + padding);
+
+            for (let f = 1; f <= frames; f++) {
+                // Easing function (ease-in-out cubic) for organic sliding motion
+                let progress = f / frames;
+                let ease = progress < 0.5 ? 4 * progress * progress * progress : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+                state.offsets[idxA] = distance * ease;
+                state.offsets[idxB] = -distance * ease;
+                
+                drawArray();
+                await sleep(frameDelay, signal);
+            }
+
+            doImmediateSwap(idxA, idxB);
+        }
+
+        function doImmediateSwap(idxA, idxB) {
+            let temp = state.array[idxA];
+            state.array[idxA] = state.array[idxB];
+            state.array[idxB] = temp;
+            
+            let tempColor = state.colors[idxA];
+            state.colors[idxA] = state.colors[idxB];
+            state.colors[idxB] = tempColor;
+
+            state.offsets[idxA] = 0;
+            state.offsets[idxB] = 0;
+            drawArray();
+        }
+
+        // --- PLAYBACK CONTROL ---
+        async function togglePlay() {
+            if(state.isPlaying) {
+                stopAnimation();
+            } else {
+                startAnimation();
+            }
+        }
+
+        function stopAnimation() {
+            if(state.abortController) {
+                state.abortController.abort();
+            }
+            state.isPlaying = false;
+            els.btnPlay.textContent = 'Play Animation';
+            els.btnPlay.classList.replace('bg-red-600', 'bg-blue-600');
+            els.btnPlay.classList.replace('hover:bg-red-500', 'hover:bg-blue-500');
+        }
+
+        async function startAnimation() {
+            // Reset state
+            for(let i=0; i<state.n; i++) state.colors[i] = COLORS.default;
+            state.offsets.fill(0);
+            state.operations = 0;
+            updateOpCount();
+            drawArray();
+
+            state.isPlaying = true;
+            els.btnPlay.textContent = 'Stop Animation';
+            els.btnPlay.classList.replace('bg-blue-600', 'bg-red-600');
+            els.btnPlay.classList.replace('hover:bg-blue-500', 'hover:bg-red-500');
+
+            state.abortController = new AbortController();
+            const signal = state.abortController.signal;
+
+            try {
+                switch(state.algo) {
+                    case 'o1': await algoO1(signal); break;
+                    case 'ologn': await algoBinarySearch(signal); break;
+                    case 'on': await algoLinearSearch(signal); break;
+                    case 'onlogn': await algoMergeSort(signal); break;
+                    case 'on2': await algoBubbleSort(signal); break;
+                }
+            } catch (err) {
+                if (err.message !== 'aborted') {
+                    console.error("Animation error:", err);
+                }
+            } finally {
+                if(state.isPlaying) stopAnimation();
+            }
+        }
+
+        // --- ALGORITHMS IMPLEMENTATION ---
+
+        // O(1) - Constant Time Array Access
+        async function algoO1(signal) {
+            let targetIdx = parseInt(els.targetInput.value);
+            if (isNaN(targetIdx) || targetIdx < 0) targetIdx = 0;
+            if (targetIdx >= state.n) targetIdx = state.n - 1;
+            els.targetInput.value = targetIdx; 
+
+            state.colors[targetIdx] = COLORS.active;
+            drawArray();
+            await sleep(600, signal); // Wait to clearly show the pointer
+            
+            state.operations++;
+            updateOpCount();
+            
+            state.colors[targetIdx] = COLORS.done;
+            drawArray();
+            
+            // Brief active animation loop for the pulsating effect
+            for(let i=0; i<30; i++) {
+                drawArray();
+                await sleep(30, signal);
+            }
+        }
+
+        // O(n) - Linear Search
+        async function algoLinearSearch(signal) {
+            const targetVal = parseInt(els.targetInput.value);
+            let found = false;
+            
+            for(let i = 0; i < state.n; i++) {
+                state.colors[i] = COLORS.active;
+                drawArray();
+                
+                state.operations++;
+                updateOpCount();
+                await sleep(state.delayMs * 1.5, signal); // slightly slower to emphasize search pointer
+                
+                if(state.array[i] === targetVal) {
+                    state.colors[i] = COLORS.done;
+                    found = true;
+                    break;
+                } else {
+                    state.colors[i] = COLORS.inactive; // Dim tested elements
+                }
+                drawArray();
+            }
+
+            if(found) {
+                // Keep rendering to allow the pulsing green circle animation
+                for(let i=0; i<30; i++) {
+                    drawArray();
+                    await sleep(30, signal);
+                }
+            }
+        }
+
+        // O(log n) - Binary Search
+        async function algoBinarySearch(signal) {
+            let left = 0;
+            let right = state.n - 1;
+            const targetVal = parseInt(els.targetInput.value);
+            let found = false;
+
+            while(left <= right) {
+                state.operations++;
+                updateOpCount();
+
+                let mid = Math.floor((left + right) / 2);
+                
+                // Highlight bounds and active mid
+                state.colors[left] = COLORS.swap; 
+                state.colors[right] = COLORS.swap;
+                state.colors[mid] = COLORS.active;
+                drawArray();
+                await sleep(state.delayMs * 3, signal); // Extended pause to clearly read boundaries
+
+                if(state.array[mid] === targetVal) {
+                    state.colors[left] = COLORS.inactive;
+                    state.colors[right] = COLORS.inactive;
+                    state.colors[mid] = COLORS.done;
+                    found = true;
+                    drawArray();
+                    break;
+                }
+
+                // Discard logic mapping colors visually dimming out of bounds regions
+                if(state.array[mid] < targetVal) {
+                    for(let i=left; i<=mid; i++) state.colors[i] = COLORS.inactive;
+                    left = mid + 1;
+                } else {
+                    for(let i=mid; i<=right; i++) state.colors[i] = COLORS.inactive;
+                    right = mid - 1;
+                }
+                drawArray();
+                await sleep(state.delayMs, signal);
+            }
+
+            // Cleanup visualization if the target was not found
+            if(!found) {
+                for(let i = 0; i < state.n; i++) {
+                    if(state.colors[i] === COLORS.swap || state.colors[i] === COLORS.active) {
+                        state.colors[i] = COLORS.inactive;
+                    }
+                }
+                drawArray();
+            } else {
+                for(let i=0; i<30; i++) {
+                    drawArray();
+                    await sleep(30, signal);
+                }
+            }
+        }
+
+        // O(n^2) - Bubble Sort with Spatial Swapping Animation
+        async function algoBubbleSort(signal) {
+            let n = state.n;
+            for(let i = 0; i < n - 1; i++) {
+                let swapped = false;
+                for(let j = 0; j < n - i - 1; j++) {
+                    state.operations++;
+                    updateOpCount();
+
+                    // Compare Stage
+                    state.colors[j] = COLORS.active;
+                    state.colors[j+1] = COLORS.active;
+                    drawArray();
+                    await sleep(state.delayMs, signal);
+
+                    if(state.array[j] > state.array[j+1]) {
+                        // Mark for Swap
+                        state.colors[j] = COLORS.swap;
+                        state.colors[j+1] = COLORS.swap;
+                        drawArray();
+                        
+                        // Brief pause before sliding
+                        await sleep(state.delayMs / 2, signal); 
+
+                        // Trigger smooth spatial slider swap
+                        await animateSwapVisual(j, j+1, signal);
+                        swapped = true;
+                    }
+                    
+                    state.colors[j] = COLORS.default;
+                    state.colors[j+1] = COLORS.default;
+                }
+                
+                // Element bubbled up to its final sorted position
+                state.colors[n - i - 1] = COLORS.done; 
+                drawArray();
+                
+                // Optimization: if no swap occurred, array is completely sorted
+                if(!swapped) {
+                    for(let k=0; k < n - i; k++) state.colors[k] = COLORS.done;
+                    drawArray();
+                    break;
+                }
+            }
+            state.colors[0] = COLORS.done;
+            drawArray();
+        }
+
+        // O(n log n) - Merge Sort
+        async function algoMergeSort(signal) {
+            await mergeSortHelper(0, state.n - 1, signal);
+            // Color all green at the end sequentially
+            for(let i=0; i<state.n; i++) {
+                state.colors[i] = COLORS.done;
+                drawArray();
+                await sleep(5, signal);
+            }
+        }
+
+        async function mergeSortHelper(left, right, signal) {
+            if(left >= right) return;
+            const mid = Math.floor((left + right) / 2);
+            await mergeSortHelper(left, mid, signal);
+            await mergeSortHelper(mid + 1, right, signal);
+            await merge(left, mid, right, signal);
+        }
+
+        async function merge(left, mid, right, signal) {
+            let leftArr = state.array.slice(left, mid + 1);
+            let rightArr = state.array.slice(mid + 1, right + 1);
+            
+            let i = 0, j = 0, k = left;
+
+            // Highlight the two sub-arrays being merged with distinct colors
+            for(let idx=left; idx<=mid; idx++) state.colors[idx] = COLORS.left;
+            for(let idx=mid+1; idx<=right; idx++) state.colors[idx] = COLORS.right;
+            drawArray();
+            await sleep(state.delayMs * 3, signal); // Emphasize sub-array separation
+
+            while(i < leftArr.length && j < rightArr.length) {
+                state.operations++;
+                updateOpCount();
+
+                if(leftArr[i] <= rightArr[j]) {
+                    state.array[k] = leftArr[i];
+                    i++;
+                } else {
+                    state.array[k] = rightArr[j];
+                    j++;
+                }
+                
+                // Emphasize the overwriting/merging insertion point
+                state.colors[k] = COLORS.active; 
+                drawArray();
+                await sleep(state.delayMs, signal);
+                state.colors[k] = COLORS.done; // Mark successfully merged segment
+                drawArray();
+                
+                k++;
+            }
+
+            while(i < leftArr.length) {
+                state.operations++;
+                updateOpCount();
+                state.array[k] = leftArr[i];
+                state.colors[k] = COLORS.active;
+                drawArray();
+                await sleep(state.delayMs, signal);
+                state.colors[k] = COLORS.done;
+                drawArray();
+                i++;
+                k++;
+            }
+
+            while(j < rightArr.length) {
+                state.operations++;
+                updateOpCount();
+                state.array[k] = rightArr[j];
+                state.colors[k] = COLORS.active;
+                drawArray();
+                await sleep(state.delayMs, signal);
+                state.colors[k] = COLORS.done;
+                drawArray();
+                j++;
+                k++;
+            }
+            
+            await sleep(state.delayMs * 2, signal);
+            
+            // Revert back to default layout awaiting upper-level recursive merge passes
+            for(let idx=left; idx<=right; idx++) {
+                state.colors[idx] = COLORS.default;
+            }
+            drawArray();
+        }
+
+        // --- Chart/Graph Drawing Logic ---
+        function drawGraph() {
+            const w = els.graphCanvas.width;
+            const h = els.graphCanvas.height;
+            ctxGraph.clearRect(0, 0, w, h);
+
+            const padding = 30;
+            const drawWidth = w - padding * 2;
+            const drawHeight = h - padding * 2;
+            
+            // Axes
+            ctxGraph.strokeStyle = '#475569'; 
+            ctxGraph.lineWidth = 2;
+            ctxGraph.beginPath();
+            ctxGraph.moveTo(padding, padding);
+            ctxGraph.lineTo(padding, h - padding);
+            ctxGraph.lineTo(w - padding, h - padding);
+            ctxGraph.stroke();
+
+            // Labels
+            ctxGraph.fillStyle = '#94a3b8';
+            ctxGraph.font = '10px Inter';
+            ctxGraph.fillText('Operations (Time)', 5, 20);
+            ctxGraph.fillText('Input Size (N)', w - 70, h - 10);
+
+            // Curve Gen
+            const MAX_N = 100;
+            const MAX_Y = 10000; 
+            
+            const curves = [
+                { id: 'o1', color: '#10b981', label: 'O(1)', fn: (n) => 100 },
+                { id: 'ologn', color: '#3b82f6', label: 'O(log n)', fn: (n) => 500 * Math.log2(n || 1) },
+                { id: 'on', color: '#f59e0b', label: 'O(n)', fn: (n) => 100 * n },
+                { id: 'onlogn', color: '#8b5cf6', label: 'O(n log n)', fn: (n) => 20 * n * Math.log2(n || 1) },
+                { id: 'on2', color: '#ef4444', label: 'O(n²)', fn: (n) => n * n }
+            ];
+
+            curves.forEach(curve => {
+                const isActive = (state.algo === curve.id);
+                ctxGraph.strokeStyle = isActive ? curve.color : curve.color + '50'; 
+                ctxGraph.lineWidth = isActive ? 3 : 1.5;
+                
+                ctxGraph.beginPath();
+                for(let x = 1; x <= MAX_N; x += 2) {
+                    let rawY = curve.fn(x);
+                    let px = padding + (x / MAX_N) * drawWidth;
+                    let py = (h - padding) - Math.min((rawY / MAX_Y) * drawHeight, drawHeight);
+                    
+                    if(x === 1) ctxGraph.moveTo(px, py);
+                    else ctxGraph.lineTo(px, py);
+                }
+                ctxGraph.stroke();
+
+                if(isActive) {
+                    ctxGraph.fillStyle = curve.color;
+                    ctxGraph.font = 'bold 12px Inter';
+                    ctxGraph.fillText(`Currently Selected: ${curve.label}`, padding + 10, padding + 10);
+                }
+            });
+        }
+
+        // Run application setup
+        init();
+
+    </script>
+</body>
+</html>
