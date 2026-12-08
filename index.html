@@ -169,10 +169,12 @@
       // 1. Create a section header for the Category
       generatedHTML += `
         <div class="category-section">
-          <h3 class="text-xl font-bold text-white mb-4 border-b border-slate-800 pb-2 flex items-center gap-2">
-            ${group.categoryName}
-            <span class="text-xs font-normal bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full">${group.modules.length} modules</span>
-          </h3>
+          <h3 class="text-lg sm:text-xl font-bold text-white mb-4 border-b border-slate-800 pb-2 flex items-center justify-between sm:justify-start gap-3">
+  <span>${group.categoryName}</span>
+  <span class="text-xs font-normal bg-slate-800 text-slate-400 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
+    ${group.modules.length} ${group.modules.length === 1 ? 'module' : 'modules'}
+  </span>
+</h3>
           
           <!-- 2. Create the grid for the modules inside this category -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
