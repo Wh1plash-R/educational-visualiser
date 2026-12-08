@@ -313,7 +313,7 @@
                 bullets: [
                     'P1 (System Update) starts at t=0ms in Queue 1 because no foreground jobs exist yet.',
                     'At t=2ms, P3 (Browser) arrives in Queue 0 and immediately preempts P1 for fast user responsiveness.',
-                    'P5 (Email Alert) arrives at t=4ms in Queue 0 and also runs before P1, P2, or P4 can resume.'
+                    'P5 (Email Alert) arrives at t=3ms in Queue 0, waits for P3 to finish, and runs before P1, P2, or P4 can resume.'
                 ],
                 code: `import java.util.*;
 
@@ -342,7 +342,7 @@ public class MLQScheduler {
             new Process("P2-Antivirus", 1, 4, false),
             new Process("P3-Browser", 2, 2, true),
             new Process("P4-Backup", 3, 6, false),
-            new Process("P5-Email", 4, 3, true)
+            new Process("P5-Email", 3, 3, true)
         );
 
         // Rigid policy: foregroundQueue always preempts backgroundQueue
@@ -466,13 +466,13 @@ public class MLFQScheduler {
             customJobCounter = 6;
             schedQueues = [[], [], []];
 
-            // Handout Page 12 exact 5-process scenario
+            // Modified to ensure multiple foreground processes correctly overlap/visualize in queue 0
             schedProcesses = [
                 { id: 'P1', name: 'System Update', arrival: 0, burst: 8, remaining: 8, type: 'Background', qLevel: schedAlgo === 'MLQ' ? 1 : 0, sliceUsed: 0, waitTime: 0, waitAge: 0, completionTime: null, status: 'Not Arrived' },
                 { id: 'P2', name: 'Antivirus Scan', arrival: 1, burst: 4, remaining: 4, type: 'Background', qLevel: schedAlgo === 'MLQ' ? 1 : 0, sliceUsed: 0, waitTime: 0, waitAge: 0, completionTime: null, status: 'Not Arrived' },
                 { id: 'P3', name: 'Browser (User)', arrival: 2, burst: 2, remaining: 2, type: 'Foreground', qLevel: 0, sliceUsed: 0, waitTime: 0, waitAge: 0, completionTime: null, status: 'Not Arrived' },
                 { id: 'P4', name: 'Backup Task', arrival: 3, burst: 6, remaining: 6, type: 'Background', qLevel: schedAlgo === 'MLQ' ? 1 : 0, sliceUsed: 0, waitTime: 0, waitAge: 0, completionTime: null, status: 'Not Arrived' },
-                { id: 'P5', name: 'Email Alert', arrival: 4, burst: 3, remaining: 3, type: 'Foreground', qLevel: 0, sliceUsed: 0, waitTime: 0, waitAge: 0, completionTime: null, status: 'Not Arrived' }
+                { id: 'P5', name: 'Email Alert', arrival: 3, burst: 3, remaining: 3, type: 'Foreground', qLevel: 0, sliceUsed: 0, waitTime: 0, waitAge: 0, completionTime: null, status: 'Not Arrived' }
             ];
 
             document.getElementById('sched-callout').innerHTML = `Paused at <strong>t = 0ms</strong> (${schedAlgo}): Press <strong>Start</strong> to run automatically or <strong>Step (1ms)</strong> to advance one millisecond at a time.`;
@@ -558,8 +558,10 @@ public class MLFQScheduler {
             }
 
             // 3. Select next process if CPU is idle
-            if (!currentJob && highestReadyLevel !== -1) {
-                currentJob = schedQueues[highestReadyLevel].shift();
+            // Recalculating highest level in case preemption modified the active queues structure
+            const newHighestReadyLevel = schedQueues.findIndex(q => q.length > 0);
+            if (!currentJob && newHighestReadyLevel !== -1) {
+                currentJob = schedQueues[newHighestReadyLevel].shift();
                 currentJob.status = 'Running';
                 currentJob.sliceUsed = 0;
             }
@@ -586,9 +588,9 @@ public class MLFQScheduler {
                 } else if (currentJob.sliceUsed >= maxSlice) {
                     if (schedAlgo === 'MLQ') {
                         currentJob.sliceUsed = 0;
-                        currentJob.status = 'Ready (Q0)';
-                        schedQueues[0].push(currentJob);
-                        stepDesc += `Time slice (${schedQuantum}ms) expired for <strong>${currentJob.id}</strong> → moved to back of Q0.`;
+                        currentJob.status = `Ready (Q${currentJob.qLevel})`; // Correctly reset to matching queue level
+                        schedQueues[currentJob.qLevel].push(currentJob);
+                        stepDesc += `Time slice (${schedQuantum}ms) expired for <strong>${currentJob.id}</strong> → moved to back of Q${currentJob.qLevel}.`;
                         currentJob = null;
                     } else {
                         const nextLevel = Math.min(2, currentJob.qLevel + 1);
