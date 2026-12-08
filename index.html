@@ -36,14 +36,14 @@
       <p class="text-slate-400 text-sm sm:text-base">Select a module below to launch its interactive visualizer.</p>
     </div>
 
-    <!-- Cards Grid -->
-    <div id="visualizer-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- Dynamic list loaded from the config array below -->
+    <!-- Grouped Categories Container -->
+    <div id="categories-container" class="space-y-12">
+      <!-- Dynamic grouped list loaded from the config array below -->
     </div>
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500 mt-12">
     <div class="max-w-5xl mx-auto px-6">
       Hosted on GitHub Pages &bull; Accessible across all devices
     </div>
@@ -51,49 +51,209 @@
 
   <script>
     // =========================================================================
-    // Visualizer Registry:
-    // To add a new topic in the future, simply append one object to this list!
+    // Visualizer Registry (Grouped):
+    // Modify this array to add/remove categories or individual modules.
     // =========================================================================
-    const visualizers = [
+    
+    // Helper function for a default icon if you don't want to find a unique one
+    const defaultIcon = `<svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+    const dsaIcon = `<svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>`;
+    const osIcon = `<svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>`;
+    const pldIcon = `<svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>`;
+
+    const groupedVisualizers = [
       {
-        title: "Recursion & Call Stack Visualizer",
-        description: "Explore recursive branching, base case evaluation, call stack memory, and unwinding with Java syntax across classic algorithms like Fibonacci, Factorial, and Tower of Hanoi.",
-        file: "recursion.html",
-        icon: `<svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>`
+        categoryName: "Data Structures & Algorithms (DSA)",
+        modules: [
+          {
+            title: "Recursion & Call Stack Visualizer",
+            description: "Explore recursive branching, base case evaluation, call stack memory, and unwinding.",
+            file: "recursion.html",
+            icon: dsaIcon
+          },
+          {
+            title: "Binary Search Tree (BST)",
+            description: "Step through binary search tree algorithms in Java, including search and insertion.",
+            file: "bst.html",
+            icon: dsaIcon
+          },
+          {
+            title: "Graph Traversal",
+            description: "Visualize Breadth-First Search (BFS) and Depth-First Search (DFS) algorithms.",
+            file: "graph_traversal.html",
+            icon: dsaIcon
+          },
+          {
+            title: "Hash Maps",
+            description: "Interactive visualization of hashing, collision resolution, and load factors.",
+            file: "hashmap.html",
+            icon: dsaIcon
+          },
+          {
+            title: "Heaps & Priority Queues",
+            description: "Visualize max-heaps and min-heaps, insertion, deletion, and heapify operations.",
+            file: "heap2.html",
+            icon: dsaIcon
+          },
+          {
+            title: "Time Complexities (Big O)",
+            description: "Analyze and compare the runtime growth of different algorithms.",
+            file: "time_complexities.html",
+            icon: dsaIcon
+          }
+        ]
       },
       {
-        title: "Binary Search Tree (BST) Visualizer",
-        description: "Step through binary search tree algorithms in Java, including recursive node search, node insertion, and pointer re-assignment during unwinding.",
-        file: "bst.html",
-        icon: `<svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11.5V14m0-2.5l3-3m-3 3l-3-3m10 5.5V14m0-2.5l3-3m-3 3l-3-3M12 4v4m0 0l3 3m-3-3l-3 3"/></svg>`
+        categoryName: "Operating Systems (OS)",
+        modules: [
+          {
+            title: "Process Scheduling",
+            description: "Visualize CPU scheduling algorithms like FCFS, SJF, and Round Robin.",
+            file: "process_scheduling.html",
+            icon: osIcon
+          },
+          {
+            title: "Multi-level Queue (MLQ)",
+            description: "Interactive simulation of Multi-level Queue CPU scheduling.",
+            file: "mlq.html",
+            icon: osIcon
+          },
+          {
+            title: "Memory Management",
+            description: "Explore paging, segmentation, and virtual memory concepts.",
+            file: "mem.html",
+            icon: osIcon
+          },
+          {
+            title: "Threads",
+            description: "Learn about thread lifecycles, contexts, and lightweight processes.",
+            file: "threads.html",
+            icon: osIcon
+          },
+          {
+            title: "Multithreading",
+            description: "Visualize concurrent execution and thread safety across multiple cores.",
+            file: "multithreading.html",
+            icon: osIcon
+          },
+          {
+            title: "Concurrency",
+            description: "Interactive visualizer for race conditions, mutual exclusion, and locks.",
+            file: "concurrency.html",
+            icon: osIcon
+          },
+          {
+            title: "Parallelism",
+            description: "Explore true parallel execution and hardware-level task distribution.",
+            file: "parallel_etc.html",
+            icon: osIcon
+          }
+        ]
+      },
+      {
+        categoryName: "Programming Logic and Design",
+        modules: [
+          {
+            title: "SOLID Principles",
+            description: "Visual guide to the five principles of object-oriented class design.",
+            file: "solid.html",
+            icon: pldIcon
+          },
+          {
+            title: "Software Design Patterns",
+            description: "Explore common software architectural patterns and best practices.",
+            file: "software_design.html",
+            icon: pldIcon
+          },
+          {
+            title: "Software Design Patterns (Part 2)",
+            description: "Continued exploration of advanced design patterns.",
+            file: "software_design2.html",
+            icon: pldIcon
+          },
+          {
+            title: "Bitwise Operations",
+            description: "Learn bit manipulation, masking, shifting, and binary arithmetic.",
+            file: "bit.html",
+            icon: pldIcon
+          },
+          {
+            title: "P vs NP Problem",
+            description: "Introduction to computational complexity classes and polynomial time.",
+            file: "p_np.html",
+            icon: pldIcon
+          },
+          {
+            title: "Computability Theory",
+            description: "Explore Turing machines, decidability, and the halting problem.",
+            file: "computability_theory.html",
+            icon: pldIcon
+          },
+          {
+            title: "Computability Lab",
+            description: "Interactive laboratory for theoretical computer science concepts.",
+            file: "computability_lab.html",
+            icon: pldIcon
+          }
+        ]
       }
     ];
 
-    // Render cards to the page
-    const container = document.getElementById("visualizer-grid");
+    // =========================================================================
+    // Rendering Logic:
+    // This dynamically generates the HTML based on the groups above.
+    // =========================================================================
+    const container = document.getElementById("categories-container");
+    let generatedHTML = "";
 
-    container.innerHTML = visualizers.map(item => `
-      <a href="${item.file}" class="group relative flex flex-col justify-between p-6 rounded-xl border border-slate-800 bg-slate-900/40 hover:bg-slate-900/80 hover:border-slate-700 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/40">
-        <div>
-          <div class="w-12 h-12 rounded-lg bg-slate-800/80 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-            ${item.icon}
-          </div>
-          <h3 class="text-lg font-semibold text-slate-100 group-hover:text-indigo-400 transition-colors mb-2">
-            ${item.title}
+    groupedVisualizers.forEach(group => {
+      // 1. Create a section header for the Category
+      generatedHTML += `
+        <div class="category-section">
+          <h3 class="text-xl font-bold text-white mb-4 border-b border-slate-800 pb-2 flex items-center gap-2">
+            ${group.categoryName}
+            <span class="text-xs font-normal bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full">${group.modules.length} modules</span>
           </h3>
-          <p class="text-sm text-slate-400 leading-relaxed">
-            ${item.description}
-          </p>
-        </div>
+          
+          <!-- 2. Create the grid for the modules inside this category -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      `;
 
-        <div class="mt-6 flex items-center gap-2 text-sm font-medium text-indigo-400 group-hover:text-indigo-300">
-          <span>Launch visualizer</span>
-          <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-          </svg>
+      // 3. Loop through the modules in this group to build the cards
+      group.modules.forEach(item => {
+        generatedHTML += `
+          <a href="${item.file}" class="group relative flex flex-col justify-between p-5 sm:p-6 rounded-xl border border-slate-800 bg-slate-900/40 hover:bg-slate-900/80 hover:border-slate-700 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/40">
+            <div>
+              <div class="w-12 h-12 rounded-lg bg-slate-800/80 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                ${item.icon || defaultIcon}
+              </div>
+              <h4 class="text-lg font-semibold text-slate-100 group-hover:text-indigo-400 transition-colors mb-2">
+                ${item.title}
+              </h4>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                ${item.description}
+              </p>
+            </div>
+
+            <div class="mt-6 flex items-center gap-2 text-sm font-medium text-indigo-400 group-hover:text-indigo-300">
+              <span>Launch module</span>
+              <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+              </svg>
+            </div>
+          </a>
+        `;
+      });
+
+      // Close the grid and section divs
+      generatedHTML += `
+          </div>
         </div>
-      </a>
-    `).join("");
+      `;
+    });
+
+    // Inject the generated HTML into the container
+    container.innerHTML = generatedHTML;
   </script>
 </body>
 </html>
