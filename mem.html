@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OS Memory Management & Allocation Visualizer</title>
+  
+  <!-- KaTeX CSS and JS for Mathematical Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
   <style>
     :root {
       --bg: #f8fafc;
@@ -11,17 +17,18 @@
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --primary-light: #eff6ff;
-      --success: #059669;
+      --success: #10b981;
       --success-light: #ecfdf5;
-      --warning: #d97706;
+      --warning: #f59e0b;
       --warning-light: #fffbeb;
-      --danger: #dc2626;
+      --danger: #ef4444;
       --danger-light: #fef2f2;
       --disk-color: #64748b;
       --disk-light: #f1f5f9;
       --border: #e2e8f0;
       --text: #0f172a;
       --text-muted: #64748b;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
     }
 
     * {
@@ -35,7 +42,7 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 20px 14px;
+      padding: 24px 16px;
     }
 
     .container {
@@ -44,32 +51,38 @@
     }
 
     header {
-      margin-bottom: 20px;
+      margin-bottom: 24px;
       text-align: center;
     }
 
     header h1 {
-      font-size: 1.75rem;
+      font-size: 1.85rem;
       font-weight: 800;
       color: var(--text);
+      letter-spacing: -0.025em;
     }
 
     header p {
       color: var(--text-muted);
-      font-size: 0.92rem;
-      margin-top: 4px;
+      font-size: 0.95rem;
+      margin-top: 6px;
     }
 
     .tabs {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       border-bottom: 2px solid var(--border);
-      margin-bottom: 18px;
+      margin-bottom: 24px;
       overflow-x: auto;
+      scrollbar-width: none;
+    }
+    
+    .tabs::-webkit-scrollbar {
+      display: none;
     }
 
     .tab-btn {
-      padding: 10px 16px;
+      padding: 12px 20px;
       background: none;
       border: none;
       font-size: 0.95rem;
@@ -79,7 +92,11 @@
       border-bottom: 3px solid transparent;
       margin-bottom: -2px;
       white-space: nowrap;
-      transition: all 0.2s ease;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
     }
 
     .tab-btn.active {
@@ -89,162 +106,217 @@
 
     .card {
       background: var(--card-bg);
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
-      padding: 18px;
-      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 20px;
     }
 
     .analogy-banner {
       background: var(--primary-light);
       border-left: 4px solid var(--primary);
-      padding: 12px 14px;
+      padding: 14px 16px;
       border-radius: 0 8px 8px 0;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       color: #1e40af;
-      margin-bottom: 16px;
-      line-height: 1.5;
+      margin-bottom: 20px;
+      line-height: 1.6;
     }
 
     .editor-section {
       background: #f8fafc;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .input-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      font-size: 0.88rem;
+      gap: 10px;
+      font-size: 0.9rem;
     }
 
     .input-row label {
       font-weight: 600;
-      min-width: 150px;
+      min-width: 160px;
       color: #334155;
     }
 
     input[type="text"], input[type="number"], select {
-      padding: 6px 10px;
-      border-radius: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
       border: 1px solid #cbd5e1;
       font-size: 0.9rem;
       background: #ffffff;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     input[type="text"]:focus, input[type="number"]:focus, select:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
 
     .btn-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       align-items: center;
     }
 
     button.btn {
-      padding: 7px 14px;
-      border-radius: 6px;
+      padding: 8px 16px;
+      border-radius: 8px;
       border: none;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       cursor: pointer;
-      transition: background-color 0.2s, transform 0.1s;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     button.btn:active {
-      transform: scale(0.98);
+      transform: translateY(1px) scale(0.98);
     }
 
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2); }
+    .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 4px 6px rgba(37, 99, 235, 0.3); }
     .btn-secondary { background: #e2e8f0; color: #334155; }
     .btn-secondary:hover { background: #cbd5e1; }
     .btn-outline { background: transparent; border: 1px solid #cbd5e1 !important; color: #475569; }
-    .btn-outline:hover { background: #f1f5f9; }
+    .btn-outline:hover { background: #f1f5f9; border-color: #94a3b8 !important; }
 
     /* Visualizer memory strips */
     .mem-strip {
       display: flex;
-      gap: 8px;
+      gap: 12px;
       width: 100%;
-      min-height: 130px;
+      min-height: 160px;
       background: #f1f5f9;
-      border-radius: 8px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 42px 14px 14px 14px; /* Increased top padding to prevent pointer clipping */
       overflow-x: auto;
-      border: 1px dashed #cbd5e1;
+      border: 2px dashed #cbd5e1;
       align-items: stretch;
+      position: relative;
     }
 
     .mem-block {
       display: flex;
       flex-direction: column;
       border: 2px solid #94a3b8;
-      border-radius: 6px;
-      overflow: hidden;
+      border-radius: 8px;
       background: #ffffff;
-      transition: all 0.25s ease;
-      min-width: 105px;
+      transition: flex 0.4s ease, border-color 0.3s ease, transform 0.3s ease;
+      min-width: 110px;
+      position: relative;
+      overflow: visible; /* To allow pointer to hover outside */
     }
 
-    .mem-block.active-evaluated {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    /* Keyframes for dramatic placement animation */
+    @keyframes chooseBlock {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); border-color: var(--success); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); border-color: var(--success); }
     }
 
     .mem-block.chosen {
+      animation: chooseBlock 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
       border-color: var(--success);
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.25);
+      z-index: 10;
     }
 
     .block-header {
       background: #e2e8f0;
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       font-weight: 700;
       text-align: center;
-      padding: 4px;
+      padding: 6px;
       color: #334155;
       white-space: nowrap;
+      border-top-left-radius: 6px;
+      border-top-right-radius: 6px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    /* Next Fit Pointer Indicator */
+    .next-fit-pointer {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ef4444;
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 12px;
+      box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3);
+      animation: bounce 1.5s infinite;
+      z-index: 20;
+      white-space: nowrap;
+    }
+    .next-fit-pointer::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 4px 4px 0;
+      border-style: solid;
+      border-color: #ef4444 transparent transparent transparent;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -4px); }
     }
 
     .block-content {
       flex: 1;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
+      border-bottom-left-radius: 6px;
+      border-bottom-right-radius: 6px;
+    }
+
+    @keyframes slideDownIn {
+      0% { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; transform: scaleY(0); transform-origin: top; }
+      100% { opacity: 1; max-height: 100%; transform: scaleY(1); transform-origin: top; }
     }
 
     .sub-chunk {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       font-weight: 700;
       text-align: center;
-      padding: 4px 6px;
+      padding: 6px;
       word-break: break-word;
+      transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .chunk-new {
+      animation: slideDownIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }
 
     .chunk-used {
       background-color: var(--primary);
       color: #ffffff;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
     }
 
     .chunk-free {
       background-color: #f8fafc;
       color: var(--text-muted);
-      border-top: 1px dashed #cbd5e1;
       flex: 1;
     }
 
@@ -258,9 +330,9 @@
       background: repeating-linear-gradient(
         45deg,
         #fee2e2,
-        #fee2e2 6px,
-        #ef4444 6px,
-        #ef4444 12px
+        #fee2e2 8px,
+        #ef4444 8px,
+        #ef4444 16px
       );
       color: #7f1d1d;
       font-weight: 800;
@@ -269,45 +341,59 @@
     .decision-panel {
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
-      margin-top: 14px;
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 16px;
     }
 
     .decision-title {
-      font-size: 0.88rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: #1e293b;
-      margin-bottom: 8px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .eval-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .eval-card {
-      padding: 8px 10px;
-      border-radius: 6px;
+      padding: 10px 12px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       background: #f8fafc;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) backwards;
     }
+
+    /* Stagger the evaluation cards animation */
+    .eval-card:nth-child(1) { animation-delay: 0.05s; }
+    .eval-card:nth-child(2) { animation-delay: 0.1s; }
+    .eval-card:nth-child(3) { animation-delay: 0.15s; }
+    .eval-card:nth-child(4) { animation-delay: 0.2s; }
+    .eval-card:nth-child(5) { animation-delay: 0.25s; }
 
     .eval-card.fit-candidate {
       border-color: #93c5fd;
-      background: #f0f7ff;
+      background: #eff6ff;
     }
 
     .eval-card.selected-candidate {
-      border-color: #86efac;
-      background: #f0fdf4;
+      border-color: #34d399;
+      background: #ecfdf5;
       font-weight: 600;
+      box-shadow: 0 2px 4px rgba(52, 211, 153, 0.1);
     }
 
     .eval-card.failed-candidate {
@@ -319,47 +405,55 @@
     .log-box {
       background: #0f172a;
       color: #38bdf8;
-      font-family: monospace;
-      padding: 12px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      min-height: 52px;
-      margin-top: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      min-height: 60px;
+      margin-top: 14px;
       white-space: pre-wrap;
+      line-height: 1.5;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
     }
 
     .metric-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-top: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
     }
 
     .metric-card {
       background: #f8fafc;
-      padding: 10px 12px;
-      border-radius: 6px;
+      padding: 12px 16px;
+      border-radius: 8px;
       border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .metric-title {
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
       text-transform: uppercase;
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
     }
 
     .metric-value {
-      font-size: 1.15rem;
-      font-weight: 700;
+      font-size: 1.25rem;
+      font-weight: 800;
       color: #0f172a;
     }
 
     .legend {
       display: flex;
-      gap: 14px;
-      margin-top: 10px;
-      font-size: 0.8rem;
+      gap: 16px;
+      margin-top: 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
       color: var(--text-muted);
       flex-wrap: wrap;
     }
@@ -367,21 +461,21 @@
     .legend-item {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .legend-box {
-      width: 13px;
-      height: 13px;
-      border-radius: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
     }
 
     /* Swapping visualizer elements */
     .swap-stage {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-top: 14px;
+      gap: 20px;
+      margin-top: 16px;
     }
 
     @media (max-width: 768px) {
@@ -393,44 +487,45 @@
     .storage-box {
       background: #ffffff;
       border: 2px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
+      border-radius: 10px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
     }
 
     .storage-header {
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 1rem;
       display: flex;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       align-items: center;
     }
 
     .storage-bar-outer {
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      min-height: 130px;
+      border-radius: 8px;
+      min-height: 140px;
       display: flex;
-      gap: 6px;
-      padding: 8px;
+      gap: 8px;
+      padding: 10px;
       position: relative;
     }
 
     .swap-process-block {
       border-radius: 6px;
-      padding: 8px;
+      padding: 10px;
       color: white;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       font-weight: 700;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+      animation: popIn 0.3s ease forwards;
     }
   </style>
 </head>
@@ -451,7 +546,7 @@
     <!-- TAB 1: PLACEMENT ALGORITHMS & DECISION INSPECTION -->
     <div id="tab-allocation">
       <div class="analogy-banner">
-        <strong>Luggage & Lockers Analogy:</strong> Think of memory blocks ($B1-B5$) as airport baggage lockers, and processes ($P1-P4$) as bags.
+        <strong>Luggage & Lockers Analogy:</strong> Think of memory blocks ($B_1 - B_5$) as airport baggage lockers, and processes ($P_1 - P_4$) as bags.
         Each algorithm uses a distinct rulebook to assign bags. The decision inspector below shows the step-by-step reasoning the OS uses to choose a specific block.
       </div>
 
@@ -471,8 +566,8 @@
           </div>
         </div>
 
-        <div class="controls btn-group" style="margin-bottom: 12px;">
-          <label for="algoSelect" style="font-weight: 600; font-size: 0.9rem;">Strategy:</label>
+        <div class="controls btn-group" style="margin-bottom: 16px;">
+          <label for="algoSelect" style="font-weight: 700; font-size: 0.95rem;">Strategy:</label>
           <select id="algoSelect" onchange="restartSimulation()">
             <option value="first">First Fit</option>
             <option value="best">Best Fit</option>
@@ -482,15 +577,15 @@
 
           <button class="btn btn-primary" onclick="stepAllocation()">Step Process</button>
           <button class="btn btn-secondary" onclick="restartSimulation()">Restart</button>
-          <span id="stepCounter" style="font-size: 0.85rem; color: var(--text-muted); margin-left: auto;">Step 0 of 4</span>
+          <span id="stepCounter" style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-left: auto;">Step 0 of 4</span>
         </div>
 
         <div class="mem-strip" id="allocBlocksContainer"></div>
 
         <div class="legend">
           <div class="legend-item"><div class="legend-box" style="background:var(--primary);"></div> Allocated Process</div>
-          <div class="legend-item"><div class="legend-box" style="background:#f8fafc; border:1px solid #cbd5e1;"></div> Remaining Free Space</div>
-          <div class="legend-item"><div class="legend-box" style="background:#86efac; border:1px solid #059669;"></div> Chosen Block</div>
+          <div class="legend-item"><div class="legend-box" style="background:#f8fafc; border:2px solid #cbd5e1;"></div> Remaining Free Space</div>
+          <div class="legend-item"><div class="legend-box" style="background:#10b981; border:2px solid #059669;"></div> Chosen Block</div>
         </div>
 
         <!-- Dynamic Decision Breakdown -->
@@ -499,7 +594,7 @@
             <span>🔍 Placement Decision Inspector</span>
           </div>
           <div class="eval-cards" id="evalCardsContainer">
-            <div style="font-size:0.85rem; color:var(--text-muted);">Click "Step Process" to see why a block is chosen or rejected.</div>
+            <div style="font-size:0.9rem; color:var(--text-muted);">Click "Step Process" to see why a block is chosen or rejected.</div>
           </div>
           <div class="log-box" id="allocLog">Ready. Select an algorithm and click "Step Process".</div>
         </div>
@@ -507,7 +602,7 @@
     </div>
 
     <!-- TAB 2: MEMORY SWAPPING (RAM <-> DISK) -->
-    <div id="tab-swapping">
+    <div id="tab-swapping" style="display:none;">
       <div class="analogy-banner">
         <strong>The Desk & Filing Cabinet Analogy:</strong>
         RAM is like your <em>desk surface</em>: super-fast to work on, but limited in space. Secondary storage (hard drive/SSD) is the <em>filing cabinet</em> across the room.
@@ -519,7 +614,7 @@
           <div class="input-row">
             <label for="swapRamLimit">RAM Capacity (KB):</label>
             <input type="number" id="swapRamLimit" value="500" min="100" style="width: 120px;" />
-            <span style="font-size:0.8rem; color:var(--text-muted);">(Handout: 500 KB limit)</span>
+            <span style="font-size:0.85rem; color:var(--text-muted);">(Handout: $500$ KB limit)</span>
           </div>
           <div class="input-row">
             <label for="swapProcQueue">Process Queue (KB):</label>
@@ -531,10 +626,10 @@
           </div>
         </div>
 
-        <div class="btn-group" style="margin-bottom: 12px;">
+        <div class="btn-group" style="margin-bottom: 16px;">
           <button class="btn btn-primary" id="swapNextBtn" onclick="nextSwapStep()">Next Swapping Step</button>
           <button class="btn btn-secondary" onclick="resetSwapSim()">Restart Swapping Demo</button>
-          <span id="swapStepIndicator" style="font-size:0.85rem; font-weight:600; color:var(--text-muted); margin-left: auto;">Step 0</span>
+          <span id="swapStepIndicator" style="font-size:0.9rem; font-weight:700; color:var(--text-muted); margin-left: auto;">Step 0</span>
         </div>
 
         <!-- Swapping Visual Representation -->
@@ -543,10 +638,10 @@
           <div class="storage-box">
             <div class="storage-header">
               <span>⚡ Main Memory (RAM)</span>
-              <span id="ramUsageBadge" style="font-size:0.8rem; color:var(--primary); font-weight:700;">0 / 500 KB</span>
+              <span id="ramUsageBadge" style="font-size:0.9rem; color:var(--primary); font-weight:800;">0 / 500 KB</span>
             </div>
             <div class="storage-bar-outer" id="ramContainer">
-              <div style="margin:auto; font-size:0.85rem; color:var(--text-muted);">RAM is Empty</div>
+              <div style="margin:auto; font-size:0.9rem; font-weight:600; color:var(--text-muted);">RAM is Empty</div>
             </div>
           </div>
 
@@ -554,10 +649,10 @@
           <div class="storage-box">
             <div class="storage-header">
               <span>💾 Secondary Storage (Swap Disk)</span>
-              <span id="diskUsageBadge" style="font-size:0.8rem; color:var(--disk-color); font-weight:700;">0 Processes</span>
+              <span id="diskUsageBadge" style="font-size:0.9rem; color:var(--disk-color); font-weight:800;">0 Processes</span>
             </div>
             <div class="storage-bar-outer" id="diskContainer" style="background:#f8fafc;">
-              <div style="margin:auto; font-size:0.85rem; color:var(--text-muted);">Swap Disk is Empty</div>
+              <div style="margin:auto; font-size:0.9rem; font-weight:600; color:var(--text-muted);">Swap Disk is Empty</div>
             </div>
           </div>
         </div>
@@ -575,7 +670,7 @@
           </div>
           <div class="metric-card">
             <div class="metric-title">Why Use Swapping?</div>
-            <div class="metric-value" style="font-size:0.9rem; font-weight:600; color:var(--primary);">Enables Multiprogramming beyond physical RAM bounds</div>
+            <div class="metric-value" style="font-size:0.95rem; font-weight:700; color:var(--primary);">Enables Multiprogramming beyond physical RAM bounds</div>
           </div>
         </div>
       </div>
@@ -607,7 +702,7 @@
 
         <div class="legend">
           <div class="legend-item"><div class="legend-box" style="background:var(--primary);"></div> Space Used by Process</div>
-          <div class="legend-item"><div class="legend-box chunk-internal-frag" style="border: 1px solid #ef4444;"></div> Internal Wasted Space</div>
+          <div class="legend-item"><div class="legend-box chunk-internal-frag" style="border: 2px solid #ef4444;"></div> Internal Wasted Space</div>
         </div>
 
         <div class="metric-grid">
@@ -649,7 +744,7 @@
           </div>
         </div>
 
-        <div class="controls btn-group" style="margin-bottom: 12px;">
+        <div class="controls btn-group" style="margin-bottom: 16px;">
           <button class="btn btn-primary" onclick="testExternalFit()">Test Contiguous Allocation</button>
         </div>
 
@@ -657,7 +752,7 @@
 
         <div class="legend">
           <div class="legend-item"><div class="legend-box" style="background:var(--primary);"></div> Occupied Memory Block</div>
-          <div class="legend-item"><div class="legend-box" style="background:#d1fae5; border: 1px solid #10b981;"></div> Scattered Free Block</div>
+          <div class="legend-item"><div class="legend-box" style="background:#d1fae5; border: 2px solid #10b981;"></div> Scattered Free Block</div>
         </div>
 
         <div class="log-box" id="externalLog">Configure values and click "Test Contiguous Allocation".</div>
@@ -681,6 +776,32 @@
   </div>
 
   <script>
+    // HELPER: Initialize KaTeX on dynamically generated dynamic text
+    function renderDynamicMath(elementId) {
+      const el = document.getElementById(elementId);
+      if (el && window.renderMathInElement) {
+        renderMathInElement(el, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // Call on body initially once document is loaded
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false}
+          ]
+        });
+      }
+    });
+
     // TAB SWITCHING
     function switchTab(tab) {
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -723,7 +844,7 @@
 
     function initAllocBlocks() {
       allocStateBlocks = blockSizes.map((size, idx) => ({
-        id: `B${idx + 1}`,
+        id: `B_${idx + 1}`,
         size: size,
         remaining: size,
         allocations: []
@@ -758,12 +879,13 @@
       document.getElementById('stepCounter').textContent = `Step 0 of ${procSizes.length}`;
       document.getElementById('allocLog').textContent = "Ready. Select an algorithm and click 'Step Process'.";
       document.getElementById('evalCardsContainer').innerHTML =
-        '<div style="font-size:0.85rem; color:var(--text-muted);">Click "Step Process" to inspect the evaluation and decision rationale.</div>';
+        '<div style="font-size:0.9rem; color:var(--text-muted);">Click "Step Process" to inspect the evaluation and decision rationale.</div>';
       renderAllocBlocks();
     }
 
     function renderAllocBlocks() {
       const container = document.getElementById('allocBlocksContainer');
+      const algo = document.getElementById('algoSelect').value;
       container.innerHTML = '';
 
       allocStateBlocks.forEach((block, idx) => {
@@ -774,10 +896,20 @@
         }
         el.style.flex = `${block.size} 0 0%`;
 
-        let content = `<div class="block-header">${block.id} (${block.size} KB)</div><div class="block-content">`;
+        let content = '';
+
+        // UI for Next Fit Pointer
+        if (algo === 'next' && idx === nextFitPointer) {
+          content += `<div class="next-fit-pointer">Start Search Here</div>`;
+        }
+
+        content += `<div class="block-header">$${block.id}$ (${block.size} KB)</div><div class="block-content">`;
+        
         block.allocations.forEach(p => {
           const pct = ((p.size / block.size) * 100).toFixed(1);
-          content += `<div class="sub-chunk chunk-used" style="height:${pct}%;">${p.id}: ${p.size} KB</div>`;
+          // Apply chunk-new class for animation if it was just added
+          const animClass = p.isNew ? 'chunk-new' : '';
+          content += `<div class="sub-chunk chunk-used ${animClass}" style="height:${pct}%;">$${p.id}$: ${p.size} KB</div>`;
         });
 
         if (block.remaining > 0) {
@@ -788,16 +920,21 @@
         el.innerHTML = content;
         container.appendChild(el);
       });
+
+      renderDynamicMath('allocBlocksContainer');
     }
 
     function stepAllocation() {
       if (currentStep >= procSizes.length) {
-        document.getElementById('allocLog').textContent = "All processes in the queue have been evaluated. Click 'Restart' to run again or change values.";
+        document.getElementById('allocLog').textContent = "All processes in the queue have been evaluated.\nClick 'Restart' to run again or change values.";
         return;
       }
 
+      // Reset 'isNew' flags for animations
+      allocStateBlocks.forEach(b => b.allocations.forEach(a => a.isNew = false));
+
       const pSize = procSizes[currentStep];
-      const pId = `P${currentStep + 1}`;
+      const pId = `P_${currentStep + 1}`;
       const algo = document.getElementById('algoSelect').value;
 
       let targetIdx = -1;
@@ -815,7 +952,7 @@
               id: b.id,
               remaining: b.remaining,
               status: 'Selected',
-              reason: `Fits (${b.remaining} KB >= ${pSize} KB). First one encountered from top!`
+              reason: `Fits (${b.remaining} KB $\\geq$ ${pSize} KB). First one encountered from top!`
             });
             targetIdx = i;
             break;
@@ -829,7 +966,7 @@
           }
         }
         if (targetIdx !== -1) {
-          explanation = `First Fit scanned from the beginning (B1). It skipped blocks that were too small and stopped at ${allocStateBlocks[targetIdx].id} because it was the FIRST block with enough space.`;
+          explanation = `First Fit scanned from the beginning ($B_1$). It skipped blocks that were too small and stopped at $${allocStateBlocks[targetIdx].id}$ because it was the FIRST block with enough space.`;
         }
       } else if (algo === 'best') {
         let bestDiff = Infinity;
@@ -865,7 +1002,7 @@
               ev.reason = `SMALLEST leftover space (${bestDiff} KB). Optimal fit!`;
             }
           });
-          explanation = `Best Fit scanned ALL blocks to find candidates that could fit ${pSize} KB. It selected ${allocStateBlocks[targetIdx].id} because it leaves the SMALLEST leftover space (${bestDiff} KB), minimizing wasted partition space.`;
+          explanation = `Best Fit scanned ALL blocks to find candidates that could fit ${pSize} KB. It selected $${allocStateBlocks[targetIdx].id}$ because it leaves the SMALLEST leftover space (${bestDiff} KB), minimizing wasted partition space.`;
         }
       } else if (algo === 'worst') {
         let maxRem = -1;
@@ -896,13 +1033,14 @@
           evaluations.forEach(ev => {
             if (ev.id === allocStateBlocks[targetIdx].id) {
               ev.status = 'Selected';
-              ev.reason = `LARGEST block available (${allocStateBlocks[targetIdx].remaining} KB). Leaves largest remaining hole!`;
+              ev.reason = `LARGEST block available (${allocStateBlocks[targetIdx].remaining} KB). Leaves largest hole.`;
             }
           });
-          explanation = `Worst Fit searched all blocks and selected ${allocStateBlocks[targetIdx].id} because it had the LARGEST remaining capacity. Its philosophy is to leave the biggest remaining hole for other programs.`;
+          explanation = `Worst Fit searched all blocks and selected $${allocStateBlocks[targetIdx].id}$ because it had the LARGEST remaining capacity. Its philosophy is to leave the biggest remaining hole for other programs.`;
         }
       } else if (algo === 'next') {
         const startPtr = nextFitPointer;
+        // Next Fit logic: Check up to N blocks starting from the last allocation pointer
         for (let offset = 0; offset < n; offset++) {
           const idx = (startPtr + offset) % n;
           const b = allocStateBlocks[idx];
@@ -912,9 +1050,11 @@
               id: b.id,
               remaining: b.remaining,
               status: 'Selected',
-              reason: `Found fitting block starting after pointer (last at B${startPtr === 0 ? 1 : startPtr + 1})`
+              reason: `Found fitting block starting from the last pointer position.`
             });
             targetIdx = idx;
+            // The pointer remains at this block so the next search will attempt to utilize 
+            // any remaining capacity here before moving on.
             nextFitPointer = idx;
             break;
           } else {
@@ -922,12 +1062,12 @@
               id: b.id,
               remaining: b.remaining,
               status: 'Skipped',
-              reason: `Checked position B${idx + 1}, but too small (${b.remaining} KB < ${pSize} KB)`
+              reason: `Checked position $${b.id}$, but too small (${b.remaining} KB < ${pSize} KB)`
             });
           }
         }
         if (targetIdx !== -1) {
-          explanation = `Next Fit started its search from the last allocated block position, avoiding rescanning the beginning of memory each time. It placed ${pId} in ${allocStateBlocks[targetIdx].id} and advanced the search pointer.`;
+          explanation = `Next Fit started its search from the pointer, avoiding scanning from the beginning ($B_1$) each time. It placed $${pId}$ in $${allocStateBlocks[targetIdx].id}$ and leaves the search pointer there for the next allocation.`;
         }
       }
 
@@ -944,37 +1084,39 @@
         else cardClass += ' failed-candidate';
         card.className = cardClass;
         card.innerHTML = `
-          <strong>${ev.id} (${ev.remaining} KB free)</strong><br/>
-          <span style="font-size:0.75rem;">${ev.reason}</span>
+          <strong>$${ev.id}$ (${ev.remaining} KB free)</strong><br/>
+          <span style="font-size:0.8rem; display:block; margin-top:4px;">${ev.reason}</span>
         `;
         evalContainer.appendChild(card);
       });
 
       let logMsg = "";
       if (targetIdx !== -1) {
-        allocStateBlocks[targetIdx].allocations.push({ id: pId, size: pSize });
+        allocStateBlocks[targetIdx].allocations.push({ id: pId, size: pSize, isNew: true });
         allocStateBlocks[targetIdx].remaining -= pSize;
-        logMsg = `ALLOCATED: ${pId} (${pSize} KB) -> ${allocStateBlocks[targetIdx].id}\n` +
+        logMsg = `✅ ALLOCATED: $${pId}$ (${pSize} KB) $\\rightarrow$ $${allocStateBlocks[targetIdx].id}$\n\n` +
                  `WHY: ${explanation}\n` +
-                 `Remaining in ${allocStateBlocks[targetIdx].id}: ${allocStateBlocks[targetIdx].remaining} KB.`;
+                 `Remaining in $${allocStateBlocks[targetIdx].id}$: ${allocStateBlocks[targetIdx].remaining} KB.`;
       } else {
-        logMsg = `FAILED: ${pId} (${pSize} KB) cannot fit anywhere in memory!\n` +
+        logMsg = `❌ FAILED: $${pId}$ (${pSize} KB) cannot fit anywhere in memory!\n\n` +
                  `None of the remaining free partitions are large enough.`;
-        explanation = `No block had >= ${pSize} KB available.`;
       }
 
       currentStep++;
       document.getElementById('stepCounter').textContent = `Step ${currentStep} of ${procSizes.length}`;
       document.getElementById('allocLog').textContent = logMsg;
+      
       renderAllocBlocks();
+      renderDynamicMath('evalCardsContainer');
+      renderDynamicMath('allocLog');
     }
 
     // --- TAB 2: SWAPPING LOGIC ---
     let swapRamLimit = 500;
     let swapQueue = [
-      { id: 'P1', size: 200, color: '#2563eb' },
-      { id: 'P2', size: 300, color: '#7c3aed' },
-      { id: 'P3', size: 200, color: '#059669' }
+      { id: 'P_1', size: 200, color: '#2563eb' },
+      { id: 'P_2', size: 300, color: '#7c3aed' },
+      { id: 'P_3', size: 200, color: '#10b981' }
     ];
 
     let swapRam = [];
@@ -984,53 +1126,53 @@
     const swapStepsScript = [
       {
         stepNum: 1,
-        title: "Load P1 into RAM",
+        title: "Load $P_1$ into RAM",
         action: () => {
           swapRam.push(swapQueue[0]);
         },
-        log: "STEP 1: Load Process P1 (200 KB) into Main Memory.\n" +
-             "RAM Usage: 200 KB / 500 KB. Plenty of room left for other tasks."
+        log: "STEP 1: Load Process $P_1$ ($200$ KB) into Main Memory.\n" +
+             "RAM Usage: $200$ KB / $500$ KB. Plenty of room left for other tasks."
       },
       {
         stepNum: 2,
-        title: "Load P2 into RAM",
+        title: "Load $P_2$ into RAM",
         action: () => {
           swapRam.push(swapQueue[1]);
         },
-        log: "STEP 2: Load Process P2 (300 KB) into Main Memory.\n" +
-             "RAM Status: 200 KB (P1) + 300 KB (P2) = 500 KB / 500 KB.\n" +
+        log: "STEP 2: Load Process $P_2$ ($300$ KB) into Main Memory.\n" +
+             "RAM Status: $200$ KB ($P_1$) + $300$ KB ($P_2$) = $500$ KB / $500$ KB.\n" +
              "⚠️ MEMORY IS NOW FULL! No additional process can enter RAM without freeing space."
       },
       {
         stepNum: 3,
-        title: "P3 Arrives (Memory Full)",
+        title: "$P_3$ Arrives (Memory Full)",
         action: () => {
           // No RAM changes yet, state of arrival
         },
-        log: "STEP 3: Incoming Process P3 (200 KB) arrives!\n" +
-             "The CPU needs to execute P3, but RAM is completely saturated (500 KB used).\n" +
+        log: "STEP 3: Incoming Process $P_3$ ($200$ KB) arrives!\n" +
+             "The CPU needs to execute $P_3$, but RAM is completely saturated ($500$ KB used).\n" +
              "The OS decision: We must temporarily swap out an inactive or lower-priority process to secondary storage."
       },
       {
         stepNum: 4,
-        title: "Swap Out P1 to Disk",
+        title: "Swap Out $P_1$ to Disk",
         action: () => {
           const removed = swapRam.shift(); // remove P1
           swapDisk.push(removed);
         },
-        log: "STEP 4: SWAP OUT: OS moves P1 (200 KB) from RAM to the Swap Space on Disk.\n" +
-             "P1 is NOT deleted! Its execution context and state are safely stored on the drive.\n" +
-             "Freed space in RAM: 200 KB is now open."
+        log: "STEP 4: SWAP OUT: OS moves $P_1$ ($200$ KB) from RAM to the Swap Space on Disk.\n" +
+             "$P_1$ is NOT deleted! Its execution context and state are safely stored on the drive.\n" +
+             "Freed space in RAM: $200$ KB is now open."
       },
       {
         stepNum: 5,
-        title: "Swap In / Load P3 into Freed RAM",
+        title: "Swap In / Load $P_3$ into Freed RAM",
         action: () => {
           swapRam.push(swapQueue[2]);
         },
-        log: "STEP 5: SWAP IN: Load P3 (200 KB) into the newly freed space in RAM!\n" +
-             "RAM now holds P2 (300 KB) and P3 (200 KB).\n" +
-             "When P1 needs CPU time again later, the OS will swap another process out and reload P1 from disk."
+        log: "STEP 5: SWAP IN: Load $P_3$ ($200$ KB) into the newly freed space in RAM!\n" +
+             "RAM now holds $P_2$ ($300$ KB) and $P_3$ ($200$ KB).\n" +
+             "When $P_1$ needs CPU time again later, the OS will swap another process out and reload $P_1$ from disk."
       }
     ];
 
@@ -1049,25 +1191,25 @@
         el.className = 'swap-process-block';
         el.style.backgroundColor = p.color;
         el.style.width = `${widthPct}%`;
-        el.innerHTML = `<span>${p.id}</span><span>${p.size} KB</span>`;
+        el.innerHTML = `<span>$${p.id}$</span><span>${p.size} KB</span>`;
         ramBox.appendChild(el);
       });
 
       if (swapRam.length === 0) {
-        ramBox.innerHTML = '<div style="margin:auto; font-size:0.85rem; color:var(--text-muted);">RAM is Empty</div>';
+        ramBox.innerHTML = '<div style="margin:auto; font-size:0.9rem; font-weight:600; color:var(--text-muted);">RAM is Empty</div>';
       }
 
       swapDisk.forEach(p => {
         const el = document.createElement('div');
         el.className = 'swap-process-block';
         el.style.backgroundColor = '#64748b';
-        el.style.minWidth = '90px';
-        el.innerHTML = `<span>${p.id} (Swapped)</span><span>${p.size} KB</span>`;
+        el.style.minWidth = '100px';
+        el.innerHTML = `<span>$${p.id}$ (Swapped)</span><span>${p.size} KB</span>`;
         diskBox.appendChild(el);
       });
 
       if (swapDisk.length === 0) {
-        diskBox.innerHTML = '<div style="margin:auto; font-size:0.85rem; color:var(--text-muted);">Swap Disk is Empty</div>';
+        diskBox.innerHTML = '<div style="margin:auto; font-size:0.9rem; font-weight:600; color:var(--text-muted);">Swap Disk is Empty</div>';
       }
 
       document.getElementById('ramUsageBadge').textContent = `${usedRam} / ${swapRamLimit} KB`;
@@ -1075,10 +1217,14 @@
       document.getElementById('swappedCount').textContent = `${swapDisk.length}`;
 
       if (swapRam.length > 0) {
-        document.getElementById('activeSwapProc').textContent = swapRam.map(p => p.id).join(', ');
+        document.getElementById('activeSwapProc').textContent = "$" + swapRam.map(p => p.id).join('$, $') + "$";
       } else {
         document.getElementById('activeSwapProc').textContent = 'None';
       }
+
+      renderDynamicMath('ramContainer');
+      renderDynamicMath('diskContainer');
+      renderDynamicMath('activeSwapProc');
     }
 
     function nextSwapStep() {
@@ -1089,11 +1235,12 @@
 
       const current = swapStepsScript[swapCurrentStep];
       current.action();
-      document.getElementById('swapStepIndicator').textContent = `Step ${current.stepNum} of 5: ${current.title}`;
+      document.getElementById('swapStepIndicator').textContent = `Step ${current.stepNum} of 5`;
       document.getElementById('swapLog').textContent = current.log;
 
       swapCurrentStep++;
       renderSwapStage();
+      renderDynamicMath('swapLog');
     }
 
     function resetSwapSim() {
@@ -1110,7 +1257,7 @@
       const queueStr = document.getElementById('swapProcQueue').value;
       const tokens = queueStr.split(',').map(s => s.trim()).filter(Boolean);
 
-      const colors = ['#2563eb', '#7c3aed', '#059669', '#d97706', '#db2777'];
+      const colors = ['#2563eb', '#7c3aed', '#10b981', '#f59e0b', '#db2777'];
       const newQueue = [];
 
       tokens.forEach((t, i) => {
@@ -1118,7 +1265,12 @@
         if (parts.length === 2) {
           const sz = parseInt(parts[1], 10);
           if (!isNaN(sz) && sz > 0) {
-            newQueue.push({ id: parts[0], size: sz, color: colors[i % colors.length] });
+            // Convert e.g. P1 to P_1 for KaTeX subscript if standard format
+            let pName = parts[0];
+            if (pName.match(/^P\d+$/i)) {
+              pName = `P_${pName.substring(1)}`;
+            }
+            newQueue.push({ id: pName, size: sz, color: colors[i % colors.length] });
           }
         }
       });
@@ -1136,35 +1288,33 @@
       let acc = 0;
       let pIdx = 0;
 
-      // Step: fill RAM
       while (pIdx < swapQueue.length && (acc + swapQueue[pIdx].size <= swapRamLimit)) {
         const p = swapQueue[pIdx];
         const stepNum = swapStepsScript.length + 1;
         swapStepsScript.push({
           stepNum: stepNum,
-          title: `Load ${p.id} into RAM`,
+          title: `Load $${p.id}$ into RAM`,
           action: () => { swapRam.push(p); },
-          log: `STEP ${stepNum}: Loaded ${p.id} (${p.size} KB) into RAM.`
+          log: `STEP ${stepNum}: Loaded $${p.id}$ (${p.size} KB) into RAM.`
         });
         acc += p.size;
         pIdx++;
       }
 
-      // If next process exceeds RAM, trigger swap
       if (pIdx < swapQueue.length) {
         const nextP = swapQueue[pIdx];
         const stepNumA = swapStepsScript.length + 1;
         swapStepsScript.push({
           stepNum: stepNumA,
-          title: `${nextP.id} arrives (${nextP.size} KB)`,
+          title: `$${nextP.id}$ arrives`,
           action: () => {},
-          log: `STEP ${stepNumA}: ${nextP.id} (${nextP.size} KB) arrives, but RAM doesn't have enough free room!\nSwapping is required.`
+          log: `STEP ${stepNumA}: $${nextP.id}$ (${nextP.size} KB) arrives, but RAM doesn't have enough free room!\nSwapping is required.`
         });
 
         const stepNumB = swapStepsScript.length + 1;
         swapStepsScript.push({
           stepNum: stepNumB,
-          title: `Swap out earliest process`,
+          title: `Swap out`,
           action: () => {
             const out = swapRam.shift();
             if (out) swapDisk.push(out);
@@ -1175,9 +1325,9 @@
         const stepNumC = swapStepsScript.length + 1;
         swapStepsScript.push({
           stepNum: stepNumC,
-          title: `Load ${nextP.id} into RAM`,
+          title: `Load $${nextP.id}$ into RAM`,
           action: () => { swapRam.push(nextP); },
-          log: `STEP ${stepNumC}: SWAP IN: Loaded ${nextP.id} (${nextP.size} KB) into freed RAM space!`
+          log: `STEP ${stepNumC}: SWAP IN: Loaded $${nextP.id}$ (${nextP.size} KB) into freed RAM space!`
         });
       }
 
@@ -1219,7 +1369,7 @@
         const el = document.createElement('div');
         el.className = 'mem-block';
         el.style.flex = '1 1 0%';
-        el.style.minWidth = '130px';
+        el.style.minWidth = '140px';
 
         const usedPct = ((used / partitionSize) * 100).toFixed(1);
         const wastedPct = ((wasted / partitionSize) * 100).toFixed(1);
@@ -1227,11 +1377,11 @@
         let content = `<div class="block-header">Partition ${idx + 1} (${partitionSize} KB)</div><div class="block-content">`;
 
         if (isOverflow) {
-          content += `<div class="sub-chunk chunk-used" style="background:#dc2626; height:100%;">P${idx + 1}: ${pSize} KB<br/>(Exceeds Slot!)</div>`;
+          content += `<div class="sub-chunk chunk-used chunk-new" style="background:#ef4444; height:100%;">$P_{${idx + 1}}$: ${pSize} KB<br/>(Exceeds Slot!)</div>`;
         } else {
-          content += `<div class="sub-chunk chunk-used" style="height:${usedPct}%;">P${idx + 1}: ${used} KB</div>`;
+          content += `<div class="sub-chunk chunk-used chunk-new" style="height:${usedPct}%;">P$_{${idx + 1}}$: ${used} KB</div>`;
           if (wasted > 0) {
-            content += `<div class="sub-chunk chunk-internal-frag" style="height:${wastedPct}%;">Waste: ${wasted} KB</div>`;
+            content += `<div class="sub-chunk chunk-internal-frag chunk-new" style="height:${wastedPct}%;">Waste: ${wasted} KB</div>`;
           }
         }
         content += `</div>`;
@@ -1243,6 +1393,7 @@
       document.getElementById('internalAllocatedVal').textContent = `${totalAlloc} KB`;
       document.getElementById('internalUsedVal').textContent = `${totalUsed} KB`;
       document.getElementById('internalWastedVal').textContent = `${totalFrag} KB`;
+      renderDynamicMath('internalBlocksContainer');
     }
 
     function resetDefaultInternal() {
@@ -1263,7 +1414,7 @@
           const status = tokens[0].toUpperCase() === 'U' ? 'used' : 'free';
           const size = parseInt(tokens[1], 10);
           if (!isNaN(size) && size > 0) {
-            res.push({ id: `B${idx + 1}`, status, size });
+            res.push({ id: `B_${idx + 1}`, status, size });
           }
         }
       });
@@ -1305,7 +1456,7 @@
 
       parsedExtBlocks.forEach(block => {
         const el = document.createElement('div');
-        el.className = 'mem-block';
+        el.className = 'mem-block chunk-new';
         el.style.flex = `${block.size} 0 0%`;
 
         const isFree = block.status === 'free';
@@ -1313,13 +1464,14 @@
         const label = isFree ? `Free (${block.size} KB)` : `Used (${block.size} KB)`;
 
         el.innerHTML = `
-          <div class="block-header">${block.id}</div>
+          <div class="block-header">$${block.id}$</div>
           <div class="block-content">
-            <div class="sub-chunk ${cssClass}">${label}</div>
+            <div class="sub-chunk ${cssClass}" style="height: 100%;">${label}</div>
           </div>
         `;
         container.appendChild(el);
       });
+      renderDynamicMath('externalBlocksContainer');
     }
 
     function testExternalFit() {
@@ -1332,7 +1484,7 @@
         if (b.status === 'free') {
           totalFree += b.size;
           const fits = b.size >= reqSize;
-          breakdown.push(`• ${b.id} (${b.size} KB) &rarr; ${fits ? 'Fits contiguously!' : 'Too small'}`);
+          breakdown.push(`• $${b.id}$ (${b.size} KB) $\\rightarrow$ ${fits ? 'Fits contiguously!' : 'Too small'}`);
           if (fits && !fitsIn) {
             fitsIn = b.id;
           }
@@ -1342,15 +1494,16 @@
       let logMsg = `Checking contiguous free blocks for Process (${reqSize} KB):\n` + breakdown.join('\n') + `\n\n`;
 
       if (fitsIn) {
-        logMsg += `SUCCESS: Process fits contiguously into Block ${fitsIn}!`;
+        logMsg += `✅ SUCCESS: Process fits contiguously into Block $${fitsIn}$!`;
       } else {
-        logMsg += `ALLOCATION FAILED (External Fragmentation):\n` +
-                  `Total Free Memory = ${totalFree} KB.\n` +
+        logMsg += `❌ ALLOCATION FAILED (External Fragmentation):\n` +
+                  `Total Free Memory = $${totalFree}$ KB.\n` +
                   `Although total free memory ${totalFree >= reqSize ? 'is mathematically enough' : 'is insufficient'}, ` +
                   `there is NO single contiguous block large enough to fit ${reqSize} KB.`;
       }
 
       document.getElementById('externalLog').textContent = logMsg;
+      renderDynamicMath('externalLog');
     }
 
     function resetDefaultExternal() {
