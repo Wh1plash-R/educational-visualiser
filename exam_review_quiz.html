@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA — Review</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              light: '#ffffff',
+              dark: '#111318',
+            },
+            canvas: {
+              light: '#f8fafc',
+              dark: '#090a0d',
+            }
+          }
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom subtle transitions and animations */
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .option-card {
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .option-card:active:not(:disabled) {
+      transform: scale(0.992);
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-slide-up {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-canvas-light text-slate-900 dark:bg-canvas-dark dark:text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-300">
+
+  <!-- Top Minimal Navigation Header -->
+  <header class="w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center font-semibold text-sm tracking-tight shadow-sm shrink-0">
+          IT
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight leading-none">Review</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">60-Item Quiz</p>
+        </div>
+      </div>
+
+      <!-- Mode & Theme Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="toggleStudyModeBtn" onclick="toggleStudyMode()" title="Toggle Instant Feedback Mode"
+          class="text-xs font-medium px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+          <span id="studyModeDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="studyModeLabel">Instant Check: ON</span>
+        </button>
+
+        <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Dark Mode"
+          class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+          <!-- Sun icon -->
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+          <!-- Moon icon -->
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Ultra-thin Progress Bar -->
+    <div class="w-full h-1 bg-slate-100 dark:bg-slate-900 overflow-hidden">
+      <div id="topProgressBar" class="h-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-300 ease-out" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- Main Presentation Stage -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
+
+    <!-- MINIMALIST START / COVER SCREEN -->
+    <section id="startScreen" class="animate-slide-up">
+      <div class="bg-surface-light dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-6 sm:p-12 shadow-sm text-center">
+        <h2 class="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+          60-Item Quiz
+        </h2>
+
+        <!-- Clean Grading Period Pills (No item counts or topic descriptions) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-8 max-w-xl mx-auto">
+          <div class="py-4 px-5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center">
+            <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-sky-600 dark:text-sky-400">Prelims</span>
+          </div>
+
+          <div class="py-4 px-5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center">
+            <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">Midterms</span>
+          </div>
+
+          <div class="py-4 px-5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center">
+            <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Pre-finals</span>
+          </div>
+        </div>
+
+        <!-- Quiz Controls -->
+        <div class="mt-10 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 max-w-xl mx-auto">
+          <label class="inline-flex items-center gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 cursor-pointer select-none py-1">
+            <input type="checkbox" id="shuffleCheck" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>Shuffle Question Order</span>
+          </label>
+
+          <button onclick="startQuiz()"
+            class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-medium text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+            <span>Start Quiz</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ SLIDE VIEW -->
+    <section id="quizScreen" class="hidden">
+      <!-- Slide Metadata Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span id="periodBadge" class="px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide uppercase">
+            PRELIMS
+          </span>
+          <span id="origNumBadge" class="text-xs text-slate-400 dark:text-slate-500 font-medium">
+            Item #1
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span id="liveScoreBadge" class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300">
+            Score: 0 / 0
+          </span>
+          <span id="slideCounter" class="text-slate-700 dark:text-slate-200 font-semibold">
+            1 / 60
+          </span>
+        </div>
+      </div>
+
+      <!-- Main Slide Card -->
+      <div id="slideCard" class="bg-surface-light dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-5 sm:p-10 shadow-sm animate-slide-up">
+        <!-- Question Text -->
+        <h3 id="questionText" class="text-base sm:text-2xl font-semibold text-slate-900 dark:text-white leading-snug tracking-tight">
+          Question goes here...
+        </h3>
+
+        <!-- Choices Stack -->
+        <div id="optionsContainer" class="mt-6 sm:mt-8 space-y-3">
+          <!-- Options injected via JS -->
+        </div>
+
+        <!-- Feedback Banner (Shown when Instant Check is ON and answered) -->
+        <div id="feedbackBanner" class="hidden mt-6 p-4 rounded-xl border text-sm flex items-start gap-3">
+          <div id="feedbackIcon" class="mt-0.5 shrink-0"></div>
+          <div>
+            <p id="feedbackTitle" class="font-semibold"></p>
+            <p id="feedbackDetail" class="text-xs mt-0.5 opacity-90"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Slide Controls -->
+      <div class="mt-6 flex items-center justify-between gap-2 sm:gap-3">
+        <button id="prevBtn" onclick="prevSlide()"
+          class="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-surface-light dark:bg-surface-dark hover:bg-slate-50 dark:hover:bg-slate-800/70 text-sm font-medium text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:pointer-events-none transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          <span>Previous</span>
+        </button>
+
+        <!-- Quick Slide Jump Trigger -->
+        <button onclick="toggleNavigatorModal()"
+          class="px-3.5 py-3 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Slide Grid</span>
+        </button>
+
+        <button id="nextBtn" onclick="nextSlide()"
+          class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-sm transition-colors flex items-center gap-1.5">
+          <span id="nextBtnLabel">Next</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Keyboard Shortcut Hint -->
+      <p class="mt-4 text-center text-[11px] text-slate-400 dark:text-slate-500 hidden sm:block">
+        Tip: Press <kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">A</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">D</kbd> to answer, and <kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">→</kbd> arrow keys to navigate slides.
+      </p>
+    </section>
+
+    <!-- RESULTS & ANALYTICS SCREEN -->
+    <section id="resultScreen" class="hidden animate-slide-up">
+      <div class="bg-surface-light dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-5 sm:p-10 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/80 dark:border-slate-800/80">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Review Complete</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Performance Summary</h2>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="finalScoreText" class="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white">0</span>
+            <span class="text-lg text-slate-400 font-medium">/ 60</span>
+            <span id="finalPercentBadge" class="ml-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">0%</span>
+          </div>
+        </div>
+
+        <!-- Period Breakdown -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800/70">
+            <p class="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Prelims</p>
+            <p id="prelimScoreStat" class="text-xl font-bold mt-1">0 / 20</p>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="prelimBar" class="h-full bg-sky-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800/70">
+            <p class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Midterms</p>
+            <p id="midtermScoreStat" class="text-xl font-bold mt-1">0 / 20</p>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="midtermBar" class="h-full bg-amber-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800/70">
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Pre-finals</p>
+            <p id="prefinalScoreStat" class="text-xl font-bold mt-1">0 / 20</p>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="prefinalBar" class="h-full bg-emerald-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Review List -->
+        <div class="mt-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Item-by-Item Answer Key</h3>
+            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 p-1 rounded-lg text-xs">
+              <button onclick="renderReviewList('all')" id="filterAllBtn" class="px-2.5 py-1.5 rounded-md font-medium bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white">All (60)</button>
+              <button onclick="renderReviewList('wrong')" id="filterWrongBtn" class="px-2.5 py-1.5 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900">Missed Only</button>
+            </div>
+          </div>
+
+          <div id="reviewListContainer" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+            <!-- Review cards populated here -->
+          </div>
+        </div>
+
+        <!-- Restart Actions -->
+        <div class="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row justify-end gap-3">
+          <button onclick="resetToHome()"
+            class="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium transition-colors">
+            Back to Cover
+          </button>
+          <button onclick="restartQuiz()"
+            class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-sm transition-colors">
+            Retake 60-Item Quiz
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Slide Navigator Modal -->
+  <div id="navigatorModal" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl animate-slide-up">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 class="text-base font-semibold">Slide Navigator</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Jump directly to any of the 60 items</p>
+        </div>
+        <button onclick="toggleNavigatorModal()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div id="navigatorGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2 my-5 max-h-72 overflow-y-auto p-1">
+        <!-- Grid buttons generated via JS -->
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600 inline-block"></span> Current</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300 dark:bg-slate-700 inline-block"></span> Answered</span>
+        </div>
+        <button onclick="finishQuizEarly()" class="text-indigo-600 dark:text-indigo-400 font-medium hover:underline py-1">
+          Submit & View Score →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 60-ITEM CURATED QUESTION BANK (IT2503)
+     * Perfectly evenly distributed across all three grading periods:
+     * - Prelims: 20 diverse items
+     * - Midterms: 20 diverse items
+     * - Pre-finals: 20 diverse items
+     *
+     * Every question and choice string is taken verbatim from the transcribed exam papers.
+     * Topics are diversified so each item reinforces a distinct concept without redundancy.
+     */
+    const BASE_QUESTIONS = [
+      // ==========================================
+      // PRELIMS (20 Diverse Items)
+      // ==========================================
+      {
+        period: "Prelims",
+        origNum: 1,
+        question: "This operation accesses each element of the linked list.",
+        options: ["Sort", "Search", "Deletion", "Traversal"],
+        answer: 3 // D. Traversal
+      },
+      {
+        period: "Prelims",
+        origNum: 3,
+        question: "It is a fixed-length, ordered collection of values of the same type stored in contiguous memory locations.",
+        options: ["Array", "Stack", "Hashing", "Linked List"],
+        answer: 0 // A. Array
+      },
+      {
+        period: "Prelims",
+        origNum: 4,
+        question: "It is a type of diagram that represents an algorithm, workflow, or process.",
+        options: ["Flowchart", "Data Table", "Syntax Tree", "Pseudocode"],
+        answer: 0 // A. Flowchart
+      },
+      {
+        period: "Prelims",
+        origNum: 6,
+        question: "It identifies the elements in an array.",
+        options: ["Key", "Value", "Matrix", "Pointer"],
+        answer: 0 // A. Key (Index/Key)
+      },
+      {
+        period: "Prelims",
+        origNum: 7,
+        question: "It is an informal high-level description of the operating principle of a computer program.",
+        options: ["Flowchart", "Data Table", "Syntax Tree", "Pseudocode"],
+        answer: 3 // D. Pseudocode
+      },
+      {
+        period: "Prelims",
+        origNum: 8,
+        question: "It is created using ArrayList in Java.",
+        options: ["Static Array", "Dynamic Array", "Singly Linked List", "Doubly Linked List"],
+        answer: 1 // B. Dynamic Array
+      },
+      {
+        period: "Prelims",
+        origNum: 9,
+        question: "This symbol shows the start and end of a set of computer-related processes.",
+        options: ["Input", "Decision", "Terminal", "Flow Line"],
+        answer: 2 // C. Terminal
+      },
+      {
+        period: "Prelims",
+        origNum: 10,
+        question: "It is a data structure made up of nodes or vertices and edges without having any cycles.",
+        options: ["Tree", "Array", "Stack", "Queue"],
+        answer: 0 // A. Tree
+      },
+      {
+        period: "Prelims",
+        origNum: 11,
+        question: "It is a Last-In-First-Out (LIFO) data structure where the last element added to the structure must be the first one to be removed.",
+        options: ["List", "Array", "Stack", "Hashing"],
+        answer: 2 // C. Stack
+      },
+      {
+        period: "Prelims",
+        origNum: 13,
+        question: "It is a mathematical model for a certain class of data structures that have similar behavior.",
+        options: ["Pointer", "Data Flow", "Algorithm", "Abstract Data Type"],
+        answer: 3 // D. Abstract Data Type
+      },
+      {
+        period: "Prelims",
+        origNum: 15,
+        question: "It indicates the end of the list of a singly linked list.",
+        options: ["Null", "Node", "Head", "Reference"],
+        answer: 0 // A. Null
+      },
+      {
+        period: "Prelims",
+        origNum: 16,
+        question: "In a quiz result system, the flowchart must determine whether a score is greater than or equal to 75. Which of the following flowchart symbols should be used to show this decision-making process?",
+        options: ["Process", "Decision", "Flow Line", "On-page Connector"],
+        answer: 1 // B. Decision
+      },
+      {
+        period: "Prelims",
+        origNum: 19,
+        question: "In int[] array = {9, 3, 6, 2, 5, 0}, which array index is the value 2?",
+        options: ["Index 2", "Index 3", "Index 4", "Index 5"],
+        answer: 1 // B. Index 3
+      },
+      {
+        period: "Prelims",
+        origNum: 20,
+        question: "Which of the following syntax aims to get the length of an array?",
+        options: [
+          "int length = numbers[];",
+          "int length = numbers.length;",
+          "int firstElement = numbers [0-6];",
+          "int firstElement = numbers [0];"
+        ],
+        answer: 1 // B. int length = numbers.length;
+      },
+      {
+        period: "Prelims",
+        origNum: 21,
+        question: "Which of the following data structures is ideal for implementing a task scheduler where the first submitted task must be processed first?",
+        options: ["Array", "Queue", "Hashing", "Linked List"],
+        answer: 1 // B. Queue
+      },
+      {
+        period: "Prelims",
+        origNum: 23,
+        question: "Your friend uses a method to track multiple processes on the same page using a labeled shape. Which of the following flowchart symbols are they MOST likely using?",
+        options: ["Comment", "Document", "On-page Connector", "Off-page Connector"],
+        answer: 2 // C. On-page Connector
+      },
+      {
+        period: "Prelims",
+        origNum: 24,
+        question: "Which of the following events happens next if the node to be deleted is found during the deletion operation?",
+        options: [
+          "Adjusting .next pointers",
+          "Restarting from the head node",
+          "Comparing the target value with the current.data",
+          "Ensuring memory references are safely discarded"
+        ],
+        answer: 0 // A. Adjusting .next pointers
+      },
+      {
+        period: "Prelims",
+        origNum: 25,
+        question: "Which of the following is the MOST efficient if a user frequently adds and removes elements from the middle of a collection?",
+        options: ["Array", "Queue", "Hashing", "Linked List"],
+        answer: 3 // D. Linked List
+      },
+      {
+        period: "Prelims",
+        origNum: 28,
+        question: "A developer writes a program that allows backward and forward navigation of elements. Which of the following is the BEST data structure to use?",
+        options: ["Static Array", "Dynamic Array", "Singly Linked List", "Doubly Linked List"],
+        answer: 3 // D. Doubly Linked List
+      },
+      {
+        period: "Prelims",
+        origNum: 32,
+        question: "A financial app must quickly retrieve user records by ID, which are not stored in any sorted order. What technique should be used to accomplish this?",
+        options: [
+          "Sort all user records before each lookup",
+          "Use an array and loop until the ID is found",
+          "Build a tree that balances itself dynamically",
+          "Apply hashing to compute positions and allow direct access"
+        ],
+        answer: 3 // D. Apply hashing to compute positions and allow direct access
+      },
+
+      // ==========================================
+      // MIDTERMS (20 Diverse Items)
+      // ==========================================
+      {
+        period: "Midterms",
+        origNum: 1,
+        question: "It is a tree used for retrieving, sorting, and searching data.",
+        options: ["AVL Tree", "Heap Tree", "Merkle Tree", "Binary Search Tree"],
+        answer: 3 // D. Binary Search Tree
+      },
+      {
+        period: "Midterms",
+        origNum: 2,
+        question: "This is the topmost node of a binary tree.",
+        options: ["Leaf Node", "Root Node", "Child Node", "Parent Node"],
+        answer: 1 // B. Root Node
+      },
+      {
+        period: "Midterms",
+        origNum: 3,
+        question: "It allows data to be organized hierarchically, making it valuable in scenarios where data relationships exist.",
+        options: ["Array", "AVL Tree", "Hash Table", "Binary Tree"],
+        answer: 3 // D. Binary Tree
+      },
+      {
+        period: "Midterms",
+        origNum: 4,
+        question: "It is the traversal that visits the left subtree, then the right subtree, and finally the root.",
+        options: ["Inorder Traversal", "Preorder Traversal", "Postorder Traversal", "Breadth-First Traversal"],
+        answer: 2 // C. Postorder Traversal
+      },
+      {
+        period: "Midterms",
+        origNum: 5,
+        question: "It is the type of heap where the parent node is always less than or equal to its children.",
+        options: ["Min-Heap", "Max-Heap", "Up-Heapify", "Down-Heapify"],
+        answer: 0 // A. Min-Heap
+      },
+      {
+        period: "Midterms",
+        origNum: 6,
+        question: "This is the value in an AVL tree that shows the height difference between left and right subtrees.",
+        options: ["Data Element", "Balance Factor", "Rotation Value", "Traversal Index"],
+        answer: 1 // B. Balance Factor
+      },
+      {
+        period: "Midterms",
+        origNum: 8,
+        question: "It is the process of efficiently maintaining the K largest or K smallest elements from a continuous stream or a large dataset.",
+        options: ["Heapsort", "Priority Queue", "Top-K Tracking", "Dijkstra's Algorithm"],
+        answer: 2 // C. Top-K Tracking
+      },
+      {
+        period: "Midterms",
+        origNum: 9,
+        question: "This is the type of heap where the parent node is always greater than or equal to its children.",
+        options: ["Min-Heap", "Max-Heap", "Up-Heapify", "Down-Heapify"],
+        answer: 1 // B. Max-Heap
+      },
+      {
+        period: "Midterms",
+        origNum: 10,
+        question: "It is a self-balancing Binary Search Tree.",
+        options: ["AVL Tree", "Heap Tree", "Merkle Tree", "Traversal Tree"],
+        answer: 0 // A. AVL Tree
+      },
+      {
+        period: "Midterms",
+        origNum: 11,
+        question: "It is a specialized tree used in blockchain technologies like Bitcoin and Ethereum for verifying transactions.",
+        options: ["AVL Tree", "Heap Tree", "Merkle Tree", "Binary Search Tree"],
+        answer: 2 // C. Merkle Tree
+      },
+      {
+        period: "Midterms",
+        origNum: 12,
+        question: "It is the heap operation that removes and returns the root element.",
+        options: ["Pop", "Peek", "Push", "Swap"],
+        answer: 0 // A. Pop
+      },
+      {
+        period: "Midterms",
+        origNum: 13,
+        question: "This is the rotation applied when insertion happens in the left subtree of the right child.",
+        options: ["LL Rotation", "RL Rotation", "RR Rotation", "LR Rotation"],
+        answer: 1 // B. RL Rotation
+      },
+      {
+        period: "Midterms",
+        origNum: 16,
+        question: "After inserting a new element into a heap, which of the following operations ensures order is maintained?",
+        options: ["Min-Heap", "Max-Heap", "Up-Heapify", "Down-Heapify"],
+        answer: 2 // C. Up-Heapify
+      },
+      {
+        period: "Midterms",
+        origNum: 18,
+        question: "A routing algorithm must repeatedly extract the vertex with the smallest tentative distance. Which of the following algorithms is being implemented?",
+        options: [
+          "Heapsorting",
+          "Max-Heap Priority Queue",
+          "Dijkstra's Algorithm with Min-Heap",
+          "Top-K Tracking using Max-Heap"
+        ],
+        answer: 2 // C. Dijkstra's Algorithm with Min-Heap
+      },
+      {
+        period: "Midterms",
+        origNum: 19,
+        question: "A developer needs to sort an array using a heap structure. Which of the following algorithms should be applied?",
+        options: ["Quicksort", "Heapsort", "Bubble-Up Sorting", "Bubble-Down Sorting"],
+        answer: 1 // B. Heapsort
+      },
+      {
+        period: "Midterms",
+        origNum: 23,
+        question: "A tree-copying program needs to visit the root node first, then its left and right subtrees. Which of the following traversals should be applied?",
+        options: ["Inorder Traversal", "Preorder Traversal", "Postorder Traversal", "Level Order Traversal"],
+        answer: 1 // B. Preorder Traversal
+      },
+      {
+        period: "Midterms",
+        origNum: 25,
+        question: "An AVL tree node has a left subtree height of 2 and a right subtree height of 0. Which of the following is the balance factor?",
+        options: ["-1", "0", "+1", "+2"],
+        answer: 3 // D. +2
+      },
+      {
+        period: "Midterms",
+        origNum: 26,
+        question: "Which of the following helps visualize the grammatical structure of code inputs?",
+        options: ["Compilers", "Parse Trees", "Traversal Trees", "Unbalance Trees"],
+        answer: 1 // B. Parse Trees
+      },
+      {
+        period: "Midterms",
+        origNum: 31,
+        question: "A Max-Heap with 90 (root), 70 (left node with child nodes 60 and 50), and 40 (right node) undergoes two (2) consecutive removeMax operations. Which of the following elements will be the root after both operations?",
+        options: ["40", "50", "60", "70"],
+        answer: 2 // C. 60
+      },
+      {
+        period: "Midterms",
+        origNum: 34,
+        question: "A BST contains nodes 50, 30, 70, 20, 40, 60, 80. Which of the following is the inorder traversal result?",
+        options: [
+          "50, 30, 20, 40, 70, 60, 80",
+          "50, 70, 80, 30, 20, 40, 60",
+          "20, 40, 30, 50, 60, 70, 80",
+          "20, 30, 40, 50, 60, 70, 80"
+        ],
+        answer: 3 // D. 20, 30, 40, 50, 60, 70, 80
+      },
+
+      // ==========================================
+      // PRE-FINALS (20 Diverse Items)
+      // ==========================================
+      {
+        period: "Pre-finals",
+        origNum: 1,
+        question: "It is a technique where multiple keys share one bucket using a linked list.",
+        options: ["Sorting", "Probing", "Chaining", "Rehashing"],
+        answer: 2 // C. Chaining
+      },
+      {
+        period: "Pre-finals",
+        origNum: 2,
+        question: "It is the factor that measures how full a hash table is.",
+        options: ["Capacity", "Key Index", "Hash Code", "Load Factor"],
+        answer: 3 // D. Load Factor
+      },
+      {
+        period: "Pre-finals",
+        origNum: 3,
+        question: "It is a graph in which all edges have equal weight.",
+        options: ["Acyclic Graph", "Bipartite Graph", "Undirected Graph", "Unweighted Graph"],
+        answer: 3 // D. Unweighted Graph
+      },
+      {
+        period: "Pre-finals",
+        origNum: 4,
+        question: "It is a data structure that stores unique elements without duplicates.",
+        options: ["Set", "List", "Array", "Graph"],
+        answer: 0 // A. Set
+      },
+      {
+        period: "Pre-finals",
+        origNum: 5,
+        question: "It is the process of converting a given key into another value using a hash function.",
+        options: ["Sorting", "Hashing", "Indexing", "Searching"],
+        answer: 1 // B. Hashing
+      },
+      {
+        period: "Pre-finals",
+        origNum: 6,
+        question: "It is a graph that contains at least one cycle.",
+        options: ["Cyclic Graph", "Bipartite Graph", "Directed Graph", "Unweighted Graph"],
+        answer: 0 // A. Cyclic Graph
+      },
+      {
+        period: "Pre-finals",
+        origNum: 7,
+        question: "It is the type of set implemented using a hash table.",
+        options: ["Linked Set", "Sorted Set", "Ordered Set", "Unordered Set"],
+        answer: 3 // D. Unordered Set
+      },
+      {
+        period: "Pre-finals",
+        origNum: 8,
+        question: "It is a data structure that stores elements as key-value pairs.",
+        options: ["Set", "Map", "Graph", "Queue"],
+        answer: 1 // B. Map
+      },
+      {
+        period: "Pre-finals",
+        origNum: 9,
+        question: "It is the mathematical function that produces a fixed-size numerical output.",
+        options: ["Key Generator", "Value Encoder", "Hash Function", "Mapping Function"],
+        answer: 2 // C. Hash Function
+      },
+      {
+        period: "Pre-finals",
+        origNum: 10,
+        question: "It is the array slot where key-value pairs are stored.",
+        options: ["Field", "Node", "Block", "Bucket"],
+        answer: 3 // D. Bucket
+      },
+      {
+        period: "Pre-finals",
+        origNum: 11,
+        question: "These represent the connection between the objects in the graph data structure.",
+        options: ["Edges", "Vertices", "Networks", "Adjacencies"],
+        answer: 0 // A. Edges
+      },
+      {
+        period: "Pre-finals",
+        origNum: 12,
+        question: "These represent the objects in the graph data structure.",
+        options: ["Edges", "Vertices", "Networks", "Adjacencies"],
+        answer: 1 // B. Vertices
+      },
+      {
+        period: "Pre-finals",
+        origNum: 13,
+        question: "It is the operation that checks if a key exists in a hash table.",
+        options: ["get(key)", "containsKey", "remove(key)", "put(key, value)"],
+        answer: 1 // B. containsKey
+      },
+      {
+        period: "Pre-finals",
+        origNum: 14,
+        question: "It is the map type that stores elements in sorted order.",
+        options: ["Set Map", "Tree Map", "Hash Map", "Linked Hash Map"],
+        answer: 1 // B. Tree Map
+      },
+      {
+        period: "Pre-finals",
+        origNum: 29,
+        question: "A programmer notices that several different keys produce the same hash index. What is this situation called?",
+        options: ["Collision", "Overflow", "Rehashing", "Linear Probing"],
+        answer: 0 // A. Collision
+      },
+      {
+        period: "Pre-finals",
+        origNum: 30,
+        question: "In Breadth-First Search (BFS) traversal, which of the following happens when all vertices are visited?",
+        options: [
+          "The loop restarts",
+          "The recursion continues",
+          "The queue becomes empty",
+          "The stack becomes the node value"
+        ],
+        answer: 2 // C. The queue becomes empty
+      },
+      {
+        period: "Pre-finals",
+        origNum: 31,
+        question: "A Breadth-First Search (BFS) procedure visits only some nodes in a graph with separate sections. How can complete traversal be ensured?",
+        options: [
+          "Use DFS instead of BFS",
+          "Connect all nodes with new edges",
+          "Remove isolated nodes from the graph",
+          "Run BFS on each disconnected component individually"
+        ],
+        answer: 3 // D. Run BFS on each disconnected component individually
+      },
+      {
+        period: "Pre-finals",
+        origNum: 32,
+        question: "A research platform connects students and courses in a single node group, accidentally creating links between students. How should this be corrected?",
+        options: [
+          "Apply Depth-First Search (DFS) with visited marking",
+          "Perform Breadth-First Search (BFS) across each disconnected component",
+          "Use a Set implementation, to automatically reject duplicates",
+          "Model the data as a Bipartite Graph with two sets, connected only between sets"
+        ],
+        answer: 3 // D. Model the data as a Bipartite Graph with two sets, connected only between sets
+      },
+      {
+        period: "Pre-finals",
+        origNum: 34,
+        question: "A logistics company's route planner must calculate the most efficient path between warehouses, but the system currently uses unweighted edges. What improvement should be applied?",
+        options: [
+          "Remove edges with higher costs",
+          "Use Breadth-First Search for all paths",
+          "Make it a Weighted Graph and apply Dijkstra's algorithm",
+          "Add random weights to all routes to ensure balance across the network"
+        ],
+        answer: 2 // C. Make it a Weighted Graph and apply Dijkstra's algorithm
+      },
+      {
+        period: "Pre-finals",
+        origNum: 35,
+        question: "When a hash table's load factor becomes too high, its performance decreases due to excessive collisions. What operation must be performed to restore efficiency?",
+        options: [
+          "Use linear probing",
+          "Reduce load factor",
+          "Increase chaining depth",
+          "Rehash the table to a larger size"
+        ],
+        answer: 3 // D. Rehash the table to a larger size
+      }
+    ];
+
+    // Application State
+    let questions = [];
+    let currentIndex = 0;
+    let userAnswers = [];
+    let instantFeedback = true;
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    // Initialize Theme based on user system preference
+    (function initTheme() {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function toggleStudyMode() {
+      instantFeedback = !instantFeedback;
+      const dot = document.getElementById('studyModeDot');
+      const label = document.getElementById('studyModeLabel');
+      if (instantFeedback) {
+        dot.classList.remove('bg-slate-400');
+        dot.classList.add('bg-emerald-500');
+        label.textContent = 'Instant Check: ON';
+      } else {
+        dot.classList.remove('bg-emerald-500');
+        dot.classList.add('bg-slate-400');
+        label.textContent = 'Instant Check: OFF';
+      }
+      if (!document.getElementById('quizScreen').classList.contains('hidden')) {
+        renderSlide();
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz() {
+      const shouldShuffle = document.getElementById('shuffleCheck').checked;
+      questions = shouldShuffle ? shuffleArray(BASE_QUESTIONS) : [...BASE_QUESTIONS];
+      currentIndex = 0;
+      userAnswers = new Array(questions.length).fill(null);
+
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('quizScreen').classList.remove('hidden');
+
+      renderSlide();
+    }
+
+    function restartQuiz() {
+      startQuiz();
+    }
+
+    function resetToHome() {
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+      document.getElementById('topProgressBar').style.width = '0%';
+    }
+
+    function getScoreStats() {
+      let totalCorrect = 0;
+      let totalAnswered = 0;
+      const byPeriod = {
+        "Prelims": { correct: 0, total: 0 },
+        "Midterms": { correct: 0, total: 0 },
+        "Pre-finals": { correct: 0, total: 0 }
+      };
+
+      questions.forEach((q, idx) => {
+        byPeriod[q.period].total++;
+        if (userAnswers[idx] !== null) {
+          totalAnswered++;
+          if (userAnswers[idx] === q.answer) {
+            totalCorrect++;
+            byPeriod[q.period].correct++;
+          }
+        }
+      });
+
+      return { totalCorrect, totalAnswered, byPeriod };
+    }
+
+    function renderSlide() {
+      const q = questions[currentIndex];
+      const selected = userAnswers[currentIndex];
+      const isAnswered = selected !== null;
+
+      // Update Progress Bar
+      const progressPct = ((currentIndex + 1) / questions.length) * 100;
+      document.getElementById('topProgressBar').style.width = `${progressPct}%`;
+
+      // Update Period Badge Styling
+      const badge = document.getElementById('periodBadge');
+      badge.textContent = q.period;
+      badge.className = 'px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide uppercase ';
+      if (q.period === 'Prelims') {
+        badge.className += 'bg-sky-100 text-sky-700 dark:bg-sky-950/80 dark:text-sky-300';
+      } else if (q.period === 'Midterms') {
+        badge.className += 'bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300';
+      } else {
+        badge.className += 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300';
+      }
+
+      document.getElementById('origNumBadge').textContent = `Item #${q.origNum}`;
+      document.getElementById('slideCounter').textContent = `${currentIndex + 1} / ${questions.length}`;
+
+      // Live score update
+      const stats = getScoreStats();
+      const liveScoreEl = document.getElementById('liveScoreBadge');
+      if (instantFeedback) {
+        liveScoreEl.textContent = `Score: ${stats.totalCorrect} / ${stats.totalAnswered}`;
+      } else {
+        liveScoreEl.textContent = `Answered: ${stats.totalAnswered} / ${questions.length}`;
+      }
+
+      // Animate Card Entry
+      const slideCard = document.getElementById('slideCard');
+      slideCard.classList.remove('animate-slide-up');
+      void slideCard.offsetWidth;
+      slideCard.classList.add('animate-slide-up');
+
+      // Set Question Text
+      document.getElementById('questionText').textContent = `${currentIndex + 1}. ${q.question}`;
+
+      // Render Options
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+
+      q.options.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectOption(optIdx);
+
+        if (instantFeedback && isAnswered) {
+          btn.disabled = true;
+        }
+
+        let cardStyle = 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100/70 dark:hover:bg-slate-800/60';
+        let letterStyle = 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        let statusIcon = '';
+
+        if (isAnswered) {
+          if (instantFeedback) {
+            if (optIdx === q.answer) {
+              cardStyle = 'border-emerald-500/80 bg-emerald-50/80 dark:bg-emerald-950/40 dark:border-emerald-500/60 text-emerald-950 dark:text-emerald-100';
+              letterStyle = 'bg-emerald-600 text-white border-emerald-600';
+              statusIcon = `<svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>`;
+            } else if (optIdx === selected) {
+              cardStyle = 'border-rose-500/80 bg-rose-50/80 dark:bg-rose-950/40 dark:border-rose-500/60 text-rose-950 dark:text-rose-100';
+              letterStyle = 'bg-rose-600 text-white border-rose-600';
+              statusIcon = `<svg class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+            } else {
+              cardStyle = 'border-slate-200/60 dark:border-slate-800/60 opacity-55';
+            }
+          } else {
+            if (optIdx === selected) {
+              cardStyle = 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 dark:border-indigo-500 text-indigo-950 dark:text-indigo-100';
+              letterStyle = 'bg-indigo-600 text-white border-indigo-600';
+            }
+          }
+        }
+
+        btn.className = `option-card w-full text-left p-4 rounded-xl border flex items-center justify-between gap-4 ${cardStyle}`;
+        btn.innerHTML = `
+          <div class="flex items-start sm:items-center gap-3.5">
+            <span class="w-7 h-7 rounded-lg border text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 ${letterStyle}">
+              ${LETTERS[optIdx]}
+            </span>
+            <span class="text-sm sm:text-base font-normal leading-snug">${optText}</span>
+          </div>
+          ${statusIcon}
+        `;
+        optionsContainer.appendChild(btn);
+      });
+
+      // Render Feedback Banner
+      const feedbackBanner = document.getElementById('feedbackBanner');
+      if (instantFeedback && isAnswered) {
+        const isCorrect = selected === q.answer;
+        feedbackBanner.classList.remove('hidden');
+        if (isCorrect) {
+          feedbackBanner.className = 'mt-6 p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 text-sm flex items-start gap-3';
+          document.getElementById('feedbackIcon').innerHTML = `<svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+          document.getElementById('feedbackTitle').textContent = 'Correct Answer';
+          document.getElementById('feedbackDetail').textContent = `${LETTERS[q.answer]}. ${q.options[q.answer]}`;
+        } else {
+          feedbackBanner.className = 'mt-6 p-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200 text-sm flex items-start gap-3';
+          document.getElementById('feedbackIcon').innerHTML = `<svg class="w-5 h-5 text-rose-600 dark:text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+          document.getElementById('feedbackTitle').textContent = 'Incorrect';
+          document.getElementById('feedbackDetail').textContent = `Correct answer is ${LETTERS[q.answer]}. ${q.options[q.answer]}`;
+        }
+      } else {
+        feedbackBanner.classList.add('hidden');
+      }
+
+      // Navigation Buttons State
+      document.getElementById('prevBtn').disabled = currentIndex === 0;
+      const nextBtnLabel = document.getElementById('nextBtnLabel');
+      nextBtnLabel.textContent = currentIndex === questions.length - 1 ? 'Finish Review' : 'Next';
+    }
+
+    function selectOption(optIdx) {
+      if (instantFeedback && userAnswers[currentIndex] !== null) return;
+      userAnswers[currentIndex] = optIdx;
+      renderSlide();
+    }
+
+    function prevSlide() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderSlide();
+      }
+    }
+
+    function nextSlide() {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderSlide();
+      } else {
+        showResults();
+      }
+    }
+
+    function toggleNavigatorModal() {
+      const modal = document.getElementById('navigatorModal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        buildNavigatorGrid();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function buildNavigatorGrid() {
+      const grid = document.getElementById('navigatorGrid');
+      grid.innerHTML = '';
+      questions.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = idx + 1;
+        btn.onclick = () => {
+          currentIndex = idx;
+          toggleNavigatorModal();
+          renderSlide();
+        };
+
+        let style = 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+        if (idx === currentIndex) {
+          style = 'bg-indigo-600 border-indigo-600 text-white font-semibold';
+        } else if (userAnswers[idx] !== null) {
+          if (instantFeedback) {
+            style = userAnswers[idx] === q.answer
+              ? 'bg-emerald-100 dark:bg-emerald-950 border-emerald-400 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 font-medium'
+              : 'bg-rose-100 dark:bg-rose-950 border-rose-400 dark:border-rose-700 text-rose-800 dark:text-rose-300 font-medium';
+          } else {
+            style = 'bg-slate-200 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-medium';
+          }
+        }
+
+        btn.className = `h-9 rounded-lg border text-xs transition-colors ${style}`;
+        grid.appendChild(btn);
+      });
+    }
+
+    function finishQuizEarly() {
+      toggleNavigatorModal();
+      showResults();
+    }
+
+    function showResults() {
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+      document.getElementById('topProgressBar').style.width = '100%';
+
+      const { totalCorrect, byPeriod } = getScoreStats();
+      const pct = Math.round((totalCorrect / questions.length) * 100);
+
+      document.getElementById('finalScoreText').textContent = totalCorrect;
+      document.getElementById('finalPercentBadge').textContent = `${pct}%`;
+
+      // Update Period Cards
+      const pPrelim = byPeriod["Prelims"];
+      document.getElementById('prelimScoreStat').textContent = `${pPrelim.correct} / ${pPrelim.total}`;
+      document.getElementById('prelimBar').style.width = `${(pPrelim.correct / pPrelim.total) * 100}%`;
+
+      const pMid = byPeriod["Midterms"];
+      document.getElementById('midtermScoreStat').textContent = `${pMid.correct} / ${pMid.total}`;
+      document.getElementById('midtermBar').style.width = `${(pMid.correct / pMid.total) * 100}%`;
+
+      const pPre = byPeriod["Pre-finals"];
+      document.getElementById('prefinalScoreStat').textContent = `${pPre.correct} / ${pPre.total}`;
+      document.getElementById('prefinalBar').style.width = `${(pPre.correct / pPre.total) * 100}%`;
+
+      renderReviewList('all');
+    }
+
+    function renderReviewList(filter) {
+      const container = document.getElementById('reviewListContainer');
+      container.innerHTML = '';
+
+      const allBtn = document.getElementById('filterAllBtn');
+      const wrongBtn = document.getElementById('filterWrongBtn');
+      if (filter === 'all') {
+        allBtn.className = 'px-2.5 py-1.5 rounded-md font-medium bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white';
+        wrongBtn.className = 'px-2.5 py-1.5 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900';
+      } else {
+        wrongBtn.className = 'px-2.5 py-1.5 rounded-md font-medium bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white';
+        allBtn.className = 'px-2.5 py-1.5 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900';
+      }
+
+      let shownCount = 0;
+      questions.forEach((q, idx) => {
+        const userAns = userAnswers[idx];
+        const isCorrect = userAns === q.answer;
+        if (filter === 'wrong' && isCorrect) return;
+        shownCount++;
+
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/30 text-sm';
+
+        const statusBadge = isCorrect
+          ? `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Correct</span>`
+          : `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">${userAns === null ? 'Unanswered' : 'Incorrect'}</span>`;
+
+        const userChoiceText = userAns !== null
+          ? `${LETTERS[userAns]}. ${q.options[userAns]}`
+          : 'No answer selected';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-medium text-slate-400">Slide #${idx + 1} • ${q.period} (Item #${q.origNum})</span>
+            ${statusBadge}
+          </div>
+          <p class="font-medium text-slate-900 dark:text-slate-100 mb-2">${q.question}</p>
+          <div class="text-xs space-y-1">
+            ${!isCorrect ? `<p class="text-rose-600 dark:text-rose-400">Your answer: <span class="font-medium">${userChoiceText}</span></p>` : ''}
+            <p class="text-emerald-700 dark:text-emerald-400">Correct answer: <span class="font-semibold">${LETTERS[q.answer]}. ${q.options[q.answer]}</span></p>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      if (shownCount === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-sm text-slate-500 dark:text-slate-400">
+            Perfect! You didn't miss a single question.
+          </div>
+        `;
+      }
+    }
+
+    // Keyboard Shortcuts for Presentation Flow
+    document.addEventListener('keydown', (e) => {
+      const quizVisible = !document.getElementById('quizScreen').classList.contains('hidden');
+      const modalHidden = document.getElementById('navigatorModal').classList.contains('hidden');
+      if (!quizVisible || !modalHidden) return;
+
+      const key = e.key.toUpperCase();
+      if (key === 'ARROWLEFT') {
+        prevSlide();
+      } else if (key === 'ARROWRIGHT') {
+        nextSlide();
+      } else if (['A', 'B', 'C', 'D'].includes(key)) {
+        selectOption(LETTERS.indexOf(key));
+      }
+    });
+  </script>
+</body>
+</html>
