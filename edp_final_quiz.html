@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDP Final Quiz</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* Subtle fade transition for slides */
+        .fade-enter {
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* Custom scrollbar for review mode */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e4e4e7;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4d4d8;
+        }
+    </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col justify-between selection:bg-zinc-900 selection:text-white">
+
+    <!-- Top Minimalist Progress Bar (Hidden on Front Page) -->
+    <header id="quiz-header" class="hidden w-full fixed top-0 left-0 z-20 bg-zinc-50/80 backdrop-blur-md border-b border-zinc-200/60">
+        <div class="w-full h-1 bg-zinc-200">
+            <div id="progress-bar" class="h-full bg-zinc-900 transition-all duration-300 ease-out" style="width: 0%"></div>
+        </div>
+        <div class="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between text-xs font-medium tracking-wider uppercase text-zinc-500">
+            <span>EDP Final Quiz</span>
+            <span id="question-counter">01 / 15</span>
+        </div>
+    </header>
+
+    <!-- Main Presentation Stage -->
+    <main class="flex-grow flex items-center justify-center px-6 py-12">
+        
+        <!-- VIEW 1: FRONT PAGE (Strictly only "EDP Final Quiz" + clean start interaction) -->
+        <section id="front-page" class="w-full max-w-2xl text-center fade-enter flex flex-col items-center justify-center min-h-[60vh]">
+            <h1 class="text-5xl sm:text-7xl font-semibold tracking-tight text-zinc-900 mb-12">
+                EDP Final Quiz
+            </h1>
+            <button id="start-btn" class="group inline-flex items-center gap-3 px-8 py-4 bg-zinc-900 text-white text-sm font-medium rounded-full hover:bg-zinc-800 active:scale-[0.98] transition-all duration-200 shadow-sm hover:shadow-md cursor-pointer">
+                <span>Begin</span>
+                <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                </svg>
+            </button>
+        </section>
+
+        <!-- VIEW 2: QUIZ SLIDE -->
+        <section id="quiz-view" class="hidden w-full max-w-3xl pt-12 pb-8 fade-enter">
+            <div id="question-container" class="space-y-8">
+                <!-- Question Text -->
+                <div class="space-y-3">
+                    <span id="q-badge" class="inline-block text-xs font-semibold tracking-widest uppercase text-zinc-400">Question 1</span>
+                    <h2 id="question-text" class="text-2xl sm:text-3xl font-medium leading-snug text-zinc-900">
+                        <!-- Dynamic Question -->
+                    </h2>
+                </div>
+
+                <!-- Options Container -->
+                <div id="options-list" class="grid grid-cols-1 gap-3.5 pt-2">
+                    <!-- Dynamic Options -->
+                </div>
+            </div>
+
+            <!-- Slide Navigation Controls -->
+            <div class="mt-12 pt-6 border-t border-zinc-200/80 flex items-center justify-between">
+                <button id="prev-btn" class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-zinc-600 hover:text-zinc-900 rounded-xl hover:bg-zinc-200/50 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    <span>Previous</span>
+                </button>
+
+                <!-- Quick Slide Jump Dots (Desktop subtle indicator) -->
+                <div id="slide-dots" class="hidden sm:flex items-center gap-1.5">
+                    <!-- Generated via JS -->
+                </div>
+
+                <button id="next-btn" class="inline-flex items-center gap-2 px-6 py-2.5 bg-zinc-900 text-white text-sm font-medium rounded-xl hover:bg-zinc-800 disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer shadow-xs">
+                    <span id="next-btn-label">Next</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW 3: RESULTS & ANSWER REVIEW -->
+        <section id="results-view" class="hidden w-full max-w-3xl pt-8 pb-16 fade-enter">
+            <div class="bg-white border border-zinc-200/80 rounded-3xl p-8 sm:p-12 shadow-xs text-center space-y-6">
+                <p class="text-xs font-semibold tracking-widest uppercase text-zinc-400">Assessment Complete</p>
+                <div class="space-y-2">
+                    <h2 id="score-display" class="text-5xl sm:text-6xl font-semibold tracking-tight text-zinc-900">0 / 15</h2>
+                    <p id="percentage-display" class="text-sm text-zinc-500">0% Accuracy</p>
+                </div>
+                <div class="pt-4 flex flex-wrap items-center justify-center gap-3">
+                    <button id="toggle-review-btn" class="px-6 py-3 bg-zinc-100 text-zinc-900 text-sm font-medium rounded-full hover:bg-zinc-200 transition-colors cursor-pointer">
+                        Review Answers
+                    </button>
+                    <button id="restart-btn" class="px-6 py-3 bg-zinc-900 text-white text-sm font-medium rounded-full hover:bg-zinc-800 transition-colors cursor-pointer">
+                        Retake Quiz
+                    </button>
+                </div>
+            </div>
+
+            <!-- Detailed Answer Key Review (Hidden until toggled) -->
+            <div id="review-container" class="hidden mt-8 space-y-4">
+                <h3 class="text-sm font-semibold uppercase tracking-wider text-zinc-500 px-2">Item Breakdown</h3>
+                <div id="review-list" class="space-y-4">
+                    <!-- Dynamic Review Cards -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Validation Toast (No alert() used) -->
+    <div id="toast-msg" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-16 opacity-0 pointer-events-none transition-all duration-300 bg-zinc-900 text-white text-xs font-medium px-5 py-3 rounded-full shadow-lg z-50">
+        Please select an option before proceeding.
+    </div>
+
+    <script>
+        /**
+         * 15-Item Quiz Bank strictly based on "07 Handout 1 - ADO.NET Components"
+         * Options are balanced in length, technical plausibility, and syntax so answers
+         * cannot be guessed merely by length or obvious formatting differences.
+         */
+        const quizData = [
+            {
+                question: "What does the acronym ADO.NET stand for in database programming?",
+                options: [
+                    "Active Data Objects",
+                    "Asynchronous Data Operations",
+                    "Advanced Database Objects",
+                    "Automated Data Organization"
+                ],
+                answer: 0
+            },
+            {
+                question: "Which two components are most commonly used in ADO.NET to interact with data?",
+                options: [
+                    "Data Provider and DataSet",
+                    "DataReader and DataView",
+                    "SqlConnection and SqlCommand",
+                    "DataTable and DataAdapter"
+                ],
+                answer: 0
+            },
+            {
+                question: "Which .NET Framework data provider namespace is specifically designed to give data access to Microsoft SQL Server?",
+                options: [
+                    "System.Data.SqlClient",
+                    "System.Data.OleDb",
+                    "System.Data.EntityClient",
+                    "System.Data.SqlTypes"
+                ],
+                answer: 0
+            },
+            {
+                question: "Which Data Provider object provides forward-only, read-only access to data using a server-side cursor and requires closing the connection after use?",
+                options: [
+                    "DataReaders",
+                    "DataAdapters",
+                    "CommandBuilder",
+                    "DataTables"
+                ],
+                answer: 0
+            },
+            {
+                question: "Which database-specific class automatically generates SQL commands for updating database tables from a SELECT statement?",
+                options: [
+                    "SqlCommandBuilder",
+                    "SqlDataAdapter",
+                    "SqlTransaction",
+                    "SqlParameter"
+                ],
+                answer: 0
+            },
+            {
+                question: "In Visual Studio for C#, which window acts as a server management console used for logging in to servers, opening data connections, and accessing databases?",
+                options: [
+                    "Server Explorer",
+                    "Solution Explorer",
+                    "SQL Server Management Studio",
+                    "Properties Window"
+                ],
+                answer: 0
+            },
+            {
+                question: "When creating a local Service-Based Database in Visual Studio, what file extension is given to the main database file containing data and schema?",
+                options: [
+                    ".mdf",
+                    ".ldf",
+                    ".sdf",
+                    ".ndf"
+                ],
+                answer: 0
+            },
+            {
+                question: "Which T-SQL statement is used to permanently remove an existing database table?",
+                options: [
+                    "DROP TABLE table_name;",
+                    "DELETE TABLE table_name;",
+                    "REMOVE TABLE table_name;",
+                    "TRUNCATE DATABASE table_name;"
+                ],
+                answer: 0
+            },
+            {
+                question: "What is the correct sequence of steps to access data from a database in ADO.NET?",
+                options: [
+                    "Create connection, open connection, create command, use DataReader/DataAdapter, close connection",
+                    "Open connection, create command, create connection, close connection, use DataReader/DataAdapter",
+                    "Create command, create connection, open connection, close connection, use DataReader/DataAdapter",
+                    "Create connection, create command, use DataReader/DataAdapter, open connection, close connection"
+                ],
+                answer: 0
+            },
+            {
+                question: "Which read-only property of the SqlConnection class returns the name of the SQL Server instance?",
+                options: [
+                    "DataSource",
+                    "Database",
+                    "ConnectionString",
+                    "State"
+                ],
+                answer: 0
+            },
+            {
+                question: "In a connection string, which attribute can be substituted for the Database keyword to specify the target database?",
+                options: [
+                    "Initial Catalog",
+                    "Data Source",
+                    "Integrated Security",
+                    "Server Address"
+                ],
+                answer: 0
+            },
+            {
+                question: "Which method of the SqlCommand object executes a T-SQL command and returns the first column of the first row in the result set?",
+                options: [
+                    "ExecuteScalar",
+                    "ExecuteNonQuery",
+                    "ExecuteRow",
+                    "ExecuteReader"
+                ],
+                answer: 0
+            },
+            {
+                question: "Which method of the SqlCommand object is best suited for executing commands that do not return any output, such as INSERT or UPDATE?",
+                options: [
+                    "ExecuteNonQuery",
+                    "ExecuteScalar",
+                    "ExecuteReader",
+                    "ExecuteRow"
+                ],
+                answer: 0
+            },
+            {
+                question: "What are the two arguments required by the Add() method of SqlParameterCollection?",
+                options: [
+                    "string parameterName and SqlDbType sqlDbType",
+                    "string parameterName and object value",
+                    "SqlDbType sqlDbType and object value",
+                    "string columnName and string parameterName"
+                ],
+                answer: 0
+            },
+            {
+                question: "Which SQL clause is used within an UPDATE statement to determine which specific records will be modified?",
+                options: [
+                    "WHERE",
+                    "SET",
+                    "VALUES",
+                    "FROM"
+                ],
+                answer: 0
+            }
+        ];
+
+        // Shuffle options per question at runtime so the correct answer isn't always index 0,
+        // while keeping the exact options deterministic during a single session.
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let userAnswers = [];
+
+        // DOM Elements
+        const frontPage = document.getElementById('front-page');
+        const quizHeader = document.getElementById('quiz-header');
+        const quizView = document.getElementById('quiz-view');
+        const resultsView = document.getElementById('results-view');
+
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const nextBtnLabel = document.getElementById('next-btn-label');
+        const restartBtn = document.getElementById('restart-btn');
+        const toggleReviewBtn = document.getElementById('toggle-review-btn');
+
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        const qBadge = document.getElementById('q-badge');
+        const questionText = document.getElementById('question-text');
+        const optionsList = document.getElementById('options-list');
+        const slideDots = document.getElementById('slide-dots');
+        const questionContainer = document.getElementById('question-container');
+
+        const scoreDisplay = document.getElementById('score-display');
+        const percentageDisplay = document.getElementById('percentage-display');
+        const reviewContainer = document.getElementById('review-container');
+        const reviewList = document.getElementById('review-list');
+        const toastMsg = document.getElementById('toast-msg');
+
+        // Helper: Shuffle array cleanly
+        function shuffleOptions(questionObj) {
+            const mapped = questionObj.options.map((text, idx) => ({
+                text,
+                isCorrect: idx === questionObj.answer
+            }));
+            for (let i = mapped.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [mapped[i], mapped[j]] = [mapped[j], mapped[i]];
+            }
+            return {
+                question: questionObj.question,
+                options: mapped.map(m => m.text),
+                answer: mapped.findIndex(m => m.isCorrect)
+            };
+        }
+
+        function initQuiz() {
+            activeQuestions = quizData.map(q => shuffleOptions(q));
+            currentIndex = 0;
+            userAnswers = new Array(activeQuestions.length).fill(null);
+            renderDots();
+            renderSlide();
+        }
+
+        function showToast(message) {
+            toastMsg.textContent = message;
+            toastMsg.classList.remove('translate-y-16', 'opacity-0');
+            setTimeout(() => {
+                toastMsg.classList.add('translate-y-16', 'opacity-0');
+            }, 2200);
+        }
+
+        function renderDots() {
+            slideDots.innerHTML = '';
+            activeQuestions.forEach((_, idx) => {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.ariaLabel = `Go to question ${idx + 1}`;
+                dot.className = 'h-1.5 rounded-full transition-all duration-200 cursor-pointer';
+                dot.addEventListener('click', () => {
+                    currentIndex = idx;
+                    renderSlide();
+                });
+                slideDots.appendChild(dot);
+            });
+        }
+
+        function updateDots() {
+            const dots = slideDots.children;
+            for (let i = 0; i < dots.length; i++) {
+                const isCurrent = i === currentIndex;
+                const isAnswered = userAnswers[i] !== null;
+                dots[i].className = `h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+                    isCurrent 
+                        ? 'w-5 bg-zinc-900' 
+                        : isAnswered 
+                            ? 'w-1.5 bg-zinc-500' 
+                            : 'w-1.5 bg-zinc-300 hover:bg-zinc-400'
+                }`;
+            }
+        }
+
+        function renderSlide() {
+            // Trigger subtle animation reset
+            questionContainer.classList.remove('fade-enter');
+            void questionContainer.offsetWidth;
+            questionContainer.classList.add('fade-enter');
+
+            const currentQ = activeQuestions[currentIndex];
+            const total = activeQuestions.length;
+            const formattedNum = String(currentIndex + 1).padStart(2, '0');
+
+            // Update header & progress
+            questionCounter.textContent = `${formattedNum} / ${total}`;
+            progressBar.style.width = `${((currentIndex + 1) / total) * 100}%`;
+            qBadge.textContent = `Item ${formattedNum}`;
+            questionText.textContent = currentQ.question;
+
+            // Render choices
+            const letters = ['A', 'B', 'C', 'D'];
+            optionsList.innerHTML = '';
+
+            currentQ.options.forEach((optionText, optIdx) => {
+                const isSelected = userAnswers[currentIndex] === optIdx;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full text-left p-4 sm:p-5 rounded-2xl border transition-all duration-150 flex items-start gap-4 cursor-pointer ${
+                    isSelected
+                        ? 'bg-zinc-900 border-zinc-900 text-white shadow-sm'
+                        : 'bg-white border-zinc-200/90 text-zinc-800 hover:border-zinc-400 hover:bg-zinc-50/80'
+                }`;
+
+                const badge = document.createElement('span');
+                badge.className = `flex-shrink-0 w-7 h-7 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors ${
+                    isSelected
+                        ? 'bg-white/15 text-white'
+                        : 'bg-zinc-100 text-zinc-500'
+                }`;
+                badge.textContent = letters[optIdx];
+
+                const label = document.createElement('span');
+                label.className = 'text-sm sm:text-base leading-relaxed pt-0.5';
+                label.textContent = optionText;
+
+                btn.appendChild(badge);
+                btn.appendChild(label);
+
+                btn.addEventListener('click', () => {
+                    userAnswers[currentIndex] = optIdx;
+                    renderSlide();
+                });
+
+                optionsList.appendChild(btn);
+            });
+
+            // Navigation button states
+            prevBtn.disabled = currentIndex === 0;
+            nextBtnLabel.textContent = currentIndex === total - 1 ? 'Finish' : 'Next';
+            updateDots();
+        }
+
+        function showResults() {
+            quizView.classList.add('hidden');
+            quizHeader.classList.add('hidden');
+            resultsView.classList.remove('hidden');
+
+            let score = 0;
+            activeQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.answer) {
+                    score++;
+                }
+            });
+
+            const total = activeQuestions.length;
+            const pct = Math.round((score / total) * 100);
+
+            scoreDisplay.textContent = `${score} / ${total}`;
+            percentageDisplay.textContent = `${pct}% Score`;
+
+            // Populate review list
+            reviewList.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            activeQuestions.forEach((q, idx) => {
+                const chosenIdx = userAnswers[idx];
+                const isCorrect = chosenIdx === q.answer;
+
+                const card = document.createElement('div');
+                card.className = `p-5 sm:p-6 rounded-2xl bg-white border ${
+                    isCorrect ? 'border-zinc-200' : 'border-rose-200 bg-rose-50/20'
+                } space-y-3`;
+
+                const headerRow = document.createElement('div');
+                headerRow.className = 'flex items-center justify-between gap-2';
+
+                const numSpan = document.createElement('span');
+                numSpan.className = 'text-xs font-semibold uppercase tracking-wider text-zinc-400';
+                numSpan.textContent = `Item ${String(idx + 1).padStart(2, '0')}`;
+
+                const statusBadge = document.createElement('span');
+                statusBadge.className = `text-xs font-medium px-2.5 py-0.5 rounded-full ${
+                    isCorrect 
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70' 
+                        : 'bg-rose-50 text-rose-700 border border-rose-200/70'
+                }`;
+                statusBadge.textContent = isCorrect ? 'Correct' : 'Incorrect';
+
+                headerRow.appendChild(numSpan);
+                headerRow.appendChild(statusBadge);
+
+                const qTitle = document.createElement('p');
+                qTitle.className = 'text-sm sm:text-base font-medium text-zinc-900';
+                qTitle.textContent = q.question;
+
+                const ansDetails = document.createElement('div');
+                ansDetails.className = 'text-xs sm:text-sm space-y-1 pt-1';
+
+                const userChoiceText = chosenIdx !== null 
+                    ? `${letters[chosenIdx]}. ${q.options[chosenIdx]}` 
+                    : 'No answer selected';
+
+                const userLine = document.createElement('p');
+                userLine.className = isCorrect ? 'text-emerald-700 font-medium' : 'text-rose-600';
+                userLine.innerHTML = `<span class="text-zinc-400 font-normal">Your Answer:</span> ${userChoiceText}`;
+                ansDetails.appendChild(userLine);
+
+                if (!isCorrect) {
+                    const correctLine = document.createElement('p');
+                    correctLine.className = 'text-emerald-700 font-medium';
+                    correctLine.innerHTML = `<span class="text-zinc-400 font-normal">Correct Answer:</span> ${letters[q.answer]}. ${q.options[q.answer]}`;
+                    ansDetails.appendChild(correctLine);
+                }
+
+                card.appendChild(headerRow);
+                card.appendChild(qTitle);
+                card.appendChild(ansDetails);
+                reviewList.appendChild(card);
+            });
+        }
+
+        // Event Listeners
+        startBtn.addEventListener('click', () => {
+            frontPage.classList.add('hidden');
+            quizHeader.classList.remove('hidden');
+            quizView.classList.remove('hidden');
+            initQuiz();
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderSlide();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (userAnswers[currentIndex] === null) {
+                showToast('Please select an option before continuing.');
+                return;
+            }
+            if (currentIndex < activeQuestions.length - 1) {
+                currentIndex++;
+                renderSlide();
+            } else {
+                showResults();
+            }
+        });
+
+        toggleReviewBtn.addEventListener('click', () => {
+            const isHidden = reviewContainer.classList.contains('hidden');
+            if (isHidden) {
+                reviewContainer.classList.remove('hidden');
+                toggleReviewBtn.textContent = 'Hide Answers';
+            } else {
+                reviewContainer.classList.add('hidden');
+                toggleReviewBtn.textContent = 'Review Answers';
+            }
+        });
+
+        restartBtn.addEventListener('click', () => {
+            resultsView.classList.add('hidden');
+            reviewContainer.classList.add('hidden');
+            toggleReviewBtn.textContent = 'Review Answers';
+            quizHeader.classList.remove('hidden');
+            quizView.classList.remove('hidden');
+            initQuiz();
+        });
+
+        // Keyboard navigation support (Arrow Left/Right & 1-4 / A-D)
+        document.addEventListener('keydown', (e) => {
+            if (quizView.classList.contains('hidden')) return;
+
+            const key = e.key.toUpperCase();
+            if (['A', 'B', 'C', 'D'].includes(key)) {
+                const idx = ['A', 'B', 'C', 'D'].indexOf(key);
+                userAnswers[currentIndex] = idx;
+                renderSlide();
+            } else if (['1', '2', '3', '4'].includes(key)) {
+                const idx = parseInt(key, 10) - 1;
+                userAnswers[currentIndex] = idx;
+                renderSlide();
+            } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+                nextBtn.click();
+            } else if (e.key === 'ArrowLeft') {
+                if (currentIndex > 0) prevBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>
