@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Final Exam Review</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              light: '#ffffff',
+              dark: '#111318',
+            },
+            canvas: {
+              light: '#f8fafc',
+              dark: '#090a0d',
+            }
+          }
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom subtle transitions and scrollbar styling */
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .option-card {
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .option-card:active:not(:disabled) {
+      transform: scale(0.992);
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-slide-up {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-canvas-light text-slate-900 dark:bg-canvas-dark dark:text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-300">
+
+  <!-- Top Minimal Navigation Header -->
+  <header class="w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center font-semibold text-sm tracking-tight shadow-sm shrink-0">
+          IT
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight leading-none">Game Development Review</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">50-Item Quiz</p>
+        </div>
+      </div>
+
+      <!-- Mode & Theme Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="toggleStudyModeBtn" onclick="toggleStudyMode()" title="Toggle Instant Feedback Mode"
+          class="text-xs font-medium px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+          <span id="studyModeDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="studyModeLabel">Instant Check: ON</span>
+        </button>
+
+        <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Dark Mode"
+          class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+          <!-- Sun icon -->
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+          <!-- Moon icon -->
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Ultra-thin Progress Bar -->
+    <div class="w-full h-1 bg-slate-100 dark:bg-slate-900 overflow-hidden">
+      <div id="topProgressBar" class="h-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-300 ease-out" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- Main Presentation Stage -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
+
+    <!-- MINIMALIST START / COVER SCREEN -->
+    <section id="startScreen" class="animate-slide-up">
+      <div class="bg-surface-light dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-6 sm:p-12 shadow-sm text-center">
+        <h2 class="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+          50-Item Quiz
+        </h2>
+
+        <!-- Clean Grading Period Pills (No item counts or topic descriptions) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-8 max-w-xl mx-auto">
+          <div class="py-4 px-5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center">
+            <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-sky-600 dark:text-sky-400">Prelims</span>
+          </div>
+
+          <div class="py-4 px-5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center">
+            <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">Midterms</span>
+          </div>
+
+          <div class="py-4 px-5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center">
+            <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Pre-finals</span>
+          </div>
+        </div>
+
+        <!-- Quiz Controls -->
+        <div class="mt-10 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 max-w-xl mx-auto">
+          <label class="inline-flex items-center gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 cursor-pointer select-none py-1">
+            <input type="checkbox" id="shuffleCheck" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>Shuffle Question Order</span>
+          </label>
+
+          <button onclick="startQuiz()"
+            class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-medium text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+            <span>Start Quiz</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ SLIDE VIEW -->
+    <section id="quizScreen" class="hidden">
+      <!-- Slide Metadata Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span id="periodBadge" class="px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide uppercase">
+            PRELIMINARY
+          </span>
+          <span id="origNumBadge" class="text-xs text-slate-400 dark:text-slate-500 font-medium">
+            Exam Item #1
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span id="liveScoreBadge" class="hidden sm:inline-block px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300">
+            Score: 0 / 0
+          </span>
+          <span id="slideCounter" class="text-slate-700 dark:text-slate-200 font-semibold">
+            1 / 50
+          </span>
+        </div>
+      </div>
+
+      <!-- Main Slide Card -->
+      <div id="slideCard" class="bg-surface-light dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-6 sm:p-10 shadow-sm animate-slide-up">
+        <!-- Question Text -->
+        <h3 id="questionText" class="text-lg sm:text-2xl font-semibold text-slate-900 dark:text-white leading-snug tracking-tight">
+          Question goes here...
+        </h3>
+
+        <!-- Choices Stack -->
+        <div id="optionsContainer" class="mt-6 sm:mt-8 space-y-3">
+          <!-- Options injected via JS -->
+        </div>
+
+        <!-- Feedback Banner (Shown when Instant Check is ON and answered) -->
+        <div id="feedbackBanner" class="hidden mt-6 p-4 rounded-xl border text-sm flex items-start gap-3">
+          <div id="feedbackIcon" class="mt-0.5 shrink-0"></div>
+          <div>
+            <p id="feedbackTitle" class="font-semibold"></p>
+            <p id="feedbackDetail" class="text-xs mt-0.5 opacity-90"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Slide Controls -->
+      <div class="mt-6 flex items-center justify-between gap-3">
+        <button id="prevBtn" onclick="prevSlide()"
+          class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-surface-light dark:bg-surface-dark hover:bg-slate-50 dark:hover:bg-slate-800/70 text-sm font-medium text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:pointer-events-none transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          <span>Previous</span>
+        </button>
+
+        <!-- Quick Slide Jump Trigger -->
+        <button onclick="toggleNavigatorModal()"
+          class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span class="hidden sm:inline">Slide Grid</span>
+        </button>
+
+        <button id="nextBtn" onclick="nextSlide()"
+          class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-sm transition-colors flex items-center gap-1.5">
+          <span id="nextBtnLabel">Next</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Keyboard Shortcut Hint -->
+      <p class="mt-4 text-center text-[11px] text-slate-400 dark:text-slate-500 hidden sm:block">
+        Tip: Press <kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">A</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">D</kbd> to answer, and <kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">→</kbd> arrow keys to navigate slides.
+      </p>
+    </section>
+
+    <!-- RESULTS & ANALYTICS SCREEN -->
+    <section id="resultScreen" class="hidden animate-slide-up">
+      <div class="bg-surface-light dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-6 sm:p-10 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/80 dark:border-slate-800/80">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Review Complete</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Performance Summary</h2>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="finalScoreText" class="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white">0</span>
+            <span class="text-lg text-slate-400 font-medium">/ 50</span>
+            <span id="finalPercentBadge" class="ml-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">0%</span>
+          </div>
+        </div>
+
+        <!-- Period Breakdown -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800/70">
+            <p class="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Preliminary</p>
+            <p id="prelimScoreStat" class="text-xl font-bold mt-1">0 / 17</p>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="prelimBar" class="h-full bg-sky-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800/70">
+            <p class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Midterm</p>
+            <p id="midtermScoreStat" class="text-xl font-bold mt-1">0 / 16</p>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="midtermBar" class="h-full bg-amber-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800/70">
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Pre-final</p>
+            <p id="prefinalScoreStat" class="text-xl font-bold mt-1">0 / 17</p>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="prefinalBar" class="h-full bg-emerald-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Review List -->
+        <div class="mt-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Item-by-Item Answer Key</h3>
+            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 p-1 rounded-lg text-xs">
+              <button onclick="renderReviewList('all')" id="filterAllBtn" class="px-2.5 py-1 rounded-md font-medium bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white">All (50)</button>
+              <button onclick="renderReviewList('wrong')" id="filterWrongBtn" class="px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900">Missed Only</button>
+            </div>
+          </div>
+
+          <div id="reviewListContainer" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+            <!-- Review cards populated here -->
+          </div>
+        </div>
+
+        <!-- Restart Actions -->
+        <div class="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row justify-end gap-3">
+          <button onclick="resetToHome()"
+            class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium transition-colors">
+            Back to Cover
+          </button>
+          <button onclick="restartQuiz()"
+            class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-sm transition-colors">
+            Retake 50-Item Quiz
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Slide Navigator Modal -->
+  <div id="navigatorModal" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-xl animate-slide-up">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 class="text-base font-semibold">Slide Navigator</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Jump directly to any of the 50 items</p>
+        </div>
+        <button onclick="toggleNavigatorModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div id="navigatorGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2 my-5 max-h-72 overflow-y-auto p-1">
+        <!-- Grid buttons generated via JS -->
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600 inline-block"></span> Current</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300 dark:bg-slate-700 inline-block"></span> Answered</span>
+        </div>
+        <button onclick="finishQuizEarly()" class="text-indigo-600 dark:text-indigo-400 font-medium hover:underline">
+          Submit & View Score →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 50-ITEM CURATED QUESTION BANK
+     * Evenly distributed across all three grading periods:
+     * - Preliminary Examination: 17 items
+     * - Midterm Examination: 16 items
+     * - Pre-final Examination: 17 items
+     *
+     * Every question and choice string is taken verbatim from the transcribed exam papers.
+     * Topics are diversified so each item reinforces a distinct concept.
+     */
+    const BASE_QUESTIONS = [
+      // ==========================================
+      // PRELIMINARY EXAMINATION (17 Diverse Items)
+      // ==========================================
+      {
+        period: "Preliminary",
+        origNum: 1,
+        question: "This game genre attempts to replicate systems, machines, and experiences using real-world rules.",
+        options: ["Action", "Adventure", "Simulation", "Puzzle"],
+        answer: 2 // C. Simulation
+      },
+      {
+        period: "Preliminary",
+        origNum: 2,
+        question: "This action sub-genre allows two players to control figures on screen and use a combination of moves to attack one another.",
+        options: ["Platformer", "Shooter", "Racing", "Fighting"],
+        answer: 3 // D. Fighting
+      },
+      {
+        period: "Preliminary",
+        origNum: 3,
+        question: "In this game mode, players connect their devices to the Internet and share the game.",
+        options: ["Online Multiplayer", "Two-Player", "Local Multiplayer", "LAN-Based Multiplayer"],
+        answer: 0 // A. Online Multiplayer
+      },
+      {
+        period: "Preliminary",
+        origNum: 4,
+        question: "This game genre is all about unraveling stories and exploring worlds.",
+        options: ["Action", "Adventure", "Simulation", "Casino"],
+        answer: 1 // B. Adventure
+      },
+      {
+        period: "Preliminary",
+        origNum: 5,
+        question: "This action sub-genre focuses on players moving quickly through an environment, often jumping and dodging to avoid obstacles.",
+        options: ["Platformer", "Shooter", "Racing", "Fighting"],
+        answer: 0 // A. Platformer
+      },
+      {
+        period: "Preliminary",
+        origNum: 6,
+        question: "These games include board, card, and dice games.",
+        options: ["Arcade games", "Console games", "Tabletop games", "Mobile games"],
+        answer: 2 // C. Tabletop games
+      },
+      {
+        period: "Preliminary",
+        origNum: 8,
+        question: "In this player mode, all players sit in the same space and play the game on the same machine.",
+        options: ["Single-Player", "Two-Player", "Local Multiplayer", "LAN-Based Multiplayer"],
+        answer: 2 // C. Local Multiplayer
+      },
+      {
+        period: "Preliminary",
+        origNum: 9,
+        question: "These games are usually played in the home, hooked up to a television set.",
+        options: ["Arcade games", "Console games", "Handheld games", "Mobile games"],
+        answer: 1 // B. Console games
+      },
+      {
+        period: "Preliminary",
+        origNum: 11,
+        question: "This game genre includes roulette, craps, poker, blackjack, and slot machines.",
+        options: ["Action", "Adventure", "Puzzle", "Casino"],
+        answer: 3 // D. Casino
+      },
+      {
+        period: "Preliminary",
+        origNum: 16,
+        question: "Which best describes FPS?",
+        options: [
+          "It allows players to see their characters, along with the rest of the game world.",
+          "In FPS, players cannot see their characters onscreen but can see their weapons and other characters in the game.",
+          "In FPS, the player usually operates complicated machinery, often vehicles such as jet fighters, ships, or tanks.",
+          "Its goal is to build something within a process."
+        ],
+        answer: 1 // B
+      },
+      {
+        period: "Preliminary",
+        origNum: 17,
+        question: "Games can be used for health and fitness. What does this mean?",
+        options: [
+          "People play games to escape from the stresses of daily life or to relieve boredom.",
+          "Games can be developed to teach while they entertain.",
+          "Games can be used for psychological therapy and physical rehabilitation.",
+          "Games can be created to raise awareness of certain beliefs and attitudes."
+        ],
+        answer: 2 // C
+      },
+      {
+        period: "Preliminary",
+        origNum: 19,
+        question: "Which best describes an MMO game?",
+        options: [
+          "It enables hundreds or thousands of players to interact in a game world simultaneously they are connected to via the Internet.",
+          "It attempts to replicate systems, machines, and experiences using real-world rules.",
+          "It focuses on a player solving a puzzle or series of puzzles without controlling a character.",
+          "It requires players to manage a limited set of resources to achieve a particular goal."
+        ],
+        answer: 0 // A
+      },
+      {
+        period: "Preliminary",
+        origNum: 22,
+        question: "Which best describes the roleplaying game genre?",
+        options: [
+          "In this game mode, players are required to manage a limited set of resources to achieve a particular goal.",
+          "It involves quickly destroying your enemies while avoiding being destroyed yourself.",
+          "Its themes are usually variations on \"save the world\"— such as finding a person responsible or rescuing someone.",
+          "It attempts to replicate systems, machines, and experiences using real-world rules."
+        ],
+        answer: 2 // C
+      },
+      {
+        period: "Preliminary",
+        origNum: 26,
+        question: "Which best describes the strategy game genre?",
+        options: [
+          "It involves quickly destroying your enemies while avoiding being destroyed yourself.",
+          "It is all about unraveling stories and exploring worlds.",
+          "In this genre, systems, machines, and experiences are replicated using real-world rules.",
+          "In this genre, players are required to manage a limited set of resources to achieve a particular goal."
+        ],
+        answer: 3 // D
+      },
+      {
+        period: "Preliminary",
+        origNum: 31,
+        question: "How are players involved in the gameplay of participatory simulations compared to other simulation types?",
+        options: [
+          "They observe scenarios unfold without making decisions.",
+          "They operate machinery from a third-person perspective.",
+          "They build structures over a series of timed stages.",
+          "They are immersed in scenarios that reflect real-life roles and decisions."
+        ],
+        answer: 3 // D
+      },
+      {
+        period: "Preliminary",
+        origNum: 33,
+        question: "What makes real-time games different from turn-based ones?",
+        options: [
+          "Players use fixed intervals to react.",
+          "Time can be paused for decisions.",
+          "Turns are randomly assigned.",
+          "All actions occur continuously without breaks."
+        ],
+        answer: 3 // D
+      },
+      {
+        period: "Preliminary",
+        origNum: 35,
+        question: "Why is developing games for the computer platform more complex than for others?",
+        options: [
+          "It requires proprietary developer licenses.",
+          "Developers only work with one fixed operating system.",
+          "It involves handling varied hardware and software configurations.",
+          "The platform does not support multiplayer modes."
+        ],
+        answer: 2 // C
+      },
+
+      // ==========================================
+      // MIDTERM EXAMINATION (16 Diverse Items)
+      // ==========================================
+      {
+        period: "Midterm",
+        origNum: 1,
+        question: "This character archetype represents the hero's opposite.",
+        options: ["Shapeshifter", "Shadow", "Trickster", "Threshold Guardian"],
+        answer: 1 // B. Shadow
+      },
+      {
+        period: "Midterm",
+        origNum: 3,
+        question: "This story element is the summary of the game's purpose and overall theme.",
+        options: ["Premise", "Backstory", "Theme", "Setting"],
+        answer: 0 // A. Premise
+      },
+      {
+        period: "Midterm",
+        origNum: 4,
+        question: "Players are motivated to play to be free from stress and challenges of real life. Which player element is described?",
+        options: ["Immersion", "Escapism", "Knowledge", "Social interaction"],
+        answer: 1 // B. Escapism
+      },
+      {
+        period: "Midterm",
+        origNum: 6,
+        question: "Players focus on assessing their status in the game by attaining high scores and rankings. Which player element is described?",
+        options: ["Social interaction", "Exploration", "Knowledge", "Mastery"],
+        answer: 3 // D. Mastery
+      },
+      {
+        period: "Midterm",
+        origNum: 7,
+        question: "It is a character who often guides the hero toward some action.",
+        options: ["Guardian", "Shadow", "Mentor", "Ally"],
+        answer: 2 // C. Mentor
+      },
+      {
+        period: "Midterm",
+        origNum: 11,
+        question: "It includes the players' statistical information such as gender and age.",
+        options: ["Demographics", "Game market", "Psychographics", "MBTI Diagram"],
+        answer: 0 // A. Demographics
+      },
+      {
+        period: "Midterm",
+        origNum: 12,
+        question: "Players indulge in continuous play to the point of ignoring other more important areas of their lives. Which player element is described?",
+        options: ["Escapism", "Immersion", "Addiction", "Mastery"],
+        answer: 2 // C. Addiction
+      },
+      {
+        period: "Midterm",
+        origNum: 13,
+        question: "This story element provides information that leads up to where the game begins.",
+        options: ["Premise", "Backstory", "Theme", "Setting"],
+        answer: 1 // B. Backstory
+      },
+      {
+        period: "Midterm",
+        origNum: 14,
+        question: "This story element represents the world that is being explored by the characters or the player.",
+        options: ["Premise", "Backstory", "Theme", "Setting"],
+        answer: 3 // D. Setting
+      },
+      {
+        period: "Midterm",
+        origNum: 16,
+        question: "In the MBTI, what does the Judging-Perceiving scale imply?",
+        options: [
+          "Energy is more outer or inner-directed.",
+          "Perception is more present or future-oriented.",
+          "Judgment-formation is more objective or subjective.",
+          "Approach to the world is more structured or spontaneous."
+        ],
+        answer: 3 // D
+      },
+      {
+        period: "Midterm",
+        origNum: 17,
+        question: "Which of the following best describes a transformational antagonist?",
+        options: [
+          "An anti-hero character who could have been a protagonist",
+          "A character who the audience initially thinks is a villain but turns out to be innocent",
+          "A villain who is more interesting that the protagonist",
+          "A character who prevents the protagonist from walking away"
+        ],
+        answer: 0 // A
+      },
+      {
+        period: "Midterm",
+        origNum: 19,
+        question: "Which of the following best describes psychographics?",
+        options: [
+          "The players' countries or regions within the countries",
+          "The players' values, attitudes, lifestyles",
+          "The players' statistical information",
+          "The players' personality types"
+        ],
+        answer: 1 // B
+      },
+      {
+        period: "Midterm",
+        origNum: 24,
+        question: "Which of the following best describes a trickster?",
+        options: [
+          "A character who facilitates change in the story and provides the hero with direction",
+          "A neutral character who enjoys making mischief",
+          "A character who blocks the progress of the hero until the hero has proven its worth",
+          "A character that is not controlled by the player"
+        ],
+        answer: 1 // B
+      },
+      {
+        period: "Midterm",
+        origNum: 31,
+        question: "At which level of character arc development does the protagonist expand belonging from a small group to a larger organized network such as a city or school?",
+        options: ["Intrapersonal", "Interpersonal", "Team", "Community"],
+        answer: 3 // D. Community
+      },
+      {
+        period: "Midterm",
+        origNum: 34,
+        question: "Which concept ensures that both protagonist and antagonist pursue the same goal, thereby intensifying conflict?",
+        options: ["Character arc", "Unity of opposites", "Trickster archetype", "Supporting characters"],
+        answer: 1 // B. Unity of opposites
+      },
+      {
+        period: "Midterm",
+        origNum: 35,
+        question: "Which narrative device requires players to accept conditions that contradict real-world logic, such as demons being good while human-like figures are evil?",
+        options: ["Realism", "Shifting focus", "Suspension of disbelief", "Synopsis"],
+        answer: 2 // C. Suspension of disbelief
+      },
+
+      // ==========================================
+      // PRE-FINAL EXAMINATION (17 Diverse Items)
+      // ==========================================
+      {
+        period: "Pre-final",
+        origNum: 1,
+        question: "In this perspective, the player is allowed to view different parts of the game world.",
+        options: ["Omnipresent", "Aerial", "Isometric", "Top-down"],
+        answer: 0 // A. Omnipresent
+      },
+      {
+        period: "Pre-final",
+        origNum: 2,
+        question: "It focuses on the types of conflicts that exist in games and how players might respond to these conflicts.",
+        options: ["Game theory", "Gameplay", "Rules", "Goal"],
+        answer: 0 // A. Game theory
+      },
+      {
+        period: "Pre-final",
+        origNum: 3,
+        question: "This type of challenge is not specifically added to the game but is an emergent feature of the game itself.",
+        options: ["Explicit challenge", "Implicit challenge", "Intrinsic knowledge", "Extrinsic knowledge"],
+        answer: 1 // B. Implicit challenge
+      },
+      {
+        period: "Pre-final",
+        origNum: 4,
+        question: "It answers the question, \"How much time should be spent on each level?\".",
+        options: ["Objectives", "Flow", "Duration", "Availability"],
+        answer: 2 // C. Duration
+      },
+      {
+        period: "Pre-final",
+        origNum: 7,
+        question: "It refers to the creation of environments, scenarios, or missions in a game.",
+        options: ["Level design", "Structure", "Progression", "Flow"],
+        answer: 0 // A. Level design
+      },
+      {
+        period: "Pre-final",
+        origNum: 8,
+        question: "A player applies mental processes to solving riddles and cryptic codes . Which goal type is described?",
+        options: ["Advancement", "Race", "Analysis", "Exploration"],
+        answer: 2 // C. Analysis
+      },
+      {
+        period: "Pre-final",
+        origNum: 9,
+        question: "It refers to the choices, challenges, or consequences that players face while navigating a virtual environment.",
+        options: ["Rules", "Gameplay", "Game theory", "Goal"],
+        answer: 1 // B. Gameplay
+      },
+      {
+        period: "Pre-final",
+        origNum: 13,
+        question: "In this challenge type, players usually have to navigate through environments.",
+        options: ["Extrinsic knowledge", "Spatial awareness", "Resource management", "Reaction time"],
+        answer: 1 // B. Spatial awareness
+      },
+      {
+        period: "Pre-final",
+        origNum: 14,
+        question: "In this perspective, the player can look slightly across the landscape at a 30- to a 45-degree angle.",
+        options: ["Omnipresent", "Aerial", "Isometric", "Top-down"],
+        answer: 2 // C. Isometric
+      },
+      {
+        period: "Pre-final",
+        origNum: 19,
+        question: "In gameplay, what does imperfect information mean?",
+        options: [
+          "Intrinsic knowledge is gained from within the game world.",
+          "Extrinsic knowledge is gained outside the game world.",
+          "The complete state of play is known to the players at all times.",
+          "Players are provided with only a fraction of the information needed to make the best decision."
+        ],
+        answer: 3 // D
+      },
+      {
+        period: "Pre-final",
+        origNum: 20,
+        question: "In game theory, what does non-zero sum mean?",
+        options: [
+          "Players have completely opposing interests.",
+          "Players do not have completely opposing interests.",
+          "Intrinsic knowledge is gained from within the game world.",
+          "Extrinsic knowledge is gained outside the game world."
+        ],
+        answer: 1 // B
+      },
+      {
+        period: "Pre-final",
+        origNum: 21,
+        question: "When can you say that a game is balanced?",
+        options: [
+          "The game involves analytical reasoning and knowledge application.",
+          "Players apply intrinsic or extrinsic knowledge to defeat the competition.",
+          "Players perceive that the game is consistent, fair, and fun.",
+          "The game involves resource management and trade."
+        ],
+        answer: 2 // C
+      },
+      {
+        period: "Pre-final",
+        origNum: 22,
+        question: "What are the two (2) types of loss conditions?",
+        options: [
+          "Temporary and permanent",
+          "Major and minor",
+          "Perfect and imperfect",
+          "Implicit and explicit"
+        ],
+        answer: 3 // D
+      },
+      {
+        period: "Pre-final",
+        origNum: 27,
+        question: "What does progression mean in level design?",
+        options: [
+          "A player is prevented from returning to a particular area once the objectives associated with that area have been met.",
+          "A player stays in a particular level until he has accomplished the necessary objectives.",
+          "Each level of the game covers one primary goal.",
+          "The game's difficulty slowly increases as it continues."
+        ],
+        answer: 3 // D
+      },
+      {
+        period: "Pre-final",
+        origNum: 28,
+        question: "In gameplay, what does lack of stagnation mean?",
+        options: [
+          "Players shouldn't be doomed from the start through their \"mistakes.\"",
+          "Players should never get stuck with no way to go on.",
+          "Players should be required to make only important decisions in the game.",
+          "Players should have a choice of difficulty."
+        ],
+        answer: 1 // B
+      },
+      {
+        period: "Pre-final",
+        origNum: 32,
+        question: "A world builder selects surfaces such as metal, sand, and tile, affecting shading, tone, and environmental feel. Which component applies?",
+        options: ["Time", "Progression", "Radiosity", "Terrain & Materials"],
+        answer: 3 // D. Terrain & Materials
+      },
+      {
+        period: "Pre-final",
+        origNum: 35,
+        question: "A one-way passage closes permanently after the player clears a zone, ensuring progress and blocking return paths. Which level element is demonstrated?",
+        options: ["Relationship", "Duration", "Flow", "Scale"],
+        answer: 2 // C. Flow
+      }
+    ];
+
+    // Application State
+    let questions = [];
+    let currentIndex = 0;
+    let userAnswers = [];
+    let instantFeedback = true;
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    // Initialize Theme based on user system preference
+    (function initTheme() {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function toggleStudyMode() {
+      instantFeedback = !instantFeedback;
+      const dot = document.getElementById('studyModeDot');
+      const label = document.getElementById('studyModeLabel');
+      if (instantFeedback) {
+        dot.classList.remove('bg-slate-400');
+        dot.classList.add('bg-emerald-500');
+        label.textContent = 'Instant Check: ON';
+      } else {
+        dot.classList.remove('bg-emerald-500');
+        dot.classList.add('bg-slate-400');
+        label.textContent = 'Instant Check: OFF';
+      }
+      // Re-render current slide if active
+      if (!document.getElementById('quizScreen').classList.contains('hidden')) {
+        renderSlide();
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz() {
+      const shouldShuffle = document.getElementById('shuffleCheck').checked;
+      questions = shouldShuffle ? shuffleArray(BASE_QUESTIONS) : [...BASE_QUESTIONS];
+      currentIndex = 0;
+      userAnswers = new Array(questions.length).fill(null);
+
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('quizScreen').classList.remove('hidden');
+
+      renderSlide();
+    }
+
+    function restartQuiz() {
+      startQuiz();
+    }
+
+    function resetToHome() {
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+      document.getElementById('topProgressBar').style.width = '0%';
+    }
+
+    function getScoreStats() {
+      let totalCorrect = 0;
+      let totalAnswered = 0;
+      const byPeriod = {
+        Preliminary: { correct: 0, total: 0 },
+        Midterm: { correct: 0, total: 0 },
+        "Pre-final": { correct: 0, total: 0 }
+      };
+
+      questions.forEach((q, idx) => {
+        byPeriod[q.period].total++;
+        if (userAnswers[idx] !== null) {
+          totalAnswered++;
+          if (userAnswers[idx] === q.answer) {
+            totalCorrect++;
+            byPeriod[q.period].correct++;
+          }
+        }
+      });
+
+      return { totalCorrect, totalAnswered, byPeriod };
+    }
+
+    function renderSlide() {
+      const q = questions[currentIndex];
+      const selected = userAnswers[currentIndex];
+      const isAnswered = selected !== null;
+
+      // Update Progress Bar
+      const progressPct = ((currentIndex + 1) / questions.length) * 100;
+      document.getElementById('topProgressBar').style.width = `${progressPct}%`;
+
+      // Update Period Badge Styling
+      const badge = document.getElementById('periodBadge');
+      badge.textContent = `${q.period} Exam`;
+      badge.className = 'px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide uppercase ';
+      if (q.period === 'Preliminary') {
+        badge.className += 'bg-sky-100 text-sky-700 dark:bg-sky-950/80 dark:text-sky-300';
+      } else if (q.period === 'Midterm') {
+        badge.className += 'bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300';
+      } else {
+        badge.className += 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300';
+      }
+
+      document.getElementById('origNumBadge').textContent = `Original Item #${q.origNum}`;
+      document.getElementById('slideCounter').textContent = `${currentIndex + 1} / ${questions.length}`;
+
+      // Live score update
+      const stats = getScoreStats();
+      const liveScoreEl = document.getElementById('liveScoreBadge');
+      if (instantFeedback) {
+        liveScoreEl.textContent = `Score: ${stats.totalCorrect} / ${stats.totalAnswered}`;
+      } else {
+        liveScoreEl.textContent = `Answered: ${stats.totalAnswered} / ${questions.length}`;
+      }
+
+      // Animate Card Entry
+      const slideCard = document.getElementById('slideCard');
+      slideCard.classList.remove('animate-slide-up');
+      void slideCard.offsetWidth; // trigger reflow
+      slideCard.classList.add('animate-slide-up');
+
+      // Set Question Text
+      document.getElementById('questionText').textContent = `${currentIndex + 1}. ${q.question}`;
+
+      // Render Options
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+
+      q.options.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectOption(optIdx);
+
+        // Lock options after answering only when Instant Check is ON
+        if (instantFeedback && isAnswered) {
+          btn.disabled = true;
+        }
+
+        let cardStyle = 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100/70 dark:hover:bg-slate-800/60';
+        let letterStyle = 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        let statusIcon = '';
+
+        if (isAnswered) {
+          if (instantFeedback) {
+            if (optIdx === q.answer) {
+              // Correct answer highlight
+              cardStyle = 'border-emerald-500/80 bg-emerald-50/80 dark:bg-emerald-950/40 dark:border-emerald-500/60 text-emerald-950 dark:text-emerald-100';
+              letterStyle = 'bg-emerald-600 text-white border-emerald-600';
+              statusIcon = `<svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>`;
+            } else if (optIdx === selected) {
+              // Wrong chosen answer highlight
+              cardStyle = 'border-rose-500/80 bg-rose-50/80 dark:bg-rose-950/40 dark:border-rose-500/60 text-rose-950 dark:text-rose-100';
+              letterStyle = 'bg-rose-600 text-white border-rose-600';
+              statusIcon = `<svg class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+            } else {
+              cardStyle = 'border-slate-200/60 dark:border-slate-800/60 opacity-55';
+            }
+          } else {
+            // Exam Mode (Instant Check OFF): neutral selected state
+            if (optIdx === selected) {
+              cardStyle = 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 dark:border-indigo-500 text-indigo-950 dark:text-indigo-100';
+              letterStyle = 'bg-indigo-600 text-white border-indigo-600';
+            }
+          }
+        }
+
+        btn.className = `option-card w-full text-left p-4 rounded-xl border flex items-center justify-between gap-4 ${cardStyle}`;
+        btn.innerHTML = `
+          <div class="flex items-start sm:items-center gap-3.5">
+            <span class="w-7 h-7 rounded-lg border text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 ${letterStyle}">
+              ${LETTERS[optIdx]}
+            </span>
+            <span class="text-sm sm:text-base font-normal leading-snug">${optText}</span>
+          </div>
+          ${statusIcon}
+        `;
+        optionsContainer.appendChild(btn);
+      });
+
+      // Render Feedback Banner
+      const feedbackBanner = document.getElementById('feedbackBanner');
+      if (instantFeedback && isAnswered) {
+        const isCorrect = selected === q.answer;
+        feedbackBanner.classList.remove('hidden');
+        if (isCorrect) {
+          feedbackBanner.className = 'mt-6 p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 text-sm flex items-start gap-3';
+          document.getElementById('feedbackIcon').innerHTML = `<svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+          document.getElementById('feedbackTitle').textContent = 'Correct Answer';
+          document.getElementById('feedbackDetail').textContent = `${LETTERS[q.answer]}. ${q.options[q.answer]}`;
+        } else {
+          feedbackBanner.className = 'mt-6 p-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200 text-sm flex items-start gap-3';
+          document.getElementById('feedbackIcon').innerHTML = `<svg class="w-5 h-5 text-rose-600 dark:text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+          document.getElementById('feedbackTitle').textContent = 'Incorrect';
+          document.getElementById('feedbackDetail').textContent = `Correct answer is ${LETTERS[q.answer]}. ${q.options[q.answer]}`;
+        }
+      } else {
+        feedbackBanner.classList.add('hidden');
+      }
+
+      // Navigation Buttons State
+      document.getElementById('prevBtn').disabled = currentIndex === 0;
+      const nextBtnLabel = document.getElementById('nextBtnLabel');
+      nextBtnLabel.textContent = currentIndex === questions.length - 1 ? 'Finish Review' : 'Next';
+    }
+
+    function selectOption(optIdx) {
+      if (instantFeedback && userAnswers[currentIndex] !== null) return;
+      userAnswers[currentIndex] = optIdx;
+      renderSlide();
+    }
+
+    function prevSlide() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderSlide();
+      }
+    }
+
+    function nextSlide() {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderSlide();
+      } else {
+        showResults();
+      }
+    }
+
+    function toggleNavigatorModal() {
+      const modal = document.getElementById('navigatorModal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        buildNavigatorGrid();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function buildNavigatorGrid() {
+      const grid = document.getElementById('navigatorGrid');
+      grid.innerHTML = '';
+      questions.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = idx + 1;
+        btn.onclick = () => {
+          currentIndex = idx;
+          toggleNavigatorModal();
+          renderSlide();
+        };
+
+        let style = 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+        if (idx === currentIndex) {
+          style = 'bg-indigo-600 border-indigo-600 text-white font-semibold';
+        } else if (userAnswers[idx] !== null) {
+          if (instantFeedback) {
+            style = userAnswers[idx] === q.answer
+              ? 'bg-emerald-100 dark:bg-emerald-950 border-emerald-400 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 font-medium'
+              : 'bg-rose-100 dark:bg-rose-950 border-rose-400 dark:border-rose-700 text-rose-800 dark:text-rose-300 font-medium';
+          } else {
+            style = 'bg-slate-200 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-medium';
+          }
+        }
+
+        btn.className = `h-9 rounded-lg border text-xs transition-colors ${style}`;
+        grid.appendChild(btn);
+      });
+    }
+
+    function finishQuizEarly() {
+      toggleNavigatorModal();
+      showResults();
+    }
+
+    function showResults() {
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+      document.getElementById('topProgressBar').style.width = '100%';
+
+      const { totalCorrect, byPeriod } = getScoreStats();
+      const pct = Math.round((totalCorrect / questions.length) * 100);
+
+      document.getElementById('finalScoreText').textContent = totalCorrect;
+      document.getElementById('finalPercentBadge').textContent = `${pct}%`;
+
+      // Update Period Cards
+      const pPrelim = byPeriod.Preliminary;
+      document.getElementById('prelimScoreStat').textContent = `${pPrelim.correct} / ${pPrelim.total}`;
+      document.getElementById('prelimBar').style.width = `${(pPrelim.correct / pPrelim.total) * 100}%`;
+
+      const pMid = byPeriod.Midterm;
+      document.getElementById('midtermScoreStat').textContent = `${pMid.correct} / ${pMid.total}`;
+      document.getElementById('midtermBar').style.width = `${(pMid.correct / pMid.total) * 100}%`;
+
+      const pPre = byPeriod["Pre-final"];
+      document.getElementById('prefinalScoreStat').textContent = `${pPre.correct} / ${pPre.total}`;
+      document.getElementById('prefinalBar').style.width = `${(pPre.correct / pPre.total) * 100}%`;
+
+      renderReviewList('all');
+    }
+
+    function renderReviewList(filter) {
+      const container = document.getElementById('reviewListContainer');
+      container.innerHTML = '';
+
+      const allBtn = document.getElementById('filterAllBtn');
+      const wrongBtn = document.getElementById('filterWrongBtn');
+      if (filter === 'all') {
+        allBtn.className = 'px-2.5 py-1 rounded-md font-medium bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white';
+        wrongBtn.className = 'px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900';
+      } else {
+        wrongBtn.className = 'px-2.5 py-1 rounded-md font-medium bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white';
+        allBtn.className = 'px-2.5 py-1 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900';
+      }
+
+      let shownCount = 0;
+      questions.forEach((q, idx) => {
+        const userAns = userAnswers[idx];
+        const isCorrect = userAns === q.answer;
+        if (filter === 'wrong' && isCorrect) return;
+        shownCount++;
+
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/30 text-sm';
+
+        const statusBadge = isCorrect
+          ? `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Correct</span>`
+          : `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">${userAns === null ? 'Unanswered' : 'Incorrect'}</span>`;
+
+        const userChoiceText = userAns !== null
+          ? `${LETTERS[userAns]}. ${q.options[userAns]}`
+          : 'No answer selected';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-medium text-slate-400">Slide #${idx + 1} • ${q.period} (Item #${q.origNum})</span>
+            ${statusBadge}
+          </div>
+          <p class="font-medium text-slate-900 dark:text-slate-100 mb-2">${q.question}</p>
+          <div class="text-xs space-y-1">
+            ${!isCorrect ? `<p class="text-rose-600 dark:text-rose-400">Your answer: <span class="font-medium">${userChoiceText}</span></p>` : ''}
+            <p class="text-emerald-700 dark:text-emerald-400">Correct answer: <span class="font-semibold">${LETTERS[q.answer]}. ${q.options[q.answer]}</span></p>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      if (shownCount === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-sm text-slate-500 dark:text-slate-400">
+            Perfect! You didn't miss a single question.
+          </div>
+        `;
+      }
+    }
+
+    // Keyboard Shortcuts for Presentation Flow
+    document.addEventListener('keydown', (e) => {
+      const quizVisible = !document.getElementById('quizScreen').classList.contains('hidden');
+      const modalHidden = document.getElementById('navigatorModal').classList.contains('hidden');
+      if (!quizVisible || !modalHidden) return;
+
+      const key = e.key.toUpperCase();
+      if (key === 'ARROWLEFT') {
+        prevSlide();
+      } else if (key === 'ARROWRIGHT') {
+        nextSlide();
+      } else if (['A', 'B', 'C', 'D'].includes(key)) {
+        selectOption(LETTERS.indexOf(key));
+      }
+    });
+  </script>
+</body>
+</html>
