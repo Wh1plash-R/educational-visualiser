@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OS Review Quiz</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              light: '#ffffff',
+              dark: '#111318',
+            },
+            canvas: {
+              light: '#f8fafc',
+              dark: '#090a0d',
+            }
+          }
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom subtle transitions and animations */
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .option-card {
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .option-card:active:not(:disabled) {
+      transform: scale(0.992);
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-slide-up {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-canvas-light text-slate-900 dark:bg-canvas-dark dark:text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-300">
+
+  <!-- Top Minimal Navigation Header -->
+  <header class="w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center font-semibold text-sm tracking-tight shadow-sm shrink-0">
+          IT
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight leading-none">OS Review</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Review Quiz</p>
+        </div>
+      </div>
+
+      <!-- Mode & Theme Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="toggleStudyModeBtn" onclick="toggleStudyMode()" title="Toggle Instant Feedback Mode"
+          class="text-xs font-medium px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+          <span id="studyModeDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="studyModeLabel">Instant Check: ON</span>
+        </button>
+
+        <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Dark Mode"
+          class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+          <!-- Sun icon -->
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+          <!-- Moon icon -->
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Ultra-thin Progress Bar -->
+    <div class="w-full h-1 bg-slate-100 dark:bg-slate-900 overflow-hidden">
+      <div id="topProgressBar" class="h-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-300 ease-out" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- Main Presentation Stage -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
+
+    <!-- MINIMALIST START / COVER SCREEN -->
+    <section id="startScreen" class="animate-slide-up">
+      <div class="bg-surface-light dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-6 sm:p-12 shadow-sm text-center">
+        <h2 class="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+          OS Quiz
+        </h2>
+
+        <!-- Clean Grading Period Pills -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-8 max-w-xl mx-auto">
+          <div class="py-4 px-5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center">
+            <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-sky-600 dark:text-sky-400">Prelims</span>
+          </div>
+
+          <div class="py-4 px-5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center">
+            <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">Midterms</span>
+          </div>
+
+          <div class="py-4 px-5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center">
+            <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Pre-finals</span>
+          </div>
+        </div>
+
+        <!-- Quiz Controls -->
+        <div class="mt-10 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 max-w-xl mx-auto">
+          <label class="inline-flex items-center gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 cursor-pointer select-none py-1">
+            <input type="checkbox" id="shuffleCheck" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>Shuffle Question Order</span>
+          </label>
+
+          <button onclick="startQuiz()"
+            class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-medium text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+            <span>Start Quiz</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ SLIDE VIEW -->
+    <section id="quizScreen" class="hidden">
+      <!-- Slide Metadata Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span id="periodBadge" class="px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide uppercase">
+            PRELIMS
+          </span>
+          <span id="origNumBadge" class="text-xs text-slate-400 dark:text-slate-500 font-medium">
+            Item #1
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span id="liveScoreBadge" class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300">
+            Score: 0 / 0
+          </span>
+          <span id="slideCounter" class="text-slate-700 dark:text-slate-200 font-semibold">
+            1 / 60
+          </span>
+        </div>
+      </div>
+
+      <!-- Main Slide Card -->
+      <div id="slideCard" class="bg-surface-light dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-5 sm:p-10 shadow-sm animate-slide-up">
+        <!-- Question Text -->
+        <h3 id="questionText" class="text-base sm:text-2xl font-semibold text-slate-900 dark:text-white leading-snug tracking-tight">
+          Question goes here...
+        </h3>
+
+        <!-- Choices Stack -->
+        <div id="optionsContainer" class="mt-6 sm:mt-8 space-y-3">
+          <!-- Options injected via JS -->
+        </div>
+
+        <!-- Feedback Banner (Shown when Instant Check is ON and answered) -->
+        <div id="feedbackBanner" class="hidden mt-6 p-4 rounded-xl border text-sm flex items-start gap-3">
+          <div id="feedbackIcon" class="mt-0.5 shrink-0"></div>
+          <div>
+            <p id="feedbackTitle" class="font-semibold"></p>
+            <p id="feedbackDetail" class="text-xs mt-0.5 opacity-90"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Slide Controls -->
+      <div class="mt-6 flex items-center justify-between gap-2 sm:gap-3">
+        <button id="prevBtn" onclick="prevSlide()"
+          class="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-surface-light dark:bg-surface-dark hover:bg-slate-50 dark:hover:bg-slate-800/70 text-sm font-medium text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:pointer-events-none transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          <span>Previous</span>
+        </button>
+
+        <!-- Quick Slide Jump Trigger -->
+        <button onclick="toggleNavigatorModal()"
+          class="px-3.5 py-3 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Slide Grid</span>
+        </button>
+
+        <button id="nextBtn" onclick="nextSlide()"
+          class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-sm transition-colors flex items-center gap-1.5">
+          <span id="nextBtnLabel">Next</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Keyboard Shortcut Hint -->
+      <p class="mt-4 text-center text-[11px] text-slate-400 dark:text-slate-500 hidden sm:block">
+        Tip: Press <kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">A</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">D</kbd> to answer, and <kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">→</kbd> arrow keys to navigate slides.
+      </p>
+    </section>
+
+    <!-- RESULTS & ANALYTICS SCREEN -->
+    <section id="resultScreen" class="hidden animate-slide-up">
+      <div class="bg-surface-light dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-5 sm:p-10 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/80 dark:border-slate-800/80">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Review Complete</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Performance Summary</h2>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="finalScoreText" class="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white">0</span>
+            <span class="text-lg text-slate-400 font-medium">/ 60</span>
+            <span id="finalPercentBadge" class="ml-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">0%</span>
+          </div>
+        </div>
+
+        <!-- Period Breakdown -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800/70">
+            <p class="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Prelims</p>
+            <p id="prelimScoreStat" class="text-xl font-bold mt-1">0 / 20</p>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="prelimBar" class="h-full bg-sky-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800/70">
+            <p class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Midterms</p>
+            <p id="midtermScoreStat" class="text-xl font-bold mt-1">0 / 20</p>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="midtermBar" class="h-full bg-amber-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800/70">
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Pre-finals</p>
+            <p id="prefinalScoreStat" class="text-xl font-bold mt-1">0 / 20</p>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="prefinalBar" class="h-full bg-emerald-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Review List -->
+        <div class="mt-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Item-by-Item Answer Key</h3>
+            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 p-1 rounded-lg text-xs">
+              <button onclick="renderReviewList('all')" id="filterAllBtn" class="px-2.5 py-1.5 rounded-md font-medium bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white">All (60)</button>
+              <button onclick="renderReviewList('wrong')" id="filterWrongBtn" class="px-2.5 py-1.5 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900">Missed Only</button>
+            </div>
+          </div>
+
+          <div id="reviewListContainer" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+            <!-- Review cards populated here -->
+          </div>
+        </div>
+
+        <!-- Restart Actions -->
+        <div class="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row justify-end gap-3">
+          <button onclick="resetToHome()"
+            class="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium transition-colors">
+            Back to Cover
+          </button>
+          <button onclick="restartQuiz()"
+            class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-sm transition-colors">
+            Generate New 60-Item Set
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Slide Navigator Modal -->
+  <div id="navigatorModal" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl animate-slide-up">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 class="text-base font-semibold">Slide Navigator</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Jump directly to any of the 60 items</p>
+        </div>
+        <button onclick="toggleNavigatorModal()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div id="navigatorGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2 my-5 max-h-72 overflow-y-auto p-1">
+        <!-- Grid buttons generated via JS -->
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600 inline-block"></span> Current</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300 dark:bg-slate-700 inline-block"></span> Answered</span>
+        </div>
+        <button onclick="finishQuizEarly()" class="text-indigo-600 dark:text-indigo-400 font-medium hover:underline py-1">
+          Submit & View Score →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * FULL 105-ITEM QUESTION POOL (IT2601)
+     * Organized by grading period with topic tags so every generated 60-item quiz
+     * draws 20 evenly distributed, topic-diversified items per period (Prelims, Midterms, Pre-finals)
+     * and rotates randomly whenever refreshed or retaken.
+     */
+    const QUESTION_POOL = [
+      // ==========================================
+      // PRELIMINARY EXAMINATION (35 Items)
+      // ==========================================
+      { period: "Prelims", origNum: 1, topic: "storage_hw", question: "This is the part that keeps everything safe even when the computer is turned off.", options: ["CPU", "RAM", "Hard Drive", "Input Device"], answer: 2 },
+      { period: "Prelims", origNum: 2, topic: "mobile_apps", question: "This is a type of smartphone application that makes access to financial information available in an app.", options: ["Banking", "Social Media", "Mobile Game", "Entertainment"], answer: 0 },
+      { period: "Prelims", origNum: 3, topic: "ram", question: "It is the kind of memory that serves as a temporary shelf for programs and data.", options: ["Hard Drive", "Optical Drive", "Storage Device", "Random Access Memory"], answer: 3 },
+      { period: "Prelims", origNum: 4, topic: "app_sw", question: "These are programs designed to perform specific tasks for users.", options: ["Hardware", "Peripherals", "Operating System", "Software Applications"], answer: 3 },
+      { period: "Prelims", origNum: 5, topic: "productivity", question: "It is a term that encompasses applications that enhance productivity, both personally and professionally.", options: ["Utility Software", "System Software", "Gaming Software", "Productivity Software"], answer: 3 },
+      { period: "Prelims", origNum: 6, topic: "browsers", question: "This is considered the MOST popular browser by far.", options: ["Safari", "Mozilla Firefox", "Microsoft Edge", "Google Chrome"], answer: 3 },
+      { period: "Prelims", origNum: 7, topic: "gigo", question: "It is the phrase that means a computer can only work with what humans give it.", options: ["Input Device", "Output Quality", "Computing Cycle", "Garbage In, Garbage Out"], answer: 3 },
+      { period: "Prelims", origNum: 8, topic: "mobile_apps", question: "This is a type of smartphone application that lets users access movies, TV shows, and songs.", options: ["Banking", "Social Media", "Mobile Game", "Entertainment"], answer: 3 },
+      { period: "Prelims", origNum: 9, topic: "storage_concept", question: "It is where all the computer's programs and information are kept.", options: ["Input", "Storage", "Output", "Processor"], answer: 1 },
+      { period: "Prelims", origNum: 10, topic: "peripherals", question: "These are extra tools that help the computer do more but are not part of the computer itself.", options: ["Processors", "Peripherals", "Storage Units", "Memory Units"], answer: 1 },
+      { period: "Prelims", origNum: 11, topic: "input_def", question: "It is the information the computer receives from the user.", options: ["Input", "Output", "Storage", "Processing"], answer: 0 },
+      { period: "Prelims", origNum: 12, topic: "teamwork", question: "These are software tools available for improving teamwork.", options: ["File Sharing", "Gaming Software", "Communication Apps", "Work Management Software"], answer: 3 },
+      { period: "Prelims", origNum: 13, topic: "cpu_hw", question: "This is the device that determines what to do with the input.", options: ["Storage", "Monitor", "Keyboard", "Central Processing Unit"], answer: 3 },
+      { period: "Prelims", origNum: 14, topic: "processing_def", question: "It is the process by which a computer's CPU determines what to do with the input.", options: ["Input", "Output", "Storage", "Processing"], answer: 3 },
+      { period: "Prelims", origNum: 15, topic: "popular_os", question: "Among the following, which is considered the MOST popular OS in the world?", options: ["Linux", "macOS", "Ubuntu", "Microsoft Windows"], answer: 3 },
+      { period: "Prelims", origNum: 16, topic: "touchscreen", question: "A commuter is using a smartphone with no external keyboard or mouse connected. The user needs to scroll through messages and select an application directly from the display. Which of the following input devices allows these actions?", options: ["Mouse", "Camera", "Keyboard", "Touchscreen"], answer: 3 },
+      { period: "Prelims", origNum: 17, topic: "wireless_input", question: "A student is preparing a presentation using a laptop, but other devices already occupy the available USB ports. The student still needs to control the pointer without disconnecting any of them. Which of the following would allow the student to provide input without using another wired connection?", options: ["Saving files to a hard drive", "Typing on a built-in keyboard", "Using a Bluetooth mouse without a cable", "Printing a document using a USB connection"], answer: 2 },
+      { period: "Prelims", origNum: 18, topic: "email_filter", question: "An employee receives many unwanted promotional emails each day, making important messages difficult to find. The employee wants Outlook to automatically separate these unwanted messages from the main inbox. Which feature should be used?", options: ["File Sharing", "Contact Grouping", "Calendar Scheduling", "Junk Email Filtering"], answer: 3 },
+      { period: "Prelims", origNum: 19, topic: "word_proc", question: "A student needs to prepare a five-page research paper and must be able to write, edit, and format the text before submitting it. Which type of software would be MOST appropriate for the task?", options: ["Video Software", "Presentation Software", "Spreadsheet Software", "Word Processing Software"], answer: 3 },
+      { period: "Prelims", origNum: 20, topic: "mobile_ux", question: "A user finds it harder to navigate a webpage on a phone compared to a computer. Which of the following explains this limitation?", options: ["Larger Storage", "Faster Processing Speed", "Lack of Internet Connection", "Smaller Screen and Touch Interface Limitations"], answer: 3 },
+      { period: "Prelims", origNum: 21, topic: "touchpad", question: "A student is working on a laptop while traveling and has no external mouse available. The student still needs to move the pointer, select files, and open applications. Which of the following built-in input devices would allow the student to perform these actions?", options: ["Stylus", "Mouse", "Camera", "Touchpad"], answer: 3 },
+      { period: "Prelims", origNum: 22, topic: "ext_storage", question: "A user connects a flash drive to transfer files between computers. Which of the following describes this type of storage?", options: ["Internal Storage", "Processing Unit", "External Storage Device", "Permanent System Memory"], answer: 2 },
+      { period: "Prelims", origNum: 23, topic: "cycle_input", question: "A user taps a message notification on a smartphone screen to open it. Which of the following steps in the computing cycle is being initiated?", options: ["Input", "Output", "Storage", "Processing"], answer: 0 },
+      { period: "Prelims", origNum: 24, topic: "ssd", question: "A user wants to replace a computer's current storage device with one that can access information faster. The user also wants to avoid a drive that depends on moving mechanical parts. Which of the following would BEST meet these requirements?", options: ["Tape Storage", "Optical Drive", "Magnetic Disk", "Solid State Drive"], answer: 3 },
+      { period: "Prelims", origNum: 25, topic: "remote_assist", question: "A technician wants to view the employee's computer and perform the necessary troubleshooting without being physically present. Which type of software would allow the technician to do this?", options: ["Messaging Software", "File Sharing Software", "Remote Assistance Software", "Work Management Software"], answer: 2 },
+      { period: "Prelims", origNum: 26, topic: "cycle_seq", question: "Which of the following CORRECTLY shows the sequence of steps of the computing cycle?", options: ["Storage → Output → Input → Processing", "Processing → Input → Output → Storage", "Output → Input → Storage → Processing", "Input → Processing → Storage → Output"], answer: 3 },
+      { period: "Prelims", origNum: 27, topic: "spreadsheet", question: "A user creates charts and performs calculations using rows and columns. Which of the following types of software is being used?", options: ["Messaging Software", "Presentation Software", "Spreadsheet Software", "Word Processing Software"], answer: 2 },
+      { period: "Prelims", origNum: 28, topic: "diagramming", question: "An IT team is planning a large networking project and wants everyone involved to clearly understand how the network's different parts will be structured. Which type of software would be MOST appropriate for creating a visual representation of the plan?", options: ["Email Software", "Digital Whiteboard", "Diagramming Software", "Work Management Software"], answer: 2 },
+      { period: "Prelims", origNum: 29, topic: "imaging_sw", question: "Before publishing, the team needs to resize a photograph that does not fit the available space in the layout, remove unnecessary portions, and make other visual adjustments. Which type of software should the team use?", options: ["Video Software", "Digital Whiteboard", "Diagramming Software", "Digital Imaging Software"], answer: 3 },
+      { period: "Prelims", origNum: 30, topic: "bundled_sw", question: "A user opens Microsoft Edge on a Windows computer to access websites. Which of the following explains why this browser is available by default?", options: ["It is open-source.", "It is a cloud service.", "It is downloaded manually.", "It is bundled with the operating system."], answer: 3 },
+      { period: "Prelims", origNum: 31, topic: "spreadsheet", question: "A user needs to analyze large datasets and generate charts for better understanding. Which of the following BEST resolves this requirement?", options: ["Using digital whiteboards for collaborative brainstorming", "Using spreadsheet software with data analysis tools", "Using presentation software to create visual slide-based content", "Using cloud-based collaboration and communication applications"], answer: 1 },
+      { period: "Prelims", origNum: 32, topic: "ext_storage", question: "A user needs to move files between different computers regularly without relying on network connections. Which of the following BEST supports this requirement?", options: ["Increase system memory capacity.", "Install larger internal drives in each system.", "Use portable external storage devices for file transfer.", "Save files to long-term storage instead of temporary memory."], answer: 2 },
+      { period: "Prelims", origNum: 33, topic: "cloud_collab", question: "A company wants employees to work on the same document simultaneously from different locations without sending multiple versions of the file. Which of the following BEST resolves this requirement?", options: ["Installing separate offline word processors for each user", "Using remote assistance software to access and control the system", "Using cloud-based productivity software with real-time collaboration features", "Using a browser-based email service where data is stored on remote servers"], answer: 2 },
+      { period: "Prelims", origNum: 34, topic: "non_volatile", question: "A company requires a storage solution that remains reliable even during power interruptions and supports frequent data access. Which of the following BEST meets this requirement?", options: ["Use system memory for storing files.", "Use read-only optical discs for storage.", "Use input devices for temporary storage.", "Use non-volatile storage devices for persistent data retention."], answer: 3 },
+      { period: "Prelims", origNum: 35, topic: "usability_mouse", question: "A user interacts with a system using only typed commands and finds it difficult to perform tasks efficiently. Which of the following changes would improve usability?", options: ["Increase storage space for files.", "Introduce a mouse device.", "Reduce the number of output devices.", "Increase the processing speed of the system."], answer: 1 },
+
+      // ==========================================
+      // MIDTERM EXAMINATION (35 Items)
+      // ==========================================
+      { period: "Midterms", origNum: 1, topic: "response_time", question: "It is the amount of time from when a request is submitted until the first response is produced.", options: ["Waiting Time", "Response Time", "CPU Burst Time", "Turn-Around Time"], answer: 1 },
+      { period: "Midterms", origNum: 2, topic: "gui", question: "Which of the following is an interface that mostly relies on icons?", options: ["Touchscreen", "Network Interface", "Command Line Interface (CLI)", "Graphical User Interface (GUI)"], answer: 3 },
+      { period: "Midterms", origNum: 3, topic: "proc_sync", question: "It is the mechanism used by an operating system to coordinate the execution of concurrent processes so that they access shared resources in an orderly and controlled manner.", options: ["Resource Sharing", "Mutual Exclusion", "Process Synchronization", "Interprocess Communication (IPC)"], answer: 2 },
+      { period: "Midterms", origNum: 4, topic: "embedded_os", question: "Which of the following is a low-cost operating system that uses few system resources and is made for a single purpose?", options: ["Visual Operating System", "Commercial Operating System", "Open-Source Operating System", "Embedded Operating System"], answer: 3 },
+      { period: "Midterms", origNum: 5, topic: "text_os", question: "This type of operating system uses a Command Line Interface (CLI).", options: ["Visual Operating System", "Embedded Operating System", "Text-Based Operating System", "Commercial Operating System"], answer: 2 },
+      { period: "Midterms", origNum: 6, topic: "first_fit", question: "This placement algorithm allocates the first available partition large enough to hold the process.", options: ["Best Fit", "First Fit", "Next Fit", "Worst Fit"], answer: 1 },
+      { period: "Midterms", origNum: 7, topic: "mem_mgmt", question: "This critical aspect of operating systems ensures efficient use of the computer's memory resources and supports multiprogramming.", options: ["Swapping", "Virtual Memory", "Memory Allocation", "Memory Management"], answer: 3 },
+      { period: "Midterms", origNum: 8, topic: "burst_time", question: "Which of the following refers to the amount of execution time required by a process?", options: ["Waiting Time", "Response Time", "CPU Burst Time", "Turn-Around Time"], answer: 2 },
+      { period: "Midterms", origNum: 9, topic: "mutex", question: "What synchronization mechanism allows only one process or thread to access a critical section or shared resource at any given time?", options: ["Mutex Lock", "Semaphore", "Condition Variable", "Deadlock Recovery"], answer: 0 },
+      { period: "Midterms", origNum: 10, topic: "cpu_util", question: "Which of the following refers to the percentage of time the processor is busy?", options: ["Throughput", "Waiting Time", "Response Time", "CPU Utilization"], answer: 3 },
+      { period: "Midterms", origNum: 11, topic: "semaphore", question: "What signaling mechanism controls access to shared resources using an integer counter?", options: ["Mutex Lock", "Semaphore", "Mutual Exclusion", "Deadlock Prevention"], answer: 1 },
+      { period: "Midterms", origNum: 12, topic: "best_fit", question: "This placement algorithm allocates the smallest available partition that fits the process.", options: ["Best Fit", "First Fit", "Next Fit", "Worst Fit"], answer: 0 },
+      { period: "Midterms", origNum: 13, topic: "chromeos", question: "What is a popular visual operating system that relies heavily on the browser?", options: ["Linux", "macOS", "Windows", "ChromeOS"], answer: 3 },
+      { period: "Midterms", origNum: 14, topic: "non_preemptive", question: "Which of the following means that once a process is running, it continues to execute until it terminates?", options: ["Preemptive", "Round Robin", "Non-Preemptive", "Priority Scheduling"], answer: 2 },
+      { period: "Midterms", origNum: 15, topic: "cpu_sched", question: "It is the sequence or order of process execution as they are allotted the processor.", options: ["CPU Scheduling", "Process Coordination", "Memory Management", "Process Synchronization"], answer: 0 },
+      { period: "Midterms", origNum: 16, topic: "round_robin", question: "A software developer wants every active process to receive processor time at regular intervals so that no application can occupy the CPU for an extended period. Which of the following scheduling algorithms would BEST satisfy this objective?", options: ["Round Robin (RR)", "Priority Scheduling", "Shortest Job First (SJF)", "First Come First Serve (FCFS)"], answer: 0 },
+      { period: "Midterms", origNum: 17, topic: "gantt_chart", question: "An administrator is comparing CPU scheduling results and needs to determine the order in which several processes used the processor before calculating their waiting and turnaround times. Which of the following should be prepared first?", options: ["A Gantt Chart showing the execution order", "A semaphore showing access to shared resources", "A process list showing only the priority of each job", "A partition table showing occupied memory locations"], answer: 0 },
+      { period: "Midterms", origNum: 18, topic: "deadlock_avoid", question: "A system must continue granting resource requests whenever possible, but it should not approve a request if doing so would place the system in an unsafe state. Which of the following deadlock-handling strategies BEST meets this requirement?", options: ["Deadlock Recovery", "Deadlock Detection", "Deadlock Avoidance", "Deadlock Prevention"], answer: 2 },
+      { period: "Midterms", origNum: 19, topic: "ext_frag", question: "A company installs additional applications on a server. Over time, the operating system has enough total free memory, but the available space is divided into small non-contiguous blocks, preventing a large process from being allocated. Which of the following memory issues is MOST likely occurring?", options: ["Paging", "Swapping", "Internal Fragmentation", "External Fragmentation"], answer: 3 },
+      { period: "Midterms", origNum: 20, topic: "deadlock_prev", question: "An operating system administrator wants to reduce the possibility of deadlock by changing how processes obtain resources before they begin execution. Which of the following approaches BEST supports this goal?", options: ["Periodically check whether processes have entered a deadlock.", "Terminate a process after a deadlock has already been identified.", "Require a process to obtain all necessary resources before it starts.", "Grant each request only after determining that the system remains safe."], answer: 2 },
+      { period: "Midterms", origNum: 21, topic: "non_contig", question: "The administrator wants memory to be used more efficiently by allowing different parts of a process to occupy available memory spaces. Which of the following memory allocation methods would BEST support this requirement?", options: ["Static memory allocation", "Fixed partition allocation", "Contiguous memory allocation", "Non-contiguous memory allocation"], answer: 3 },
+      { period: "Midterms", origNum: 22, topic: "critical_sec", question: "A software company is developing an online examination system where multiple processes can access the same data. Still, only one process should be allowed to modify a shared answer key at a time. Which of the following should the developers implement to protect the shared data?", options: ["Increase the processor speed.", "Allocate more physical memory.", "Replace the scheduling algorithm.", "Control access to the critical section."], answer: 3 },
+      { period: "Midterms", origNum: 23, topic: "dynamic_load", question: "A large application contains several tools that most users rarely open. Loading the entire application into memory at startup consumes more memory than necessary. Which of the following would BEST improve memory utilization?", options: ["Place every routine in one continuous block of main memory.", "Keep every program routine in memory throughout execution.", "Load individual program routines into memory when they are required.", "Load the entire program into a fixed memory address when it is required."], answer: 2 },
+      { period: "Midterms", origNum: 24, topic: "priority_sched", question: "A computer laboratory wants important simulation software to execute before background applications whenever both are waiting for processor time. Which of the following scheduling algorithms would BEST achieve this objective?", options: ["Round Robin (RR)", "Priority Scheduling", "Shortest Job First (SJF)", "First Come First Serve (FCFS)"], answer: 1 },
+      { period: "Midterms", origNum: 25, topic: "mem_mgmt", question: "The operating system must manage available space efficiently so applications can continue running without unnecessarily wasting storage resources. Which of the following operating system functions BEST addresses this requirement?", options: ["File Management", "Process Scheduling", "Device Management", "Memory Management"], answer: 3 },
+      { period: "Midterms", origNum: 26, topic: "consistent_env", question: "A computer laboratory uses different hardware brands, but the instructor wants students to experience the same operating system on every computer without changing how they perform common tasks. Which of the following operating system characteristics makes this possible?", options: ["Providing a consistent user environment", "Managing available memory resources", "Managing files stored on the computer", "Controlling connected hardware devices"], answer: 0 },
+      { period: "Midterms", origNum: 27, topic: "gui", question: "A company is preparing computers for employees who have little experience using command-based systems. Management wants an interface that employees can learn and navigate with minimal training. Which of the following would BEST meet this requirement?", options: ["Use a CLI because it provides visual icons for navigation.", "Use a CLI because it eliminates the need to learn system commands.", "Use a GUI because its visual interface is easier for inexperienced users to follow.", "Use a GUI because users must memorize commands to perform tasks."], answer: 2 },
+      { period: "Midterms", origNum: 28, topic: "open_source", question: "A development team needs an operating system for a specialized project where the team must be able to modify how the system works and make its changes available to others. Which of the following would BEST meet these requirements?", options: ["Use ChromeOS because it operates primarily through a web browser.", "Use Windows because its developer maintains its source code.", "Use Linux because its open-source model allows developers to modify its code.", "Use a commercial OS because its purchased license permits source-code modification."], answer: 2 },
+      { period: "Midterms", origNum: 29, topic: "proc_mgmt", question: "One application finishes its task, while the remaining applications must continue executing normally. Which of the following operating system functions is responsible for managing the execution of these applications", options: ["File Management", "User Authentication", "Device Management", "Process Management"], answer: 3 },
+      { period: "Midterms", origNum: 30, topic: "ipc", question: "Two processes need to exchange information while they are executing. Which of the following mechanisms should be used to allow communication between the processes?", options: ["Mutual Exclusion", "Memory Allocation", "Process Scheduling", "Interprocess Communication"], answer: 3 },
+      { period: "Midterms", origNum: 31, topic: "os_licensing", question: "An organization needs operating systems for two projects. One team must modify the operating system's code for a specialized project, while another requires a standard system whose source code is controlled by the developing company. Which of the following choices BEST satisfies both requirements?", options: ["Use open-source operating systems for both teams because the developer keeps the code.", "Use an open-source OS for the specialized project and a commercial OS for the standard system.", "Use a commercial OS for the specialized project and an open-source OS for the standard system.", "Use commercial operating systems for both teams because each permits source-code modification."], answer: 1 },
+      { period: "Midterms", origNum: 32, topic: "static_dynamic", question: "Two applications contain many routines. Application A must place its entire program into memory before execution, while Application B should conserve memory by loading routines into memory only when they are needed. Which of the following loading approaches BEST satisfies these requirements?", options: ["Use static loading for both applications.", "Use dynamic loading for both applications.", "Use static loading for Application A and dynamic loading for Application B.", "Use dynamic loading for Application A and static loading for Application B."], answer: 2 },
+      { period: "Midterms", origNum: 33, topic: "mutex", question: "Two processes need access to the same shared resource. The system must prevent simultaneous access, and whichever process obtains the lock must also release it. Which of the following mechanisms BEST satisfies both requirements?", options: ["Pipe", "Mutex Lock", "Shared Memory", "Binary Semaphore"], answer: 1 },
+      { period: "Midterms", origNum: 34, topic: "mmu", question: "A system must allow programs to work with logical addresses while the memory hardware uses physical addresses. At the same time, programs should not need to determine their actual hardware locations themselves. Which of the following actions BEST supports this requirement?", options: ["Require programs to generate and directly use physical addresses.", "Assign every program to one fixed physical address before execution.", "Keep logical addresses unchanged when they reach the memory hardware.", "Use the memory management unit to map logical addresses to physical addresses."], answer: 3 },
+      { period: "Midterms", origNum: 35, topic: "sjf", question: "Several processes are waiting to execute. The administrator wants the ready process with the shortest CPU burst to execute first but does not want a running process to be interrupted once it begins. Which of the following scheduling approaches BEST satisfies both requirements?", options: ["Round Robin (RR)", "Shortest Job First (SJF)", "First Come First Serve (FCFS)", "Shortest Remaining Time First (SRTF)"], answer: 1 },
+
+      // ==========================================
+      // PRE-FINAL EXAMINATION (35 Items)
+      // ==========================================
+      { period: "Pre-finals", origNum: 1, topic: "boot_vol", question: "Which disk volume typically contains Windows operating system files and uses drive letter C:?", options: ["Boot volume", "Data volume", "System volume", "Recovery partition"], answer: 0 },
+      { period: "Pre-finals", origNum: 2, topic: "cmd_dir", question: "Which command displays the files and subdirectories within the current directory?", options: ["cd", "dir", "copy", "move"], answer: 1 },
+      { period: "Pre-finals", origNum: 3, topic: "auth", question: "Which process verifies a person's identity before allowing access to a Windows account?", options: ["Activation", "Configuration", "Authentication", "Synchronization"], answer: 2 },
+      { period: "Pre-finals", origNum: 4, topic: "admin_acct", question: "Which Windows account type allows a user to change settings that affect the entire computer?", options: ["Standard user", "Local account", "Microsoft Account", "Administrator account"], answer: 3 },
+      { period: "Pre-finals", origNum: 5, topic: "ipconfig", question: "Which Windows command displays the IP configuration of a computer's network adapters?", options: ["ping", "tracert", "netstat", "ipconfig"], answer: 3 },
+      { period: "Pre-finals", origNum: 6, topic: "ping", question: "Which command can a technician use to check whether a computer can communicate with another host over a network?", options: ["ping", "tracert", "netstat", "ipconfig"], answer: 0 },
+      { period: "Pre-finals", origNum: 7, topic: "ipconfig_all", question: "Which ipconfig switch displays detailed network information, including DHCP and DNS servers and the MAC address?", options: ["/all", "/renew", "/release", "/flushdns"], answer: 0 },
+      { period: "Pre-finals", origNum: 8, topic: "fragmentation", question: "Which disk condition causes an HDD to read file data from non-contiguous clusters, potentially reducing performance?", options: ["Paging", "Damage", "Capacity", "Fragmentation"], answer: 3 },
+      { period: "Pre-finals", origNum: 9, topic: "control_panel", question: "Which Windows interface can still be used to configure legacy system options?", options: ["Control Panel", "Task Manager", "Windows Security", "Windows Settings"], answer: 0 },
+      { period: "Pre-finals", origNum: 10, topic: "user_acct", question: "Which Windows component controls access to a computer and assigns rights or privileges to make system configuration changes?", options: ["User profile", "User account", "Standard user", "Microsoft Account"], answer: 1 },
+      { period: "Pre-finals", origNum: 11, topic: "device_mgr", question: "Which Windows management tool allows a technician to update drivers and turn off malfunctioning hardware devices?", options: ["Control Panel", "Device Manager", "Disk Management", "System Information"], answer: 1 },
+      { period: "Pre-finals", origNum: 12, topic: "win_settings", question: "Which Windows interface provides a touch-enabled environment for managing system settings?", options: ["Control Panel", "Task Manager", "Windows Security", "Windows Settings"], answer: 3 },
+      { period: "Pre-finals", origNum: 13, topic: "disk_cleanup", question: "Which Windows utility can remove temporary files and Recycle Bin contents to free up disk space?", options: ["Disk Clean-up", "Device Manager", "Disk Management", "Disk Defragmenter"], answer: 0 },
+      { period: "Pre-finals", origNum: 14, topic: "limited_conn", question: "Which connectivity state occurs when a network adapter is configured to obtain an IP address automatically but cannot contact a DHCP server?", options: ["Network reset", "No Internet access", "Remote connectivity", "Limited connectivity"], answer: 3 },
+      { period: "Pre-finals", origNum: 15, topic: "ping_timeout", question: "Which ping response indicates that a request was sent but no reply was received from the destination?", options: ["Request timed out", "Limited connectivity", "Destination reachable", "Reply from IP Address"], answer: 0 },
+      { period: "Pre-finals", origNum: 16, topic: "cmd_cd", question: "A user is working in C:\\Users\\David\\Documents and needs to move directly to its parent directory. Which of the following commands should be entered?", options: ["cd ..", "cd \\", "cd \\Windows", "cd Documents"], answer: 0 },
+      { period: "Pre-finals", origNum: 17, topic: "dns_cache", question: "A technician wants to view the locally stored DNS records on a Windows workstation to investigate a possible name resolution problem. Which of the following commands should be used?", options: ["ipconfig /all", "ipconfig /renew", "ipconfig /release", "ipconfig /displaydns"], answer: 3 },
+      { period: "Pre-finals", origNum: 18, topic: "loopback", question: "A technician wants to verify whether TCP/IP is installed and loaded correctly before testing other network connections. Which of the following should be pinged first?", options: ["A remote host", "The default gateway", "The loopback address", "The workstation address"], answer: 2 },
+      { period: "Pre-finals", origNum: 19, topic: "device_mgr", question: "A malfunctioning device cannot be physically removed immediately, and access to it should be restricted while waiting for a replacement. Which of the following actions should be performed in Device Manager?", options: ["Turn off the device.", "Uninstall the device.", "Update the device driver.", "Remove the device safely."], answer: 0 },
+      { period: "Pre-finals", origNum: 20, topic: "no_internet", question: "A workstation has a valid IP configuration for the local network, but Windows cannot identify a working Internet connection. Which of the following states BEST describes the problem?", options: ["Network reset", "No Internet access", "Limited connectivity", "Remote connectivity"], answer: 1 },
+      { period: "Pre-finals", origNum: 21, topic: "disk_init", question: "A new unformatted SSD has been added to a Windows computer. Which of the following tasks should be performed before creating partitions on the disk?", options: ["Expand an existing partition.", "Format the disk using NTFS.", "Assign a volume label to the disk.", "Initialize the disk using MBR or GPT."], answer: 3 },
+      { period: "Pre-finals", origNum: 22, topic: "domain_join", question: "An employee needs to connect a Windows computer to the organization's centrally managed domain network. Which of the following Account Settings should be configured?", options: ["Email & Accounts", "Access Work or School", "Family and Other Users", "Configure Sign-in Options"], answer: 1 },
+      { period: "Pre-finals", origNum: 23, topic: "gateway_ping", question: "A workstation can successfully ping its own IP address. The technician now wants to verify connectivity to the router that connects the local network to other networks. Which of the following should be pinged next?", options: ["A DNS server", "A remote host", "The default gateway", "The loopback address"], answer: 2 },
+      { period: "Pre-finals", origNum: 24, topic: "dhcp_renew", question: "A workstation has an incorrect DHCP lease and needs to request a new IP address from the DHCP server. Which of the following commands should be used after releasing the existing address?", options: ["ipconfig /all", "ipconfig /renew", "ipconfig /flushdns", "ipconfig /displaydns"], answer: 1 },
+      { period: "Pre-finals", origNum: 25, topic: "signin_opts", question: "A user wants to access a computer using a fingerprint reader instead of entering a password. Which of the following Account Settings should be used?", options: ["Your Info", "Email & Accounts", "Family and Other Users", "Configure Sign-in Options"], answer: 3 },
+      { period: "Pre-finals", origNum: 26, topic: "sync_settings", question: "A user wants the same personalization and preferences to be applied whenever signing in to different Windows devices using a Microsoft Account. Which of the following Account Settings should be configured?", options: ["Your Info", "Sync Settings", "Email & Accounts", "Family and Other Users"], answer: 1 },
+      { period: "Pre-finals", origNum: 27, topic: "standard_user", question: "An employee needs an account on a shared computer but should have privileges only on their own profile rather than the whole computer. Which of the following account types should be assigned?", options: ["Standard user", "Microsoft Account", "Local administrator", "Administrator account"], answer: 0 },
+      { period: "Pre-finals", origNum: 28, topic: "format_part", question: "A new partition has been created, but Windows cannot yet use it to read and write files. Which of the following Disk Management tasks should be performed?", options: ["Initialize the disk.", "Shrink the partition.", "Repartition the disk.", "Format the partition."], answer: 3 },
+      { period: "Pre-finals", origNum: 29, topic: "time_lang", question: "A computer displays the wrong time zone after being moved to another region. Which of the following settings should be configured to correct the problem?", options: ["Personalization Settings", "Configure Sign-in Options", "Privacy and Security Settings", "Time and Language Settings"], answer: 3 },
+      { period: "Pre-finals", origNum: 30, topic: "defrag", question: "An HDD has become slower because file data is distributed across non-contiguous clusters. Which of the following actions should be performed to improve its read performance?", options: ["Defragment the HDD.", "Initialize the HDD using GPT.", "Reformat the HDD using NTFS.", "Run TRIM operations on the HDD."], answer: 0 },
+      { period: "Pre-finals", origNum: 31, topic: "disk_prep_seq", question: "A technician connects a new SSD that has not yet been configured. The drive must be prepared so that Windows can store files on it. Which of the following is the BEST sequence of actions to accomplish this?", options: ["Initialize the disk, format the disk, and then create a partition.", "Format the disk, create a partition, and then initialize the disk.", "Create a partition, initialize the disk, and then format the partition.", "Initialize the disk, create a partition, and then format the partition."], answer: 3 },
+      { period: "Pre-finals", origNum: 32, topic: "perfmon", question: "A workstation experiences recurring application freezes. Task Manager provides current resource information, but the technician needs more detailed charts and logs for long-term analysis. Which of the following is the BEST resolution?", options: ["Use Event Viewer to examine recent errors and warnings.", "Use Performance Monitor to collect detailed charts and logs.", "Use Task Manager to examine current subsystem utilization.", "Use System Information to review hardware and software details."], answer: 1 },
+      { period: "Pre-finals", origNum: 33, topic: "netstat", question: "A server application should be accepting client connections, but users cannot connect. The technician needs to determine whether the port is open and identify the executable that opened it. Which of the following is the BEST approach?", options: ["Run netstat -n to display numerical port information.", "Run netstat -a to include UDP ports that are listening.", "Run netstat -e to display the current Ethernet statistics.", "Run netstat -b to show the executable that opened the port."], answer: 3 },
+      { period: "Pre-finals", origNum: 34, topic: "dns_troubleshoot", question: "A user can access a server by its IP address but not by its host name. The technician suspects that cached DNS information is outdated. Which of the following is the BEST resolution?", options: ["Use tracert and release the current IP address.", "Use netstat and renew the current IP address.", "Use nslookup and clear the DNS resolver cache.", "Use pathping and display the current DNS cache."], answer: 2 },
+      { period: "Pre-finals", origNum: 35, topic: "sync_settings", question: "An employee uses several Windows devices and wants the same personalization and preferences on each one. The employee also needs access to Microsoft cloud services. Which of the following is the BEST configuration to meet both requirements?", options: ["Use a local account and configure Email & Accounts.", "Use a Microsoft Account and configure Sync Settings.", "Use a standard user and configure Access Work or School.", "Use a local account and configure Family and Other Users."], answer: 1 }
+    ];
+
+    // Application State
+    let questions = [];
+    let currentIndex = 0;
+    let userAnswers = [];
+    let instantFeedback = true;
+    const LETTERS = ['A', 'B', 'C', 'D'];
+    const ITEMS_PER_PERIOD = 20; // 20 Prelims + 20 Midterms + 20 Pre-finals = 60 items total
+
+    // Initialize Theme based on user system preference
+    (function initTheme() {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function toggleStudyMode() {
+      instantFeedback = !instantFeedback;
+      const dot = document.getElementById('studyModeDot');
+      const label = document.getElementById('studyModeLabel');
+      if (instantFeedback) {
+        dot.classList.remove('bg-slate-400');
+        dot.classList.add('bg-emerald-500');
+        label.textContent = 'Instant Check: ON';
+      } else {
+        dot.classList.remove('bg-emerald-500');
+        dot.classList.add('bg-slate-400');
+        label.textContent = 'Instant Check: OFF';
+      }
+      if (!document.getElementById('quizScreen').classList.contains('hidden')) {
+        renderSlide();
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Selects `count` items from a given period while maximizing topic diversity.
+     * Shuffles the period pool randomly on every call so refreshing/restarting
+     * produces a brand-new, non-repetitive combination of 60 questions.
+     */
+    function selectDiverseQuestionsForPeriod(periodName, count) {
+      const periodItems = shuffleArray(
+        QUESTION_POOL.filter((item) => item.period === periodName)
+      );
+
+      const selected = [];
+      const overflow = [];
+      const usedTopics = new Set();
+
+      // First pass: pick 1 question per distinct topic
+      for (const item of periodItems) {
+        if (!usedTopics.has(item.topic) && selected.length < count) {
+          usedTopics.add(item.topic);
+          selected.push(item);
+        } else {
+          overflow.push(item);
+        }
+      }
+
+      // Second pass: if more items are needed to reach `count`, fill from remaining shuffled items
+      for (const item of overflow) {
+        if (selected.length >= count) break;
+        selected.push(item);
+      }
+
+      // Sort by original exam item number for clean chronological flow unless global shuffle is enabled
+      return selected.sort((a, b) => a.origNum - b.origNum);
+    }
+
+    function generateFreshQuizSet(shouldShuffleAll) {
+      const prelimSet = selectDiverseQuestionsForPeriod("Prelims", ITEMS_PER_PERIOD);
+      const midtermSet = selectDiverseQuestionsForPeriod("Midterms", ITEMS_PER_PERIOD);
+      const prefinalSet = selectDiverseQuestionsForPeriod("Pre-finals", ITEMS_PER_PERIOD);
+
+      const combined = [...prelimSet, ...midtermSet, ...prefinalSet];
+      return shouldShuffleAll ? shuffleArray(combined) : combined;
+    }
+
+    function startQuiz() {
+      const shouldShuffle = document.getElementById('shuffleCheck').checked;
+      questions = generateFreshQuizSet(shouldShuffle);
+      currentIndex = 0;
+      userAnswers = new Array(questions.length).fill(null);
+
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('quizScreen').classList.remove('hidden');
+
+      renderSlide();
+    }
+
+    function restartQuiz() {
+      startQuiz();
+    }
+
+    function resetToHome() {
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+      document.getElementById('topProgressBar').style.width = '0%';
+    }
+
+    function getScoreStats() {
+      let totalCorrect = 0;
+      let totalAnswered = 0;
+      const byPeriod = {
+        "Prelims": { correct: 0, total: 0 },
+        "Midterms": { correct: 0, total: 0 },
+        "Pre-finals": { correct: 0, total: 0 }
+      };
+
+      questions.forEach((q, idx) => {
+        byPeriod[q.period].total++;
+        if (userAnswers[idx] !== null) {
+          totalAnswered++;
+          if (userAnswers[idx] === q.answer) {
+            totalCorrect++;
+            byPeriod[q.period].correct++;
+          }
+        }
+      });
+
+      return { totalCorrect, totalAnswered, byPeriod };
+    }
+
+    function renderSlide() {
+      const q = questions[currentIndex];
+      const selected = userAnswers[currentIndex];
+      const isAnswered = selected !== null;
+
+      // Update Progress Bar
+      const progressPct = ((currentIndex + 1) / questions.length) * 100;
+      document.getElementById('topProgressBar').style.width = `${progressPct}%`;
+
+      // Update Period Badge Styling
+      const badge = document.getElementById('periodBadge');
+      badge.textContent = q.period;
+      badge.className = 'px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide uppercase ';
+      if (q.period === 'Prelims') {
+        badge.className += 'bg-sky-100 text-sky-700 dark:bg-sky-950/80 dark:text-sky-300';
+      } else if (q.period === 'Midterms') {
+        badge.className += 'bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300';
+      } else {
+        badge.className += 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300';
+      }
+
+      document.getElementById('origNumBadge').textContent = `Item #${q.origNum}`;
+      document.getElementById('slideCounter').textContent = `${currentIndex + 1} / ${questions.length}`;
+
+      // Live score update
+      const stats = getScoreStats();
+      const liveScoreEl = document.getElementById('liveScoreBadge');
+      if (instantFeedback) {
+        liveScoreEl.textContent = `Score: ${stats.totalCorrect} / ${stats.totalAnswered}`;
+      } else {
+        liveScoreEl.textContent = `Answered: ${stats.totalAnswered} / ${questions.length}`;
+      }
+
+      // Animate Card Entry
+      const slideCard = document.getElementById('slideCard');
+      slideCard.classList.remove('animate-slide-up');
+      void slideCard.offsetWidth;
+      slideCard.classList.add('animate-slide-up');
+
+      // Set Question Text
+      document.getElementById('questionText').textContent = `${currentIndex + 1}. ${q.question}`;
+
+      // Render Options
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+
+      q.options.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectOption(optIdx);
+
+        if (instantFeedback && isAnswered) {
+          btn.disabled = true;
+        }
+
+        let cardStyle = 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100/70 dark:hover:bg-slate-800/60';
+        let letterStyle = 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        let statusIcon = '';
+
+        if (isAnswered) {
+          if (instantFeedback) {
+            if (optIdx === q.answer) {
+              cardStyle = 'border-emerald-500/80 bg-emerald-50/80 dark:bg-emerald-950/40 dark:border-emerald-500/60 text-emerald-950 dark:text-emerald-100';
+              letterStyle = 'bg-emerald-600 text-white border-emerald-600';
+              statusIcon = `<svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>`;
+            } else if (optIdx === selected) {
+              cardStyle = 'border-rose-500/80 bg-rose-50/80 dark:bg-rose-950/40 dark:border-rose-500/60 text-rose-950 dark:text-rose-100';
+              letterStyle = 'bg-rose-600 text-white border-rose-600';
+              statusIcon = `<svg class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+            } else {
+              cardStyle = 'border-slate-200/60 dark:border-slate-800/60 opacity-55';
+            }
+          } else {
+            if (optIdx === selected) {
+              cardStyle = 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 dark:border-indigo-500 text-indigo-950 dark:text-indigo-100';
+              letterStyle = 'bg-indigo-600 text-white border-indigo-600';
+            }
+          }
+        }
+
+        btn.className = `option-card w-full text-left p-4 rounded-xl border flex items-center justify-between gap-4 ${cardStyle}`;
+        btn.innerHTML = `
+          <div class="flex items-start sm:items-center gap-3.5">
+            <span class="w-7 h-7 rounded-lg border text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 ${letterStyle}">
+              ${LETTERS[optIdx]}
+            </span>
+            <span class="text-sm sm:text-base font-normal leading-snug">${optText}</span>
+          </div>
+          ${statusIcon}
+        `;
+        optionsContainer.appendChild(btn);
+      });
+
+      // Render Feedback Banner
+      const feedbackBanner = document.getElementById('feedbackBanner');
+      if (instantFeedback && isAnswered) {
+        const isCorrect = selected === q.answer;
+        feedbackBanner.classList.remove('hidden');
+        if (isCorrect) {
+          feedbackBanner.className = 'mt-6 p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 text-sm flex items-start gap-3';
+          document.getElementById('feedbackIcon').innerHTML = `<svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+          document.getElementById('feedbackTitle').textContent = 'Correct Answer';
+          document.getElementById('feedbackDetail').textContent = `${LETTERS[q.answer]}. ${q.options[q.answer]}`;
+        } else {
+          feedbackBanner.className = 'mt-6 p-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200 text-sm flex items-start gap-3';
+          document.getElementById('feedbackIcon').innerHTML = `<svg class="w-5 h-5 text-rose-600 dark:text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+          document.getElementById('feedbackTitle').textContent = 'Incorrect';
+          document.getElementById('feedbackDetail').textContent = `Correct answer is ${LETTERS[q.answer]}. ${q.options[q.answer]}`;
+        }
+      } else {
+        feedbackBanner.classList.add('hidden');
+      }
+
+      // Navigation Buttons State
+      document.getElementById('prevBtn').disabled = currentIndex === 0;
+      const nextBtnLabel = document.getElementById('nextBtnLabel');
+      nextBtnLabel.textContent = currentIndex === questions.length - 1 ? 'Finish Review' : 'Next';
+    }
+
+    function selectOption(optIdx) {
+      if (instantFeedback && userAnswers[currentIndex] !== null) return;
+      userAnswers[currentIndex] = optIdx;
+      renderSlide();
+    }
+
+    function prevSlide() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderSlide();
+      }
+    }
+
+    function nextSlide() {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderSlide();
+      } else {
+        showResults();
+      }
+    }
+
+    function toggleNavigatorModal() {
+      const modal = document.getElementById('navigatorModal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        buildNavigatorGrid();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function buildNavigatorGrid() {
+      const grid = document.getElementById('navigatorGrid');
+      grid.innerHTML = '';
+      questions.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = idx + 1;
+        btn.onclick = () => {
+          currentIndex = idx;
+          toggleNavigatorModal();
+          renderSlide();
+        };
+
+        let style = 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+        if (idx === currentIndex) {
+          style = 'bg-indigo-600 border-indigo-600 text-white font-semibold';
+        } else if (userAnswers[idx] !== null) {
+          if (instantFeedback) {
+            style = userAnswers[idx] === q.answer
+              ? 'bg-emerald-100 dark:bg-emerald-950 border-emerald-400 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 font-medium'
+              : 'bg-rose-100 dark:bg-rose-950 border-rose-400 dark:border-rose-700 text-rose-800 dark:text-rose-300 font-medium';
+          } else {
+            style = 'bg-slate-200 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-medium';
+          }
+        }
+
+        btn.className = `h-9 rounded-lg border text-xs transition-colors ${style}`;
+        grid.appendChild(btn);
+      });
+    }
+
+    function finishQuizEarly() {
+      toggleNavigatorModal();
+      showResults();
+    }
+
+    function showResults() {
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+      document.getElementById('topProgressBar').style.width = '100%';
+
+      const { totalCorrect, byPeriod } = getScoreStats();
+      const pct = Math.round((totalCorrect / questions.length) * 100);
+
+      document.getElementById('finalScoreText').textContent = totalCorrect;
+      document.getElementById('finalPercentBadge').textContent = `${pct}%`;
+
+      // Update Period Cards
+      const pPrelim = byPeriod["Prelims"];
+      document.getElementById('prelimScoreStat').textContent = `${pPrelim.correct} / ${pPrelim.total}`;
+      document.getElementById('prelimBar').style.width = `${(pPrelim.correct / pPrelim.total) * 100}%`;
+
+      const pMid = byPeriod["Midterms"];
+      document.getElementById('midtermScoreStat').textContent = `${pMid.correct} / ${pMid.total}`;
+      document.getElementById('midtermBar').style.width = `${(pMid.correct / pMid.total) * 100}%`;
+
+      const pPre = byPeriod["Pre-finals"];
+      document.getElementById('prefinalScoreStat').textContent = `${pPre.correct} / ${pPre.total}`;
+      document.getElementById('prefinalBar').style.width = `${(pPre.correct / pPre.total) * 100}%`;
+
+      renderReviewList('all');
+    }
+
+    function renderReviewList(filter) {
+      const container = document.getElementById('reviewListContainer');
+      container.innerHTML = '';
+
+      const allBtn = document.getElementById('filterAllBtn');
+      const wrongBtn = document.getElementById('filterWrongBtn');
+      if (filter === 'all') {
+        allBtn.className = 'px-2.5 py-1.5 rounded-md font-medium bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white';
+        wrongBtn.className = 'px-2.5 py-1.5 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900';
+      } else {
+        wrongBtn.className = 'px-2.5 py-1.5 rounded-md font-medium bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white';
+        allBtn.className = 'px-2.5 py-1.5 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900';
+      }
+
+      let shownCount = 0;
+      questions.forEach((q, idx) => {
+        const userAns = userAnswers[idx];
+        const isCorrect = userAns === q.answer;
+        if (filter === 'wrong' && isCorrect) return;
+        shownCount++;
+
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/30 text-sm';
+
+        const statusBadge = isCorrect
+          ? `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Correct</span>`
+          : `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">${userAns === null ? 'Unanswered' : 'Incorrect'}</span>`;
+
+        const userChoiceText = userAns !== null
+          ? `${LETTERS[userAns]}. ${q.options[userAns]}`
+          : 'No answer selected';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-medium text-slate-400">Slide #${idx + 1} • ${q.period} (Item #${q.origNum})</span>
+            ${statusBadge}
+          </div>
+          <p class="font-medium text-slate-900 dark:text-slate-100 mb-2">${q.question}</p>
+          <div class="text-xs space-y-1">
+            ${!isCorrect ? `<p class="text-rose-600 dark:text-rose-400">Your answer: <span class="font-medium">${userChoiceText}</span></p>` : ''}
+            <p class="text-emerald-700 dark:text-emerald-400">Correct answer: <span class="font-semibold">${LETTERS[q.answer]}. ${q.options[q.answer]}</span></p>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      if (shownCount === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-sm text-slate-500 dark:text-slate-400">
+            Perfect! You didn't miss a single question.
+          </div>
+        `;
+      }
+    }
+
+    // Keyboard Shortcuts for Presentation Flow
+    document.addEventListener('keydown', (e) => {
+      const quizVisible = !document.getElementById('quizScreen').classList.contains('hidden');
+      const modalHidden = document.getElementById('navigatorModal').classList.contains('hidden');
+      if (!quizVisible || !modalHidden) return;
+
+      const key = e.key.toUpperCase();
+      if (key === 'ARROWLEFT') {
+        prevSlide();
+      } else if (key === 'ARROWRIGHT') {
+        nextSlide();
+      } else if (['A', 'B', 'C', 'D'].includes(key)) {
+        selectOption(LETTERS.indexOf(key));
+      }
+    });
+  </script>
+</body>
+</html>
