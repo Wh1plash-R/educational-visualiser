@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLD Exam Review Quiz</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              light: '#ffffff',
+              dark: '#111318',
+            },
+            canvas: {
+              light: '#f8fafc',
+              dark: '#090a0d',
+            }
+          }
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom subtle transitions and animations */
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .option-card {
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .option-card:active:not(:disabled) {
+      transform: scale(0.992);
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-slide-up {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-canvas-light text-slate-900 dark:bg-canvas-dark dark:text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-300">
+
+  <!-- Top Minimal Navigation Header -->
+  <header class="w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center font-semibold text-sm tracking-tight shadow-sm shrink-0">
+          IT
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight leading-none">PLD Review</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1"></p>
+        </div>
+      </div>
+
+      <!-- Mode & Theme Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="toggleStudyModeBtn" onclick="toggleStudyMode()" title="Toggle Instant Feedback Mode"
+          class="text-xs font-medium px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+          <span id="studyModeDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="studyModeLabel">Instant Check: ON</span>
+        </button>
+
+        <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Dark Mode"
+          class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+          <!-- Sun icon -->
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+          <!-- Moon icon -->
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Ultra-thin Progress Bar -->
+    <div class="w-full h-1 bg-slate-100 dark:bg-slate-900 overflow-hidden">
+      <div id="topProgressBar" class="h-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-300 ease-out" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- Main Presentation Stage -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
+
+    <!-- MINIMALIST START / COVER SCREEN -->
+    <section id="startScreen" class="animate-slide-up">
+      <div class="bg-surface-light dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-6 sm:p-12 shadow-sm text-center">
+        <h2 class="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Good luck!
+        </h2>
+
+        <!-- Clean Grading Period Pills -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-8 max-w-xl mx-auto">
+          <div class="py-4 px-5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center">
+            <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-sky-600 dark:text-sky-400">Prelims</span>
+          </div>
+
+          <div class="py-4 px-5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center">
+            <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">Midterms</span>
+          </div>
+
+          <div class="py-4 px-5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center">
+            <span class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Pre-finals</span>
+          </div>
+        </div>
+
+        <!-- Quiz Controls -->
+        <div class="mt-10 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 max-w-xl mx-auto">
+          <label class="inline-flex items-center gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 cursor-pointer select-none py-1">
+            <input type="checkbox" id="shuffleCheck" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>Shuffle Question Order</span>
+          </label>
+
+          <button onclick="startQuiz()"
+            class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-medium text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+            <span>Start Quiz</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ SLIDE VIEW -->
+    <section id="quizScreen" class="hidden">
+      <!-- Slide Metadata Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span id="periodBadge" class="px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide uppercase">
+            PRELIMS
+          </span>
+          <span id="origNumBadge" class="text-xs text-slate-400 dark:text-slate-500 font-medium">
+            Item #1
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <span id="liveScoreBadge" class="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300">
+            Score: 0 / 0
+          </span>
+          <span id="slideCounter" class="text-slate-700 dark:text-slate-200 font-semibold">
+            1 / 60
+          </span>
+        </div>
+      </div>
+
+      <!-- Main Slide Card -->
+      <div id="slideCard" class="bg-surface-light dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-5 sm:p-10 shadow-sm animate-slide-up">
+        <!-- Question Text (whitespace-pre-line preserves multi-line code snippets cleanly) -->
+        <h3 id="questionText" class="text-base sm:text-2xl font-semibold text-slate-900 dark:text-white leading-snug tracking-tight whitespace-pre-line">
+          Question goes here...
+        </h3>
+
+        <!-- Choices Stack -->
+        <div id="optionsContainer" class="mt-6 sm:mt-8 space-y-3">
+          <!-- Options injected via JS -->
+        </div>
+
+        <!-- Feedback Banner (Shown when Instant Check is ON and answered) -->
+        <div id="feedbackBanner" class="hidden mt-6 p-4 rounded-xl border text-sm flex items-start gap-3">
+          <div id="feedbackIcon" class="mt-0.5 shrink-0"></div>
+          <div>
+            <p id="feedbackTitle" class="font-semibold"></p>
+            <p id="feedbackDetail" class="text-xs mt-0.5 opacity-90"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Slide Controls -->
+      <div class="mt-6 flex items-center justify-between gap-2 sm:gap-3">
+        <button id="prevBtn" onclick="prevSlide()"
+          class="px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-surface-light dark:bg-surface-dark hover:bg-slate-50 dark:hover:bg-slate-800/70 text-sm font-medium text-slate-700 dark:text-slate-300 disabled:opacity-40 disabled:pointer-events-none transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          <span>Previous</span>
+        </button>
+
+        <!-- Quick Slide Jump Trigger -->
+        <button onclick="toggleNavigatorModal()"
+          class="px-3.5 py-3 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Slide Grid</span>
+        </button>
+
+        <button id="nextBtn" onclick="nextSlide()"
+          class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-sm transition-colors flex items-center gap-1.5">
+          <span id="nextBtnLabel">Next</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Keyboard Shortcut Hint -->
+      <p class="mt-4 text-center text-[11px] text-slate-400 dark:text-slate-500 hidden sm:block">
+        Tip: Press <kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">A</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">D</kbd> to answer, and <kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">→</kbd> arrow keys to navigate slides.
+      </p>
+    </section>
+
+    <!-- RESULTS & ANALYTICS SCREEN -->
+    <section id="resultScreen" class="hidden animate-slide-up">
+      <div class="bg-surface-light dark:bg-surface-dark border border-slate-200/90 dark:border-slate-800/90 rounded-2xl p-5 sm:p-10 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/80 dark:border-slate-800/80">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Review Complete</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Performance Summary</h2>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="finalScoreText" class="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white">0</span>
+            <span class="text-lg text-slate-400 font-medium">/ 60</span>
+            <span id="finalPercentBadge" class="ml-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">0%</span>
+          </div>
+        </div>
+
+        <!-- Period Breakdown -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800/70">
+            <p class="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Prelims</p>
+            <p id="prelimScoreStat" class="text-xl font-bold mt-1">0 / 20</p>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="prelimBar" class="h-full bg-sky-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800/70">
+            <p class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Midterms</p>
+            <p id="midtermScoreStat" class="text-xl font-bold mt-1">0 / 20</p>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="midtermBar" class="h-full bg-amber-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800/70">
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Pre-finals</p>
+            <p id="prefinalScoreStat" class="text-xl font-bold mt-1">0 / 20</p>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="prefinalBar" class="h-full bg-emerald-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Review List -->
+        <div class="mt-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Item-by-Item Answer Key</h3>
+            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 p-1 rounded-lg text-xs">
+              <button onclick="renderReviewList('all')" id="filterAllBtn" class="px-2.5 py-1.5 rounded-md font-medium bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white">All (60)</button>
+              <button onclick="renderReviewList('wrong')" id="filterWrongBtn" class="px-2.5 py-1.5 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900">Missed Only</button>
+            </div>
+          </div>
+
+          <div id="reviewListContainer" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+            <!-- Review cards populated here -->
+          </div>
+        </div>
+
+        <!-- Restart Actions -->
+        <div class="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row justify-end gap-3">
+          <button onclick="resetToHome()"
+            class="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium transition-colors">
+            Back to Cover
+          </button>
+          <button onclick="restartQuiz()"
+            class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-sm transition-colors">
+            Generate New 60-Item Set
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Slide Navigator Modal -->
+  <div id="navigatorModal" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-light dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl animate-slide-up">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h3 class="text-base font-semibold">Slide Navigator</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Jump directly to any of the 60 items</p>
+        </div>
+        <button onclick="toggleNavigatorModal()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div id="navigatorGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2 my-5 max-h-72 overflow-y-auto p-1">
+        <!-- Grid buttons generated via JS -->
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600 inline-block"></span> Current</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300 dark:bg-slate-700 inline-block"></span> Answered</span>
+        </div>
+        <button onclick="finishQuizEarly()" class="text-indigo-600 dark:text-indigo-400 font-medium hover:underline py-1">
+          Submit & View Score →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * FULL 105-ITEM QUESTION POOL (IT2402)
+     * Organized by grading period with topic tags so every generated 60-item quiz
+     * draws 20 evenly distributed, topic-diversified items per period (Prelims, Midterms, Pre-finals)
+     * and rotates randomly whenever refreshed or retaken.
+     */
+    const QUESTION_POOL = [
+      // ==========================================
+      // PRELIMINARY EXAMINATION (35 Items)
+      // ==========================================
+      { period: "Prelims", origNum: 1, topic: "source_code", question: "This is stored on a disk with a .java file extension.", options: ["Compiler", "Assembler", "Interpreter", "Source Code"], answer: 3 },
+      { period: "Prelims", origNum: 2, topic: "comments", question: "It is used to provide additional information that will make programs easier to understand.", options: ["Keyword", "Argument", "Comment", "Literal String"], answer: 2 },
+      { period: "Prelims", origNum: 3, topic: "low_level", question: "This programming language is considered closer to machine code and hardware in terms of syntax.", options: ["Low-level Language", "High-level Language", "JavaScript Language", "Object-Oriented Language"], answer: 0 },
+      { period: "Prelims", origNum: 4, topic: "interpreter", question: "It is a program that directly executes instructions in a high-level language without converting into a machine language.", options: ["Compiler", "Converter", "Assembler", "Interpreter"], answer: 3 },
+      { period: "Prelims", origNum: 5, topic: "variable", question: "This term is used to refer to the data stored in the memory.", options: ["Main", "Object", "Package", "Variable"], answer: 3 },
+      { period: "Prelims", origNum: 6, topic: "prog_lang", question: "It is a set of grammatical rules that command a computer or a device to behave in a specific way.", options: ["Pattern", "Assembly Language", "Programming Paradigm", "Programming Language"], answer: 3 },
+      { period: "Prelims", origNum: 7, topic: "class_unit", question: "It is considered the basic unit of a Java program.", options: ["Main", "Class", "Object", "Method"], answer: 1 },
+      { period: "Prelims", origNum: 8, topic: "algorithm", question: "It is a set of steps that generates a finite sequence of simple computational operations leading to the solution of a given problem.", options: ["Coding", "Execution", "Algorithm", "Problem-solving Process"], answer: 2 },
+      { period: "Prelims", origNum: 9, topic: "flowchart", question: "It is a pictorial representation that can be used as a substitute for an algorithm.", options: ["Flowchart", "Pseudocode", "Algorithm Design", "Problem-solving Process"], answer: 0 },
+      { period: "Prelims", origNum: 10, topic: "jre", question: "It is the software that Java programs require to run correctly.", options: ["Java API", "Java Compiler", "Java Virtual Machine", "Java Runtime Environment"], answer: 3 },
+      { period: "Prelims", origNum: 11, topic: "reserved_words", question: "These are special words significant to the Java compiler.", options: ["Arrays", "Identifiers", "Parameters", "Reserved Words"], answer: 3 },
+      { period: "Prelims", origNum: 12, topic: "identifier_def", question: "It is the name given to a program component such as class, object, or variable.", options: ["Method", "Identifier", "Keyword", "Data Member"], answer: 1 },
+      { period: "Prelims", origNum: 13, topic: "sun_microsystems", question: "This company created the Java programming language in 1995.", options: ["WARA", "OOP Inc.", "JAVA Systems", "Sun Microsystems"], answer: 3 },
+      { period: "Prelims", origNum: 14, topic: "paradigm", question: "It refers to the different approaches to structuring and organizing program code.", options: ["Pattern", "Assembly Language", "Programming Paradigm", "Programming Language"], answer: 2 },
+      { period: "Prelims", origNum: 15, topic: "pseudocode", question: "It is a technique used to describe distinct steps of an algorithm that is much easier to understand for anyone with basic programming knowledge.", options: ["Blueprint", "Pseudocode", "Algorithm Design", "Problem-solving Process"], answer: 1 },
+      { period: "Prelims", origNum: 16, topic: "computer_program", question: "Which of the following is NOT an example of a computer program?", options: ["Start Button", "Web Browser", "Utility Software", "Spreadsheet Software"], answer: 0 },
+      { period: "Prelims", origNum: 17, topic: "void_keyword", question: "Which of the following statements best defines the use of the void keyword?", options: ["It says that the code is a class method.", "It is a type of access or visibility modifier.", "It is used to identify blocks of code and data.", "It says that the main method is a non-value returning method."], answer: 3 },
+      { period: "Prelims", origNum: 18, topic: "java_chars", question: "Which of the following is NOT considered a characteristic of the Java language?", options: ["Low-level", "Multi-platform", "Object-oriented", "Network-centric"], answer: 0 },
+      { period: "Prelims", origNum: 19, topic: "public_keyword", question: "Which of the following statements best defines the use of the public keyword?", options: ["It says that the code is a class method.", "It is a type of access or visibility modifier.", "It is used to identify blocks of code and data.", "It says that the main method is a non-value returning method."], answer: 1 },
+      { period: "Prelims", origNum: 20, topic: "java_advantages", question: "Which of the following best exemplifies the independence advantage of using Java?", options: ["High configurable security levels and restrictions.", "A rich ecosystem of functions to develop various applications.", "Available detailed documentation, comprehensive books, and courses.", "A flexible code that can be run on any platform even if only written once."], answer: 3 },
+      { period: "Prelims", origNum: 21, topic: "java_advantages", question: "Which of the following best exemplifies the high-quality learning resources of using Java?", options: ["High configurable security levels and restrictions.", "A rich ecosystem of functions to develop various applications.", "Available detailed documentation, comprehensive books, and courses.", "A flexible code that can be run on any platform even if only written once."], answer: 2 },
+      { period: "Prelims", origNum: 22, topic: "problem_solving", question: "Which of the following is NOT part of the problem-solving process in the programming environment?", options: ["Costing", "Execution", "Algorithm Design", "Problem Analysis"], answer: 0 },
+      { period: "Prelims", origNum: 23, topic: "paradigm", question: "Which of the following statements best describes the programming paradigm?", options: ["It treats computation as evaluating mathematical functions.", "It provides a conceptual framework for solving problems and designing software.", "It is a set of grammatical rules that command a computer or a device to behave in a specific way.", "It creates codes that tell a computer how to solve problems and accomplish various operations."], answer: 1 },
+      { period: "Prelims", origNum: 24, topic: "pseudocode_symbols", question: "Which of the following is NOT a symbol used for comparison in writing pseudocode?", options: ["=", ">", "<", "/"], answer: 3 },
+      { period: "Prelims", origNum: 25, topic: "identifier_rules", question: "Which of the following CANNOT start an identifier name?", options: ["Digit", "Dollar Sign", "Underscore", "English Alphabet Letter"], answer: 0 },
+      { period: "Prelims", origNum: 26, topic: "pseudocode", question: "Which of the following statements best describes pseudocode?", options: ["It verifies whether the steps work or not.", "It implements the steps in a programming language.", "It must be expressed in a natural language that anyone can follow.", "It must be expressed in distinct steps for anyone with basic programming knowledge to understand."], answer: 3 },
+      { period: "Prelims", origNum: 27, topic: "assembler", question: "Which of the following statements best describes an assembler?", options: ["It uses specific instructions to control a computer's hardware.", "It converts high-level languages into machine-readable code that a computer can execute.", "It converts instructions written in low-level assembly code into relocatable machine language.", "It directly executes instructions in a high-level language without converting them into a machine language."], answer: 2 },
+      { period: "Prelims", origNum: 28, topic: "java_advantages", question: "Which of the following best exemplifies the inbuilt functions and libraries of using Java?", options: ["High configurable security levels and restrictions.", "A rich ecosystem of functions to develop various applications.", "Available detailed documentation, comprehensive books, and courses.", "A flexible code that can be run on any platform even if only written once."], answer: 1 },
+      { period: "Prelims", origNum: 29, topic: "programmer_role", question: "Which of the following operations is NOT considered a programmer's responsibility?", options: ["Designing Websites", "Automating Processes", "Developing Computer Programs", "Assembling Computer Hardware"], answer: 3 },
+      { period: "Prelims", origNum: 30, topic: "programming_def", question: "Which of the following statements best describes programming?", options: ["It treats computation as evaluating mathematical functions.", "It provides a conceptual framework for solving problems and designing software.", "It is a set of grammatical rules that command a computer or a device to behave in a specific way.", "It creates codes that tell a computer how to solve problems and accomplish various operations."], answer: 3 },
+      { period: "Prelims", origNum: 31, topic: "imperative_prog", question: "Which of the following statements best describes imperative programming?", options: ["It focuses on organizing code into reusable functions.", "It treats computation as the evaluation of mathematical functions.", "It revolves around the concepts of objects that encapsulate data and behavior.", "It consists of binary instructions (0 and 1) directly communicating with the computer's hardware."], answer: 0 },
+      { period: "Prelims", origNum: 32, topic: "algorithm", question: "Which of the following statements best describes an algorithm?", options: ["It verifies whether the steps work or not.", "It implements the steps in a programming language.", "It must be expressed in a natural language that anyone can follow.", "It must be written directly in a programming language using syntax rules and logic structures."], answer: 2 },
+      { period: "Prelims", origNum: 33, topic: "java_api", question: "Which of the following statements best describes Java API?", options: ["It combines the process of compilers and interpreters.", "It provides class libraries and other resources that any Java program needs.", "It includes complete JRE tools for developing, debugging, and monitoring Java applications.", "It has several thousand classes, with thousands of methods that can be used in any program."], answer: 3 },
+      { period: "Prelims", origNum: 34, topic: "jre", question: "Which of the following statements best describes the Java Runtime Environment?", options: ["It combines the process of compilers and interpreters.", "It provides class libraries and other resources that any Java program needs.", "It includes complete JRE tools for developing, debugging, and monitoring Java applications.", "It has several thousand classes, with thousands of methods that can be used in any program."], answer: 1 },
+      { period: "Prelims", origNum: 35, topic: "identifier_rules", question: "Which of the following is NOT considered a requirement in naming an identifier?", options: ["It is case-sensitive.", "It can use true, false, or null.", "It cannot be a reserved word.", "It can have any combination of letters, digits, underscores, or dollar signs."], answer: 1 },
+
+      // ==========================================
+      // MIDTERM EXAMINATION (35 Items)
+      // ==========================================
+      { period: "Midterms", origNum: 1, topic: "data_type_def", question: "It describes possible operations on the data and the storage method.", options: ["Operand", "Long Data", "Data Type", "String Data"], answer: 2 },
+      { period: "Midterms", origNum: 2, topic: "boolean_default", question: "It is the default initial value of the boolean data type.", options: ["OR", "null", "true", "false"], answer: 3 },
+      { period: "Midterms", origNum: 3, topic: "arith_op", question: "This operator performs all mathematical operations.", options: ["Shift", "Unary", "Logical", "Arithmetic"], answer: 3 },
+      { period: "Midterms", origNum: 4, topic: "cond_op", question: "This operator controls the flow of the program.", options: ["Bitwise", "Relational", "Conditional", "Assignment"], answer: 2 },
+      { period: "Midterms", origNum: 5, topic: "int_literals", question: "These are numeric data that can be represented as octal, hexadecimal, and binary literals.", options: ["Integer Literals", "Boolean Literals", "Character Literals", "Floating Point Literals"], answer: 0 },
+      { period: "Midterms", origNum: 6, topic: "literals_def", question: "These values may be assigned to primitive- or string-type variables and constants.", options: ["Literals", "Hexadecimal", "Floating Points", "High-order Bits"], answer: 0 },
+      { period: "Midterms", origNum: 7, topic: "primitive_def", question: "These are data that are not objects and have no methods.", options: ["Literal", "Variable", "Abstract", "Primitive"], answer: 3 },
+      { period: "Midterms", origNum: 8, topic: "byte_type", question: "It is the smallest integer type that represents a small number.", options: ["float", "char", "byte", "short"], answer: 2 },
+      { period: "Midterms", origNum: 9, topic: "logical_op", question: "This operator combines the results of Boolean expressions.", options: ["Shift", "Unary", "Logical", "Arithmetic"], answer: 2 },
+      { period: "Midterms", origNum: 10, topic: "precedence_high", question: "Which of the following is an example of an operator with the highest precedence?", options: ["()", "?:", "!=", "&&"], answer: 0 },
+      { period: "Midterms", origNum: 11, topic: "arith_expr", question: "This expression returns a numeric value based on the operators and operands used.", options: ["Logical", "Relational", "Arithmetic", "Assignment"], answer: 2 },
+      { period: "Midterms", origNum: 12, topic: "var_decl", question: "It is defined by the combination of an identifier, a type, and an optional initialization.", options: ["String", "Variable", "Constant", "Primitive"], answer: 1 },
+      { period: "Midterms", origNum: 13, topic: "operators_def", question: "These are symbols used to compute and compare values and test multiple conditions.", options: ["ASCII", "Unicode", "Operands", "Operators"], answer: 3 },
+      { period: "Midterms", origNum: 14, topic: "expression_def", question: "It combines variables, constants, literals, and operators to produce a single value.", options: ["String", "Unary", "Expression", "Assignment"], answer: 2 },
+      { period: "Midterms", origNum: 15, topic: "binary_literal", question: "It is the numeric data that starts with 0B or 0b.", options: ["Octal", "Constant", "Hexadecimal", "Binary Literal"], answer: 3 },
+      { period: "Midterms", origNum: 16, topic: "floating_point", question: "Which of the following best describes the floating point?", options: ["It cannot be unsigned.", "It ranges from -128 to +127.", "It is also called \"real numbers.\"", "It can handle larger numbers than Short."], answer: 2 },
+      { period: "Midterms", origNum: 17, topic: "shift_op", question: "Which of the following is NOT considered a shift operator?", options: [">", ">>", "<<", ">>>"], answer: 0 },
+      { period: "Midterms", origNum: 18, topic: "float_type", question: "Which of the following statements is TRUE about the float data type?", options: ["Its size is 16 bits.", "Its size is 64 bits.", "A small letter 'l' is placed right after the value.", "A small letter 'f' is placed to the right of the value."], answer: 3 },
+      { period: "Midterms", origNum: 19, topic: "short_range", question: "Which of the following values CANNOT be considered a short data type?", options: ["1", "-10", "32767", "-32769"], answer: 3 },
+      { period: "Midterms", origNum: 20, topic: "hex_literal", question: "Which of the following best exemplifies a hexadecimal literal?", options: ["int six = 6;", "int x = 0xffff;", "int b2 = g=394.23F;", "int b1 = 0b01010101;"], answer: 1 },
+      { period: "Midterms", origNum: 21, topic: "code_eval", question: "Based on the code snippet below, what is the value of c?\n\nint a = 8;\nint b = 15;\nint c = b – a;", options: ["7", "23", "40", "1.9"], answer: 0 },
+      { period: "Midterms", origNum: 22, topic: "precedence_high", question: "Which of the following operators has the highest precedence?", options: ["*", "+", "<", ">>"], answer: 0 },
+      { period: "Midterms", origNum: 23, topic: "assign_expr", question: "Which expression is shown in the last statement?\n\nint a = 8;\na = a + 4;", options: ["Logical", "Relational", "Conditional", "Assignment"], answer: 3 },
+      { period: "Midterms", origNum: 24, topic: "op_examples", question: "Which of the following best exemplifies the use of an arithmetic operator?", options: ["a /=b", "n != m", "x = y%z", "c = 9 >> 2"], answer: 2 },
+      { period: "Midterms", origNum: 25, topic: "var_naming", question: "Which is considered a correct variable name based on the declared naming conventions?", options: ["if", "Birth Year", "employeeID?", "weekly_Salary"], answer: 3 },
+      { period: "Midterms", origNum: 26, topic: "op_examples", question: "Which of the following best exemplifies the use of a shift operator?", options: ["a /=b", "n != m", "x = y%z", "c = 9 >> 2"], answer: 3 },
+      { period: "Midterms", origNum: 27, topic: "op_examples", question: "Which of the following best exemplifies the use of a relational operator?", options: ["a /=b", "n != m", "x = y%z", "c = 9 >> 2"], answer: 1 },
+      { period: "Midterms", origNum: 28, topic: "byte_type", question: "Which of the following best describes the byte data type?", options: ["It cannot be unsigned.", "It ranges from -128 to +127.", "It is also called \"real numbers\".", "It can handle larger numbers than Short."], answer: 1 },
+      { period: "Midterms", origNum: 29, topic: "var_naming", question: "Which of the following is considered an incorrect variable name based on the declared naming conventions?", options: ["switch", "$24138", "emp_Gender", "_welcome_Prompt"], answer: 0 },
+      { period: "Midterms", origNum: 30, topic: "var_decl", question: "Which denotes the data type in int d = 7;?", options: [";", "d", "7", "int"], answer: 3 },
+      { period: "Midterms", origNum: 31, topic: "logical_and", question: "Which of the following statements best describes a logical AND?", options: ["It inverts the value of a Boolean variable.", "It increases the value of the operand by 1.", "It converts all 1 bits to 0's and all 0 bits to 1's.", "It returns true if both the operands are non-zero."], answer: 3 },
+      { period: "Midterms", origNum: 32, topic: "precedence_low", question: "Which of the following operators has the lowest precedence?", options: ["?:", ">", "[]", "++"], answer: 0 },
+      { period: "Midterms", origNum: 33, topic: "bitwise_op", question: "Which of the following is NOT considered a bitwise operator?", options: ["^", "|", "&", "%"], answer: 3 },
+      { period: "Midterms", origNum: 34, topic: "long_type", question: "Which of the following statements is TRUE about the long data type?", options: ["Its size is 16 bits.", "Its size is 64 bits.", "A small letter 'l' is placed right after the value.", "A small letter 'f' is placed to the right of the value."], answer: 1 },
+      { period: "Midterms", origNum: 35, topic: "double_type", question: "Which of the following statements best describes the double data type?", options: ["Its default value is true.", "It can come with a small 'd' suffix.", "It can range from -32769 to +32767.", "It can only hold a true or false value."], answer: 1 },
+
+      // ==========================================
+      // PRE-FINAL EXAMINATION (35 Items)
+      // ==========================================
+      { period: "Pre-finals", origNum: 1, topic: "for_loop", question: "It is a looping statement used when the iterations are known in advance.", options: ["for", "while", "return", "do-while"], answer: 0 },
+      { period: "Pre-finals", origNum: 2, topic: "if_stmt", question: "This control statement is followed by a logical expression wherein data is compared, and a decision is made depending on the comparison result.", options: ["if", "while", "if-else", "switch"], answer: 0 },
+      { period: "Pre-finals", origNum: 3, topic: "repetition_stmts", question: "These are considered looping control statements.", options: ["Block Statements", "Return Statements", "Branch Statements", "Repetition Statements"], answer: 3 },
+      { period: "Pre-finals", origNum: 4, topic: "import_stmt", question: "This statement is added to use a predefined method for input processing in Java.", options: ["import", "println", "java.util", "scanner.nextIn()"], answer: 0 },
+      { period: "Pre-finals", origNum: 5, topic: "console_out", question: "Which of the following refers to the console output of Java?", options: ["print", "System.out", "String[] args", "static void main"], answer: 1 },
+      { period: "Pre-finals", origNum: 6, topic: "if_else", question: "This control statement provides an alternative action whenever the first decision statement results in a false outcome.", options: ["do", "while", "if-else", "return"], answer: 2 },
+      { period: "Pre-finals", origNum: 7, topic: "java_lang", question: "This package is automatically imported into all Java programs.", options: ["java.net", "java.util", "java.awt", "java.lang"], answer: 3 },
+      { period: "Pre-finals", origNum: 8, topic: "while_loop", question: "It is a looping statement that continues until the evaluating condition becomes false.", options: ["for", "while", "return", "do-while"], answer: 1 },
+      { period: "Pre-finals", origNum: 9, topic: "output_def", question: "It is the data processed by the software directed at printers or screens.", options: ["Input", "Output", "Console", "Command"], answer: 1 },
+      { period: "Pre-finals", origNum: 10, topic: "loop_def", question: "It causes a section of a program to be repeated based on the specified number of times.", options: ["Loop", "Case", "Block", "Continue"], answer: 0 },
+      { period: "Pre-finals", origNum: 11, topic: "println_method", question: "This method displays a primitive value or a string to the monitor.", options: ["out", "System", "println", "\"Good luck\""], answer: 2 },
+      { period: "Pre-finals", origNum: 12, topic: "iteration_def", question: "It refers to the number of times the loop body is executed.", options: ["Case", "Branch", "Iteration", "Sequence"], answer: 2 },
+      { period: "Pre-finals", origNum: 13, topic: "selection_stmts", question: "These are considered decision-making control statements.", options: ["Blocking Statements", "Selection Statements", "Branching Statements", "Repetition Statements"], answer: 1 },
+      { period: "Pre-finals", origNum: 14, topic: "control_stmts", question: "These are used to control the execution flow of the program.", options: ["Flowing Objects", "Control Methods", "Output Executions", "Control Statements"], answer: 3 },
+      { period: "Pre-finals", origNum: 15, topic: "switch_stmt", question: "This control statement is used whenever there are multiple values possible for a variable.", options: ["if", "break", "if-else", "switch"], answer: 3 },
+      { period: "Pre-finals", origNum: 16, topic: "if_else", question: "Which of the following happens if the condition of the if statement is not met in a program using an if-else statement?", options: ["The program stops.", "The else block is executed.", "The if statement re-executes.", "The program continues anyway."], answer: 1 },
+      { period: "Pre-finals", origNum: 17, topic: "switch_case_type", question: "Which of the following statements is TRUE about case expressions used in switch statements?", options: ["They can only be a numeric data type.", "They can only be a character data type.", "They can either be a numeric or character data type.", "They can be any data type except numeric and character."], answer: 2 },
+      { period: "Pre-finals", origNum: 18, topic: "print_output", question: "What is the correct number of lines when displaying the output of the following code snippet?\n\nSystem.out.print(\"Good\");\nSystem.out.print(\" luck!\");", options: ["1", "2", "3", "4"], answer: 0 },
+      { period: "Pre-finals", origNum: 19, topic: "println_output", question: "What is the correct number of non-empty lines when displaying the output of the following code snippet?\n\nSystem.out.println(\"Good\");\nSystem.out.println(\"Luck!\");", options: ["1", "2", "3", "4"], answer: 1 },
+      { period: "Pre-finals", origNum: 20, topic: "for_parts", question: "In for (invar=o; invar>=5; invar--), which of the following indicates the initialization expression?", options: ["invar", "invar--", "invar=o;", "invar>=5;"], answer: 2 },
+      { period: "Pre-finals", origNum: 21, topic: "fibonacci_loop", question: "Which of the following control statements is best used to generate the Fibonacci series?", options: ["if", "while", "break", "switch"], answer: 1 },
+      { period: "Pre-finals", origNum: 22, topic: "print_cursor", question: "Where is the cursor placed if ln is removed from System.out.println(\"Good luck!\");?", options: ["Besides !", "Before Good", "The line under Good luck!", "The line above Good luck!"], answer: 0 },
+      { period: "Pre-finals", origNum: 23, topic: "switch_constants", question: "Which of the following statements is TRUE about the case constants used in the switch statement?", options: ["They can be of the same name.", "They must have the same value.", "They cannot have the same value.", "They are not concerned with each other."], answer: 2 },
+      { period: "Pre-finals", origNum: 24, topic: "for_loop", question: "Which of the following control statements is considered best for determining the square of each of the first ten numbers?", options: ["If", "for", "if-else", "continue"], answer: 1 },
+      { period: "Pre-finals", origNum: 25, topic: "println_parts", question: "In the println method, which causes the string to be the output shown on a monitor?", options: ["ln", "NTL", "print", "out"], answer: 2 },
+      { period: "Pre-finals", origNum: 26, topic: "selection_stmts", question: "Which of the following is NOT considered a selection statement?", options: ["if", "while", "if-else", "switch"], answer: 1 },
+      { period: "Pre-finals", origNum: 27, topic: "switch_stmt", question: "Which of the following is considered an easier implementation of the if-else statement?", options: ["if statement", "switch statement", "for loop statement", "do-while loop statement"], answer: 1 },
+      { period: "Pre-finals", origNum: 28, topic: "for_parts", question: "In for (invar=o; invar>=5; invar--), which of the following indicates the test expression?", options: ["invar", "invar--", "invar=o;", "invar>=5;"], answer: 3 },
+      { period: "Pre-finals", origNum: 29, topic: "do_while", question: "Which of the following control statements can also be considered a post-test loop statement?", options: ["for", "switch", "if-else", "do-while"], answer: 3 },
+      { period: "Pre-finals", origNum: 30, topic: "println_parts", question: "In the println method, which causes the cursor on the screen to move down to the next line?", options: ["ln", "NTL", "print", "out"], answer: 0 },
+      { period: "Pre-finals", origNum: 31, topic: "wildcard_import", question: "In import java.util.*;, which of the following best explains the use of the asterisk (*)?", options: ["To indicate that any class inside the java.util package can be used and referenced in the program.", "To indicate that any class inside the java.util package can be referenced in the program, but not used.", "To indicate that any class inside the java.util package can be used in the program, but not referenced.", "To indicate that any class inside the java.util package can neither be used nor referenced in the program."], answer: 0 },
+      { period: "Pre-finals", origNum: 32, topic: "switch_case_type", question: "In switch statements, which of the following is TRUE about the data type of the case constant?", options: ["It must match the data type of the switch variable.", "It must differ from the data type of the switch variable.", "It must be related to the data type of the switch variable.", "It must be the opposite of the data type of the switch variable."], answer: 0 },
+      { period: "Pre-finals", origNum: 33, topic: "switch_default", question: "Using the switch statement, which of the following happens to the statement associated with the default keyword in a program?", options: ["It is skipped if the value of the switch variable does not match any of the case constants.", "It is ignored if the value of the switch variable does not match any of the case constants.", "It is executed if the value of the switch variable does not match any of the case constants.", "It is highlighted if the value of the switch variable does not match any of the case constants."], answer: 2 },
+      { period: "Pre-finals", origNum: 34, topic: "if_expr", question: "Which of the following expressions follows the if-decision construct?", options: ["Logical Expression", "Relational Expression", "Arithmetic Expression", "Conditional Expression"], answer: 0 },
+      { period: "Pre-finals", origNum: 35, topic: "break_label", question: "Which of the following statements is TRUE about the break label; syntax?", options: ["It is used to break the value from the expressions.", "It is used to break the innermost loop or switch statement.", "It is used to break the method declared with a void return type.", "It is used to break the outermost loop in the series of nested loops."], answer: 3 }
+    ];
+
+    // Application State
+    let questions = [];
+    let currentIndex = 0;
+    let userAnswers = [];
+    let instantFeedback = true;
+    const LETTERS = ['A', 'B', 'C', 'D'];
+    const ITEMS_PER_PERIOD = 20; // 20 Prelims + 20 Midterms + 20 Pre-finals = 60 items total
+
+    // Initialize Theme based on user system preference
+    (function initTheme() {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function toggleStudyMode() {
+      instantFeedback = !instantFeedback;
+      const dot = document.getElementById('studyModeDot');
+      const label = document.getElementById('studyModeLabel');
+      if (instantFeedback) {
+        dot.classList.remove('bg-slate-400');
+        dot.classList.add('bg-emerald-500');
+        label.textContent = 'Instant Check: ON';
+      } else {
+        dot.classList.remove('bg-emerald-500');
+        dot.classList.add('bg-slate-400');
+        label.textContent = 'Instant Check: OFF';
+      }
+      if (!document.getElementById('quizScreen').classList.contains('hidden')) {
+        renderSlide();
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Selects `count` items from a given period while maximizing topic diversity.
+     * Shuffles the period pool randomly on every call so refreshing/restarting
+     * produces a brand-new, non-repetitive combination of 60 questions.
+     */
+    function selectDiverseQuestionsForPeriod(periodName, count) {
+      const periodItems = shuffleArray(
+        QUESTION_POOL.filter((item) => item.period === periodName)
+      );
+
+      const selected = [];
+      const overflow = [];
+      const usedTopics = new Set();
+
+      // First pass: pick 1 question per distinct topic
+      for (const item of periodItems) {
+        if (!usedTopics.has(item.topic) && selected.length < count) {
+          usedTopics.add(item.topic);
+          selected.push(item);
+        } else {
+          overflow.push(item);
+        }
+      }
+
+      // Second pass: if more items are needed to reach `count`, fill from remaining shuffled items
+      for (const item of overflow) {
+        if (selected.length >= count) break;
+        selected.push(item);
+      }
+
+      // Sort by original exam item number for clean chronological flow unless global shuffle is enabled
+      return selected.sort((a, b) => a.origNum - b.origNum);
+    }
+
+    function generateFreshQuizSet(shouldShuffleAll) {
+      const prelimSet = selectDiverseQuestionsForPeriod("Prelims", ITEMS_PER_PERIOD);
+      const midtermSet = selectDiverseQuestionsForPeriod("Midterms", ITEMS_PER_PERIOD);
+      const prefinalSet = selectDiverseQuestionsForPeriod("Pre-finals", ITEMS_PER_PERIOD);
+
+      const combined = [...prelimSet, ...midtermSet, ...prefinalSet];
+      return shouldShuffleAll ? shuffleArray(combined) : combined;
+    }
+
+    function startQuiz() {
+      const shouldShuffle = document.getElementById('shuffleCheck').checked;
+      questions = generateFreshQuizSet(shouldShuffle);
+      currentIndex = 0;
+      userAnswers = new Array(questions.length).fill(null);
+
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('quizScreen').classList.remove('hidden');
+
+      renderSlide();
+    }
+
+    function restartQuiz() {
+      startQuiz();
+    }
+
+    function resetToHome() {
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+      document.getElementById('topProgressBar').style.width = '0%';
+    }
+
+    function getScoreStats() {
+      let totalCorrect = 0;
+      let totalAnswered = 0;
+      const byPeriod = {
+        "Prelims": { correct: 0, total: 0 },
+        "Midterms": { correct: 0, total: 0 },
+        "Pre-finals": { correct: 0, total: 0 }
+      };
+
+      questions.forEach((q, idx) => {
+        byPeriod[q.period].total++;
+        if (userAnswers[idx] !== null) {
+          totalAnswered++;
+          if (userAnswers[idx] === q.answer) {
+            totalCorrect++;
+            byPeriod[q.period].correct++;
+          }
+        }
+      });
+
+      return { totalCorrect, totalAnswered, byPeriod };
+    }
+
+    function renderSlide() {
+      const q = questions[currentIndex];
+      const selected = userAnswers[currentIndex];
+      const isAnswered = selected !== null;
+
+      // Update Progress Bar
+      const progressPct = ((currentIndex + 1) / questions.length) * 100;
+      document.getElementById('topProgressBar').style.width = `${progressPct}%`;
+
+      // Update Period Badge Styling
+      const badge = document.getElementById('periodBadge');
+      badge.textContent = q.period;
+      badge.className = 'px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide uppercase ';
+      if (q.period === 'Prelims') {
+        badge.className += 'bg-sky-100 text-sky-700 dark:bg-sky-950/80 dark:text-sky-300';
+      } else if (q.period === 'Midterms') {
+        badge.className += 'bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300';
+      } else {
+        badge.className += 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300';
+      }
+
+      document.getElementById('origNumBadge').textContent = `Item #${q.origNum}`;
+      document.getElementById('slideCounter').textContent = `${currentIndex + 1} / ${questions.length}`;
+
+      // Live score update
+      const stats = getScoreStats();
+      const liveScoreEl = document.getElementById('liveScoreBadge');
+      if (instantFeedback) {
+        liveScoreEl.textContent = `Score: ${stats.totalCorrect} / ${stats.totalAnswered}`;
+      } else {
+        liveScoreEl.textContent = `Answered: ${stats.totalAnswered} / ${questions.length}`;
+      }
+
+      // Animate Card Entry
+      const slideCard = document.getElementById('slideCard');
+      slideCard.classList.remove('animate-slide-up');
+      void slideCard.offsetWidth;
+      slideCard.classList.add('animate-slide-up');
+
+      // Set Question Text
+      document.getElementById('questionText').textContent = `${currentIndex + 1}. ${q.question}`;
+
+      // Render Options
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+
+      q.options.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectOption(optIdx);
+
+        if (instantFeedback && isAnswered) {
+          btn.disabled = true;
+        }
+
+        let cardStyle = 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100/70 dark:hover:bg-slate-800/60';
+        let letterStyle = 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        let statusIcon = '';
+
+        if (isAnswered) {
+          if (instantFeedback) {
+            if (optIdx === q.answer) {
+              cardStyle = 'border-emerald-500/80 bg-emerald-50/80 dark:bg-emerald-950/40 dark:border-emerald-500/60 text-emerald-950 dark:text-emerald-100';
+              letterStyle = 'bg-emerald-600 text-white border-emerald-600';
+              statusIcon = `<svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>`;
+            } else if (optIdx === selected) {
+              cardStyle = 'border-rose-500/80 bg-rose-50/80 dark:bg-rose-950/40 dark:border-rose-500/60 text-rose-950 dark:text-rose-100';
+              letterStyle = 'bg-rose-600 text-white border-rose-600';
+              statusIcon = `<svg class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+            } else {
+              cardStyle = 'border-slate-200/60 dark:border-slate-800/60 opacity-55';
+            }
+          } else {
+            if (optIdx === selected) {
+              cardStyle = 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 dark:border-indigo-500 text-indigo-950 dark:text-indigo-100';
+              letterStyle = 'bg-indigo-600 text-white border-indigo-600';
+            }
+          }
+        }
+
+        btn.className = `option-card w-full text-left p-4 rounded-xl border flex items-center justify-between gap-4 ${cardStyle}`;
+        btn.innerHTML = `
+          <div class="flex items-start sm:items-center gap-3.5">
+            <span class="w-7 h-7 rounded-lg border text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 ${letterStyle}">
+              ${LETTERS[optIdx]}
+            </span>
+            <span class="text-sm sm:text-base font-normal leading-snug">${optText}</span>
+          </div>
+          ${statusIcon}
+        `;
+        optionsContainer.appendChild(btn);
+      });
+
+      // Render Feedback Banner
+      const feedbackBanner = document.getElementById('feedbackBanner');
+      if (instantFeedback && isAnswered) {
+        const isCorrect = selected === q.answer;
+        feedbackBanner.classList.remove('hidden');
+        if (isCorrect) {
+          feedbackBanner.className = 'mt-6 p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 text-sm flex items-start gap-3';
+          document.getElementById('feedbackIcon').innerHTML = `<svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+          document.getElementById('feedbackTitle').textContent = 'Correct Answer';
+          document.getElementById('feedbackDetail').textContent = `${LETTERS[q.answer]}. ${q.options[q.answer]}`;
+        } else {
+          feedbackBanner.className = 'mt-6 p-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200 text-sm flex items-start gap-3';
+          document.getElementById('feedbackIcon').innerHTML = `<svg class="w-5 h-5 text-rose-600 dark:text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+          document.getElementById('feedbackTitle').textContent = 'Incorrect';
+          document.getElementById('feedbackDetail').textContent = `Correct answer is ${LETTERS[q.answer]}. ${q.options[q.answer]}`;
+        }
+      } else {
+        feedbackBanner.classList.add('hidden');
+      }
+
+      // Navigation Buttons State
+      document.getElementById('prevBtn').disabled = currentIndex === 0;
+      const nextBtnLabel = document.getElementById('nextBtnLabel');
+      nextBtnLabel.textContent = currentIndex === questions.length - 1 ? 'Finish Review' : 'Next';
+    }
+
+    function selectOption(optIdx) {
+      if (instantFeedback && userAnswers[currentIndex] !== null) return;
+      userAnswers[currentIndex] = optIdx;
+      renderSlide();
+    }
+
+    function prevSlide() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderSlide();
+      }
+    }
+
+    function nextSlide() {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderSlide();
+      } else {
+        showResults();
+      }
+    }
+
+    function toggleNavigatorModal() {
+      const modal = document.getElementById('navigatorModal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        buildNavigatorGrid();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function buildNavigatorGrid() {
+      const grid = document.getElementById('navigatorGrid');
+      grid.innerHTML = '';
+      questions.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = idx + 1;
+        btn.onclick = () => {
+          currentIndex = idx;
+          toggleNavigatorModal();
+          renderSlide();
+        };
+
+        let style = 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+        if (idx === currentIndex) {
+          style = 'bg-indigo-600 border-indigo-600 text-white font-semibold';
+        } else if (userAnswers[idx] !== null) {
+          if (instantFeedback) {
+            style = userAnswers[idx] === q.answer
+              ? 'bg-emerald-100 dark:bg-emerald-950 border-emerald-400 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 font-medium'
+              : 'bg-rose-100 dark:bg-rose-950 border-rose-400 dark:border-rose-700 text-rose-800 dark:text-rose-300 font-medium';
+          } else {
+            style = 'bg-slate-200 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-medium';
+          }
+        }
+
+        btn.className = `h-9 rounded-lg border text-xs transition-colors ${style}`;
+        grid.appendChild(btn);
+      });
+    }
+
+    function finishQuizEarly() {
+      toggleNavigatorModal();
+      showResults();
+    }
+
+    function showResults() {
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+      document.getElementById('topProgressBar').style.width = '100%';
+
+      const { totalCorrect, byPeriod } = getScoreStats();
+      const pct = Math.round((totalCorrect / questions.length) * 100);
+
+      document.getElementById('finalScoreText').textContent = totalCorrect;
+      document.getElementById('finalPercentBadge').textContent = `${pct}%`;
+
+      // Update Period Cards
+      const pPrelim = byPeriod["Prelims"];
+      document.getElementById('prelimScoreStat').textContent = `${pPrelim.correct} / ${pPrelim.total}`;
+      document.getElementById('prelimBar').style.width = `${(pPrelim.correct / pPrelim.total) * 100}%`;
+
+      const pMid = byPeriod["Midterms"];
+      document.getElementById('midtermScoreStat').textContent = `${pMid.correct} / ${pMid.total}`;
+      document.getElementById('midtermBar').style.width = `${(pMid.correct / pMid.total) * 100}%`;
+
+      const pPre = byPeriod["Pre-finals"];
+      document.getElementById('prefinalScoreStat').textContent = `${pPre.correct} / ${pPre.total}`;
+      document.getElementById('prefinalBar').style.width = `${(pPre.correct / pPre.total) * 100}%`;
+
+      renderReviewList('all');
+    }
+
+    function renderReviewList(filter) {
+      const container = document.getElementById('reviewListContainer');
+      container.innerHTML = '';
+
+      const allBtn = document.getElementById('filterAllBtn');
+      const wrongBtn = document.getElementById('filterWrongBtn');
+      if (filter === 'all') {
+        allBtn.className = 'px-2.5 py-1.5 rounded-md font-medium bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white';
+        wrongBtn.className = 'px-2.5 py-1.5 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900';
+      } else {
+        wrongBtn.className = 'px-2.5 py-1.5 rounded-md font-medium bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white';
+        allBtn.className = 'px-2.5 py-1.5 rounded-md font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900';
+      }
+
+      let shownCount = 0;
+      questions.forEach((q, idx) => {
+        const userAns = userAnswers[idx];
+        const isCorrect = userAns === q.answer;
+        if (filter === 'wrong' && isCorrect) return;
+        shownCount++;
+
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/30 text-sm';
+
+        const statusBadge = isCorrect
+          ? `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Correct</span>`
+          : `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">${userAns === null ? 'Unanswered' : 'Incorrect'}</span>`;
+
+        const userChoiceText = userAns !== null
+          ? `${LETTERS[userAns]}. ${q.options[userAns]}`
+          : 'No answer selected';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-medium text-slate-400">Slide #${idx + 1} • ${q.period} (Item #${q.origNum})</span>
+            ${statusBadge}
+          </div>
+          <p class="font-medium text-slate-900 dark:text-slate-100 mb-2 whitespace-pre-line">${q.question}</p>
+          <div class="text-xs space-y-1">
+            ${!isCorrect ? `<p class="text-rose-600 dark:text-rose-400">Your answer: <span class="font-medium">${userChoiceText}</span></p>` : ''}
+            <p class="text-emerald-700 dark:text-emerald-400">Correct answer: <span class="font-semibold">${LETTERS[q.answer]}. ${q.options[q.answer]}</span></p>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      if (shownCount === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-sm text-slate-500 dark:text-slate-400">
+            Perfect! You didn't miss a single question.
+          </div>
+        `;
+      }
+    }
+
+    // Keyboard Shortcuts for Presentation Flow
+    document.addEventListener('keydown', (e) => {
+      const quizVisible = !document.getElementById('quizScreen').classList.contains('hidden');
+      const modalHidden = document.getElementById('navigatorModal').classList.contains('hidden');
+      if (!quizVisible || !modalHidden) return;
+
+      const key = e.key.toUpperCase();
+      if (key === 'ARROWLEFT') {
+        prevSlide();
+      } else if (key === 'ARROWRIGHT') {
+        nextSlide();
+      } else if (['A', 'B', 'C', 'D'].includes(key)) {
+        selectOption(LETTERS.indexOf(key));
+      }
+    });
+  </script>
+</body>
+</html>
