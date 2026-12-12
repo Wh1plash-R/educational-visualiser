@@ -334,10 +334,7 @@
 
   <script>
     /**
-     * FULL 105-ITEM QUESTION POOL (IT2601)
-     * Organized by grading period with topic tags so every generated 60-item quiz
-     * draws 20 evenly distributed, topic-diversified items per period (Prelims, Midterms, Pre-finals)
-     * and rotates randomly whenever refreshed or retaken.
+     * 105-ITEM QUESTION POOL
      */
     const QUESTION_POOL = [
       // ==========================================
@@ -464,7 +461,7 @@
     let userAnswers = [];
     let instantFeedback = true;
     const LETTERS = ['A', 'B', 'C', 'D'];
-    const ITEMS_PER_PERIOD = 20; // 20 Prelims + 20 Midterms + 20 Pre-finals = 60 items total
+    const ITEMS_PER_PERIOD = 20; // 20 Prelims + 20 Midterms + 20 Pre-finals = 60
 
     // Initialize Theme based on user system preference
     (function initTheme() {
